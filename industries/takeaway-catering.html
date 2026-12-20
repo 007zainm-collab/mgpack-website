@@ -17,11 +17,11 @@
   <meta property="og:title" content="Takeaway, Delivery & Catering Packaging Melbourne | MG. Pack"/>
   <meta property="og:description" content="Leak-resistant takeaway containers, 70ml sauce cups, and bulk aluminum catering trays for Melbourne delivery kitchens and event caterers."/>
   <meta property="og:url" content="https://mgpack.com.au/industries/takeaway-catering.html"/>
-  <meta property="og:image" content="https://mgpack.com.au/assets/images/aluminum-foil-trays.jpg"/>
+  <meta property="og:image" content="https://mgpack.com.au/assets/images/industry-catering.jpg"/>
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Takeaway, Delivery & Catering Packaging Melbourne | MG. Pack"/>
   <meta name="twitter:description" content="Leak-resistant takeaway containers, 70ml sauce cups, and bulk aluminum catering trays for Melbourne delivery kitchens and event caterers."/>
-  <meta name="twitter:image" content="https://mgpack.com.au/assets/images/aluminum-foil-trays.jpg"/>
+  <meta name="twitter:image" content="https://mgpack.com.au/assets/images/industry-catering.jpg"/>
 
   <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg"/>
   <link rel="icon" type="image/png" href="../favicon.png"/>
@@ -116,7 +116,7 @@
               <svg class="nav-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="mega-panel mega-grid" role="region" aria-label="Product categories">
-              <div class="mega-col-left">
+              <div class="mega-col-left" id="megaCatList">
                 <button type="button" class="mega-cat-btn is-active" data-mega-cat="plastic-containers"><span>Plastic Containers</span><span>→</span></button>
                 <button type="button" class="mega-cat-btn" data-mega-cat="aluminum-foil-trays"><span>Aluminum Foil &amp; Trays</span><span>→</span></button>
                 <button type="button" class="mega-cat-btn" data-mega-cat="food-handling-gloves"><span>Food-Handling Gloves</span><span>→</span></button>
@@ -199,21 +199,47 @@
     <section class="page-header-band">
       <div class="container page-header-grid">
         <div>
-          <span class="kicker kicker-light">High-Volume Dispatch</span>
-          <h1>Takeaway, Delivery &amp; Catering Packaging.</h1>
-          <p>Built for thermal delivery bags, courier transit, and event buffets — keep hot dishes intact from kitchen pass to table.</p>
+          <span class="kicker kicker-light">High-Volume Dispatch · Custom Pack Builder</span>
+          <h1 id="industryHeroTitle">Takeaway, Delivery &amp; Catering Packaging.</h1>
+          <p id="industryHeroSub">Built for thermal delivery bags, courier transit, and event buffets — keep hot dishes intact from kitchen pass to table.</p>
           <div class="page-header-actions">
-            <button type="button" class="btn btn-gold" data-add-bundle="takeaway-catering">+ Add Takeaway &amp; Catering Pack</button>
+            <a class="btn btn-gold" href="#industryPackBuilder">Build Your Takeaway / Catering Pack ↓</a>
             <a class="btn btn-ghost-dark" href="../wholesale-bulk-supply.html">Bulk Supply Options</a>
           </div>
         </div>
         <div class="page-header-photo">
-          <img src="../assets/images/aluminum-foil-trays.jpg" alt="Bulk aluminum catering trays and foil rolls for takeaway and events"/>
+          <img id="industryHeroImg" src="../assets/images/industry-catering.jpg" alt="Takeaway and catering dispatch bench stocked with MG. Pack containers, half-size foil trays and sauce cups"/>
         </div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="industryPackBuilder" data-industry-slug="takeaway-catering">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="kicker">Custom Takeaway &amp; Event Catering Pack</span>
+            <h2>Select categories &amp; products to build your pack.</h2>
+            <p class="sub">Start with our recommended delivery and catering SKUs or pick any combination across all categories, adjust quantities, and add straight to your Quote List.</p>
+          </div>
+        </div>
+
+        <div id="packCatFilters" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;"></div>
+        <div class="sku-grid cols-3" id="packBuilderGrid"></div>
+
+        <div class="pack-builder-bar">
+          <div>
+            <strong id="packSelectedCount" style="display:block; font-size:15px;">0 products selected for your custom pack</strong>
+            <span style="font-size:12.5px; color:rgba(250,249,245,0.82);">Consolidated cartons &amp; event trays priced together in Melbourne.</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost-dark btn-sm" id="btnClearCustomPack">Clear Selection</button>
+            <button type="button" class="btn btn-gold" id="btnAddCustomPack">Add Custom Pack to Quote List →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
       <div class="container">
         <div class="section-header">
           <div><span class="kicker">Delivery &amp; Function Essentials</span><h2>Reliable packaging under peak service load.</h2></div>
@@ -255,12 +281,12 @@
       <div class="footer-cols">
         <div class="footer-col">
           <h4>Product Range</h4>
-          <ul>
+          <ul data-footer-categories>
             <li><a href="../products/index.html">All Packaging Supplies</a></li>
-            <li><a href="../products/plastic-containers.html">Plastic Containers &amp; Deli Tubs</a></li>
+            <li><a href="../products/plastic-containers.html">Plastic Containers</a></li>
             <li><a href="../products/aluminum-foil-trays.html">Aluminum Foil &amp; Trays</a></li>
             <li><a href="../products/food-handling-gloves.html">Food-Handling Gloves</a></li>
-            <li><a href="../products/cling-wrap.html">Commercial Cling Wrap</a></li>
+            <li><a href="../products/cling-wrap.html">Cling Wrap</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -268,16 +294,15 @@
           <ul>
             <li><a href="../industries/restaurants-cafes.html">Restaurants &amp; Cafés</a></li>
             <li><a href="../industries/takeaway-catering.html">Takeaway &amp; Delivery Kitchens</a></li>
-            <li><a href="../industries/takeaway-catering.html#catering">Catering &amp; Events</a></li>
+            <li><a href="../industries/takeaway-catering.html#industryPackBuilder">Catering &amp; Events</a></li>
             <li><a href="../wholesale-bulk-supply.html">Melbourne Wholesale Supply</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Resources</h4>
           <ul>
-            <li><a href="../blog/index.html">Blog &amp; Packaging Guides</a></li>
-            <li><a href="../buying-guide.html">Container &amp; Glove Sizing Guide</a></li>
-            <li><a href="../request-a-quote.html">Request a Quote</a></li>
+            <li><a href="../blog/index.html">Blogs</a></li>
+            <li><a href="../buying-guide.html">Sizing Guides</a></li>
             <li><a href="../faq.html">Frequently Asked Questions</a></li>
           </ul>
         </div>
@@ -285,9 +310,9 @@
           <h4>Company</h4>
           <ul>
             <li><a href="../about.html">About MG. Pack</a></li>
+            <li><a href="../request-a-quote.html">Request a Quote</a></li>
             <li><a href="../contact.html">Contact Us</a></li>
             <li><a href="../privacy-policy.html">Privacy Policy &amp; Terms</a></li>
-            <li><a href="../admin/index.html">Admin CMS Login</a></li>
           </ul>
         </div>
       </div>
@@ -369,20 +394,23 @@
     <ul class="mobile-drawer-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="../products/index.html">Full Product Catalogue</a></li>
+    </ul>
+    <ul class="mobile-drawer-links" data-mobile-categories>
       <li><a href="../products/plastic-containers.html">Plastic Containers</a></li>
       <li><a href="../products/aluminum-foil-trays.html">Aluminum Foil &amp; Trays</a></li>
       <li><a href="../products/food-handling-gloves.html">Food-Handling Gloves</a></li>
       <li><a href="../products/cling-wrap.html">Cling Wrap</a></li>
+    </ul>
+    <ul class="mobile-drawer-links">
       <li><a href="../industries/restaurants-cafes.html">Restaurants &amp; Cafés</a></li>
       <li><a href="../industries/takeaway-catering.html">Takeaway &amp; Catering</a></li>
       <li><a href="../wholesale-bulk-supply.html">Wholesale &amp; Melbourne Delivery</a></li>
-      <li><a href="../blog/index.html">Blog &amp; Guides</a></li>
-      <li><a href="../buying-guide.html">Buying &amp; Sizing Guide</a></li>
+      <li><a href="../blog/index.html">Blogs</a></li>
+      <li><a href="../buying-guide.html">Sizing Guides</a></li>
       <li><a href="../about.html">About MG. Pack</a></li>
-      <li><a href="../faq.html">FAQ</a></li>
+      <li><a href="../faq.html">Frequently Asked Questions</a></li>
       <li><a href="../request-a-quote.html">Request a Quote</a></li>
       <li><a href="../contact.html">Contact Us</a></li>
-      <li><a href="../admin/index.html">Admin CMS</a></li>
     </ul>
   </div>
 
