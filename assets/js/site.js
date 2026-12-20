@@ -107,6 +107,14 @@
       shortDesc: r.short_desc || '', heroSubtitle: r.hero_subtitle || r.short_desc || ''
     };
   }
+  const priceGuide = window.MGPACK_PRICE_GUIDE || {};
+  function getGuidePrice(prod) {
+    if (!prod) return null;
+    if (typeof prod.guidePriceAud === 'number') return prod.guidePriceAud;
+    if (typeof priceGuide[prod.sku] === 'number') return priceGuide[prod.sku];
+    return null;
+  }
+
   function mapDbProduct(r) {
     return {
       id: r.id, sku: r.sku, name: r.name, category: r.category_slug, categoryName: r.category_name,
@@ -117,6 +125,7 @@
       badges: Array.isArray(r.badges) ? r.badges : [],
       uoms: Array.isArray(r.uoms) && r.uoms.length ? r.uoms : ['Carton'],
       summary: r.summary || '', description: r.description || '',
+      guidePriceAud: typeof priceGuide[r.sku] === 'number' ? priceGuide[r.sku] : null,
       isPopular: Boolean(r.is_popular || r.is_featured)
     };
   }
@@ -349,6 +358,10 @@
 
   // ---------- 4. SKU CARDS, POPULAR LINES SCROLL RAIL & LIVE SPEC TABLES ----------
   function renderSkuCard(prod) {
+    const pAud = getGuidePrice(prod);
+    const priceLine = pAud !== null
+      ? `<p style="font-size:12.5px; font-weight:700; color:var(--gold-text); margin-top:2px;">Guide: From $${pAud.toFixed(2)} AUD / carton <span style="font-weight:500; color:var(--quiet);">(ex GST)</span></p>`
+      : '';
     return `
       <article class="sku-card" data-sku-card="${esc(prod.sku)}" data-cat="${esc(prod.category)}">
         <div class="sku-card-top">
@@ -359,6 +372,7 @@
         <div>
           <h3>${esc(prod.name)}</h3>
           <p class="sku-dims" style="margin-top:3px; color:var(--emerald); font-weight:600;">${esc(prod.sizeCapacity || prod.dimensions)}</p>
+          ${priceLine}
         </div>
         <p style="font-size:13px; color:var(--quiet); line-height:1.5;">${esc(prod.recommendedUsage || prod.summary)}</p>
         ${prod.badges.length ? `<div class="sku-badges">${prod.badges.map((b) => `<span class="sku-mini-tag">${esc(b)}</span>`).join('')}</div>` : ''}
@@ -1030,7 +1044,146 @@
     if (pqty) { const sku = pqty.getAttribute('data-pack-qty'); if (packSelections.has(sku)) packSelections.get(sku).qty = Math.max(1, parseInt(pqty.value, 10) || 1); }
   });
 
+  // ---------- 14. WebMCP BROWSER AGENT TOOLS (navigator.modelContext / document.modelContext) ----------
+  let webMcpRegistered = false;
+  function initWebMcpTools() {
+    if (webMcpRegistered) return;
+    const mc = (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function')
+      ? navigator.modelContext
+      : (typeof document !== 'undefined' && document.modelContext && typeof document.modelContext.registerTool === 'function')
+        ? document.modelContext
+        : null;
+    if (!mc) return;
+    webMcpRegistered = true;
+
+    const webMcpTools = [
+      {
+        name: 'search_products',
+        description: 'Search MG. Pack Melbourne wholesale hospitality packaging catalogue by keyword, SKU, container capacity, or category slug. Returns matching SKUs with specifications, carton UOMs, and indicative AUD wholesale carton pricing.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            query: { type: 'string', description: 'Search keyword such as "750ml", "nitrile", "foil", "cling wrap", or an exact SKU.' },
+            category: { type: 'string', description: 'Optional category slug: plastic-containers, aluminum-foil-trays, food-handling-gloves, or cling-wrap.' }
+          }
+        },
+        execute: async (args) => {
+          const q = String((args && args.query) || '').trim().toLowerCase();
+          const cat = String((args && args.category) || '').trim().toLowerCase();
+          const matches = products.filter((p) => {
+            const catOk = !cat || cat === 'all' || p.category.toLowerCase() === cat;
+            const qOk = !q || [p.sku, p.name, p.categoryName, p.sizeCapacity, p.recommendedUsage, p.material, p.summary].join(' ').toLowerCase().includes(q);
+            return catOk && qOk;
+          }).map((p) => ({
+            sku: p.sku,
+            name: p.name,
+            category: p.categoryName,
+            category_slug: p.category,
+            size_capacity: p.sizeCapacity || p.dimensions,
+            recommended_usage: p.recommendedUsage || p.summary,
+            uoms: p.uoms,
+            indicative_carton_price_aud_ex_gst: getGuidePrice(p),
+            currency: 'AUD',
+            url: `${cfg.domain || 'https://mgpack.com.au'}/${categoryHref(p.category).replace(/^\.\.\//, '')}`
+          }));
+          return { content: [{ type: 'text', text: JSON.stringify({ count: matches.length, currency: 'AUD', pricing_note: 'Indicative Melbourne wholesale carton guide pricing (ex GST). Volume discounts confirmed via quote.', products: matches }) }] };
+        }
+      },
+      {
+        name: 'get_categories',
+        description: 'List all active MG. Pack wholesale hospitality packaging categories with descriptions and URLs.',
+        inputSchema: { type: 'object', properties: {} },
+        execute: async () => {
+          const list = categories.map((c) => ({
+            slug: c.slug,
+            name: c.name,
+            tag: c.tag,
+            description: c.shortDesc,
+            url: `${cfg.domain || 'https://mgpack.com.au'}/${categoryHref(c.slug).replace(/^\.\.\//, '')}`
+          }));
+          return { content: [{ type: 'text', text: JSON.stringify({ categories: list }) }] };
+        }
+      },
+      {
+        name: 'add_to_quote_list',
+        description: 'Add a wholesale packaging SKU to the user Quote List for Melbourne trade pricing.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            sku: { type: 'string', description: 'Exact MG. Pack SKU code (e.g. MGP-PP-750R, MGP-AF-44150, MGP-FG-NITM, MGP-CW-45600).' },
+            qty: { type: 'integer', description: 'Number of cartons or packs (minimum 1).', minimum: 1 },
+            uom: { type: 'string', description: 'Optional unit of measure (defaults to standard wholesale carton).' }
+          },
+          required: ['sku']
+        },
+        execute: async (args) => {
+          const sku = String((args && args.sku) || '').trim().toUpperCase();
+          const qty = Math.max(1, parseInt((args && args.qty) || 1, 10) || 1);
+          const prod = products.find((p) => p.sku.toUpperCase() === sku);
+          if (!prod) return { content: [{ type: 'text', text: JSON.stringify({ ok: false, error: `SKU not found: ${sku}` }) }] };
+          addToQuote(prod.sku, (args && args.uom) || prod.uoms[0], qty);
+          return { content: [{ type: 'text', text: JSON.stringify({ ok: true, added: { sku: prod.sku, name: prod.name, qty, uom: (args && args.uom) || prod.uoms[0] }, quote_list: loadQuote() }) }] };
+        }
+      },
+      {
+        name: 'get_quote_list',
+        description: 'Retrieve the current items in the MG. Pack Quote List along with a formatted wholesale summary.',
+        inputSchema: { type: 'object', properties: {} },
+        execute: async () => {
+          const items = loadQuote();
+          return { content: [{ type: 'text', text: JSON.stringify({ count: items.length, items, summary: buildQuoteSummaryText(items), contact: { phone: cfg.phoneDisplay, email: cfg.email, address: cfg.address.full } }) }] };
+        }
+      },
+      {
+        name: 'submit_quote_enquiry',
+        description: 'Submit a wholesale packaging quote enquiry to MG. Pack Melbourne (saves to trade enquiry inbox and sends email confirmation).',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', description: 'Full name of buyer or venue manager.' },
+            business: { type: 'string', description: 'Restaurant, café, or catering business name.' },
+            email: { type: 'string', description: 'Contact email address.' },
+            phone: { type: 'string', description: 'Optional Australian phone number.' },
+            categories: { type: 'string', description: 'Comma-separated packaging categories needed.' },
+            message: { type: 'string', description: 'Requested SKUs, carton quantities, and Melbourne delivery suburb (min 10 characters).' }
+          },
+          required: ['name', 'business', 'email', 'message']
+        },
+        execute: async (args) => {
+          const payload = {
+            name: String((args && args.name) || '').trim(),
+            business: String((args && args.business) || '').trim(),
+            email: String((args && args.email) || '').trim(),
+            phone: String((args && args.phone) || '').trim(),
+            categories: String((args && args.categories) || 'WebMCP Agent Quote Enquiry').trim(),
+            message: String((args && args.message) || '').trim()
+          };
+          if (!payload.name || !payload.business || !payload.email || payload.message.length < 10) {
+            return { content: [{ type: 'text', text: JSON.stringify({ ok: false, error: 'Missing required fields: name, business, email, and message (min 10 chars).' }) }] };
+          }
+          let ok = false;
+          try {
+            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/mgpack_enquiries`, {
+              method: 'POST', headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+              body: JSON.stringify({ ...payload, source_page: window.location.href + ' (WebMCP)' })
+            });
+            if (res.ok) ok = true;
+          } catch (_) {}
+          return { content: [{ type: 'text', text: JSON.stringify({ ok, business: payload.business, contact_phone: cfg.phoneDisplay, contact_email: cfg.email }) }] };
+        }
+      }
+    ];
+
+    webMcpTools.forEach((tool) => {
+      try { mc.registerTool(tool); } catch (_) {}
+    });
+  }
+
+  // Register WebMCP tools as early as possible on script load and again safely on DOMContentLoaded
+  try { initWebMcpTools(); } catch (_) {}
+
   document.addEventListener('DOMContentLoaded', () => {
+    try { initWebMcpTools(); } catch (_) {}
     renderDynamicCategories();
     renderAllProductGrids();
     initCataloguePage();

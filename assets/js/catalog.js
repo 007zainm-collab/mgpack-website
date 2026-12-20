@@ -64,10 +64,33 @@ window.MGPACK_CATEGORIES = [
 ];
 
 // Instant initial fallback products (automatically replaced with live Supabase rows on page load)
+window.MGPACK_PRICE_GUIDE = {
+  'MGP-PP-500R': 44.00, 'MGP-PC-500R': 44.00,
+  'MGP-PP-750R': 49.00, 'MGP-PC-750R': 49.00,
+  'MGP-PP-1000R': 56.00, 'MGP-PC-1000R': 56.00,
+  'MGP-PC-440D': 46.00,
+  'MGP-PC-700D': 58.00,
+  'MGP-PC-070S': 32.00,
+  'MGP-AF-44150': 88.00,
+  'MGP-AF-30150': 64.00,
+  'MGP-AF-440T': 54.00,
+  'MGP-AF-850T': 74.00,
+  'MGP-AF-HALF': 68.00,
+  'MGP-FG-NITM': 55.00,
+  'MGP-FG-NITL': 55.00,
+  'MGP-FG-NITXL': 56.00,
+  'MGP-FG-VIN': 39.00,
+  'MGP-FG-PE': 48.00,
+  'MGP-CW-45600': 78.00,
+  'MGP-CW-33600': 62.00,
+  'MGP-CW-45300': 68.00,
+  'MGP-CW-PERF': 72.00
+};
+
 window.MGPACK_PRODUCTS = [
-  { sku: 'MGP-PC-500R', name: '500ml Rectangular Takeaway Container + Clear Lid', category: 'plastic-containers', categoryName: 'Plastic Containers', subGroup: 'Rectangular Containers', image: 'assets/images/plastic-containers.jpg', sizeCapacity: '500ml (175 × 120 × 40mm)', recommendedUsage: 'Entrées, steamed rice, side salads, and single-serve dishes', dimensions: '175 × 120 × 40mm', material: 'BPA-Free Food-Grade PP', badges: ['Microwave Safe', 'Freezer Safe', 'Stackable'], uoms: ['Carton of 500', 'Sleeve of 50'], summary: 'Ideal for entrées, sides, rice portions, and single-serve salads with a tight snap-seal rim.', isPopular: false },
-  { sku: 'MGP-PC-750R', name: '750ml Rectangular Takeaway Container + Clear Lid', category: 'plastic-containers', categoryName: 'Plastic Containers', subGroup: 'Rectangular Containers', image: 'assets/images/plastic-containers.jpg', sizeCapacity: '750ml (175 × 120 × 56mm)', recommendedUsage: 'Standard mains, curries, pasta, stir-fry, and delivery dishes', dimensions: '175 × 120 × 56mm', material: 'BPA-Free Food-Grade PP', badges: ['Best Seller', 'Microwave Safe', 'Leak-Resistant'], uoms: ['Carton of 500', 'Sleeve of 50'], summary: 'Melbourne hospitality standard for curries, stir-fries, pasta, and delivery mains.', isPopular: true },
-  { sku: 'MGP-PC-1000R', name: '1000ml Deep Rectangular Container + Clear Lid', category: 'plastic-containers', categoryName: 'Plastic Containers', subGroup: 'Rectangular Containers', image: 'assets/images/plastic-containers.jpg', sizeCapacity: '1000ml (175 × 120 × 70mm)', recommendedUsage: 'Large mains, biryani, family-share combos, and courier delivery', dimensions: '175 × 120 × 70mm', material: 'Heavy-Wall Food-Grade PP', badges: ['Heavy Duty', 'Microwave Safe', 'Delivery Ready'], uoms: ['Carton of 500', 'Sleeve of 50'], summary: 'Generous family-share and large main-meal container built for courier delivery.', isPopular: true },
+  { sku: 'MGP-PP-500R', name: '500ml Rectangular Takeaway Container + Clear Lid', category: 'plastic-containers', categoryName: 'Plastic Containers', subGroup: 'Rectangular Containers', image: 'assets/images/plastic-containers.jpg', sizeCapacity: '500ml (175 × 120 × 40mm)', recommendedUsage: 'Entrées, steamed rice, side salads, and single-serve dishes', dimensions: '175 × 120 × 40mm', material: 'BPA-Free Food-Grade PP', badges: ['Microwave Safe', 'Freezer Safe', 'Stackable'], uoms: ['Carton of 500', 'Sleeve of 50'], summary: 'Ideal for entrées, sides, rice portions, and single-serve salads with a tight snap-seal rim.', guidePriceAud: 44.00, isPopular: false },
+  { sku: 'MGP-PP-750R', name: '750ml Rectangular Takeaway Container + Clear Lid', category: 'plastic-containers', categoryName: 'Plastic Containers', subGroup: 'Rectangular Containers', image: 'assets/images/plastic-containers.jpg', sizeCapacity: '750ml (175 × 120 × 56mm)', recommendedUsage: 'Standard mains, curries, pasta, stir-fry, and delivery dishes', dimensions: '175 × 120 × 56mm', material: 'BPA-Free Food-Grade PP', badges: ['Best Seller', 'Microwave Safe', 'Leak-Resistant'], uoms: ['Carton of 500', 'Sleeve of 50'], summary: 'Melbourne hospitality standard for curries, stir-fries, pasta, and delivery mains.', guidePriceAud: 49.00, isPopular: true },
+  { sku: 'MGP-PP-1000R', name: '1000ml Deep Rectangular Container + Clear Lid', category: 'plastic-containers', categoryName: 'Plastic Containers', subGroup: 'Rectangular Containers', image: 'assets/images/plastic-containers.jpg', sizeCapacity: '1000ml (175 × 120 × 70mm)', recommendedUsage: 'Large mains, biryani, family-share combos, and courier delivery', dimensions: '175 × 120 × 70mm', material: 'Heavy-Wall Food-Grade PP', badges: ['Heavy Duty', 'Microwave Safe', 'Delivery Ready'], uoms: ['Carton of 500', 'Sleeve of 50'], summary: 'Generous family-share and large main-meal container built for courier delivery.', guidePriceAud: 56.00, isPopular: true },
   { sku: 'MGP-PC-440D', name: '440ml Round Deli Tub + Tamper-Fit Lid', category: 'plastic-containers', categoryName: 'Plastic Containers', subGroup: 'Round & Deli Tubs', image: 'assets/images/plastic-containers.jpg', sizeCapacity: '440ml (Ø118 × 66mm)', recommendedUsage: 'Hot soups, gravies, chutneys, raita, and chilled deli prep', dimensions: 'Ø118 × 66mm', material: 'High-Clarity Polypropylene', badges: ['Soups & Sauces', 'Freezer Safe'], uoms: ['Carton of 500', 'Sleeve of 50'], summary: 'Ribbed round deli tub engineered for hot soups, gravies, chutneys, raita, and chilled prep.', isPopular: false },
   { sku: 'MGP-PC-700D', name: '700ml Round Bowl Container + Vented Lid', category: 'plastic-containers', categoryName: 'Plastic Containers', subGroup: 'Round & Deli Tubs', image: 'assets/images/plastic-containers.jpg', sizeCapacity: '700ml (Ø148 × 62mm)', recommendedUsage: 'Laksa, ramen, noodle soups, poke bowls, and salads', dimensions: 'Ø148 × 62mm', material: 'Heavy-Grade Black PP', badges: ['Noodles & Bowls', 'Heat Resistant'], uoms: ['Carton of 300', 'Sleeve of 50'], summary: 'Wide-mouth presentation bowl for laksa, ramen, biryani, poke bowls, and salads.', isPopular: false },
   { sku: 'MGP-PC-070S', name: '70ml Sauce & Portion Cup + Snap Lid', category: 'plastic-containers', categoryName: 'Plastic Containers', subGroup: 'Sauce & Portion Cups', image: 'assets/images/plastic-containers.jpg', sizeCapacity: '70ml (Ø62 × 36mm)', recommendedUsage: 'Dipping sauces, aioli, dressings, soy, and chutneys', dimensions: 'Ø62 × 36mm', material: 'Crystal-Clear Food-Grade PP', badges: ['Spill-Tight', 'Dips & Dressings'], uoms: ['Carton of 1000', 'Sleeve of 100'], summary: 'Compact portion control cups for dipping sauces, aioli, dressings, soy, and condiments.', isPopular: false },
@@ -91,7 +114,7 @@ window.MGPACK_BUNDLES = {
   'restaurant-starter': {
     label: 'Restaurant & Café Core Essentials Pack',
     items: [
-      { sku: 'MGP-PC-750R', uom: 'Carton of 500', qty: 2 },
+      { sku: 'MGP-PP-750R', uom: 'Carton of 500', qty: 2 },
       { sku: 'MGP-AF-44150', uom: 'Carton of 6 Rolls', qty: 1 },
       { sku: 'MGP-FG-NITM', uom: 'Carton of 10 Boxes (1,000)', qty: 1 },
       { sku: 'MGP-CW-45600', uom: 'Carton of 4 Rolls', qty: 1 }
@@ -100,8 +123,8 @@ window.MGPACK_BUNDLES = {
   'takeaway-catering': {
     label: 'Takeaway, Delivery & Catering Bulk Pack',
     items: [
-      { sku: 'MGP-PC-750R', uom: 'Carton of 500', qty: 3 },
-      { sku: 'MGP-PC-1000R', uom: 'Carton of 500', qty: 2 },
+      { sku: 'MGP-PP-750R', uom: 'Carton of 500', qty: 3 },
+      { sku: 'MGP-PP-1000R', uom: 'Carton of 500', qty: 2 },
       { sku: 'MGP-PC-070S', uom: 'Carton of 1000', qty: 1 },
       { sku: 'MGP-AF-850T', uom: 'Carton of 500 (Trays + Lids)', qty: 2 },
       { sku: 'MGP-AF-HALF', uom: 'Carton of 100 (Trays + Lids)', qty: 1 }
