@@ -1,4 +1,6 @@
+# Content Signals Policy (https://contentsignals.org/)
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /admin/
 Disallow: /admin/index.html

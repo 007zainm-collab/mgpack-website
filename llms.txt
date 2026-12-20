@@ -1,36 +1,36 @@
 # MG. Pack
 
-> MG. Pack is a Melbourne-based wholesale restaurant food packaging and everyday commercial kitchen supplies company. We supply restaurants, cafés, takeaway venues, delivery kitchens, and caterers across Greater Melbourne and Victoria with plastic food containers, aluminum foil & trays, food-handling gloves, and commercial cling wrap.
+> MG. Pack is a Melbourne-based wholesale restaurant packaging and commercial kitchen supplies partner serving restaurants, cafés, takeaway shops, and caterers across Victoria, Australia. We supply BPA-free plastic takeaway containers, heavy-duty commercial aluminum foil & catering trays, HACCP powder-free food-handling gloves, and 600m catering cling wrap with transparent AUD wholesale carton pricing.
 
-## Core Business Facts
-- Brand name: MG. Pack
-- Website: https://mgpack.com.au/
-- Address: Derrimut Rd, Tarneit VIC 3029, Australia
-- Phone & WhatsApp: 0433 283 181 (+61 433 283 181)
-- Email: contact@mgpack.com.au
-- Service Area: Greater Melbourne & Victoria, Australia
-- Ordering Model: Trade quote-first B2B ordering via Quote List, Industry Custom Pack Builder, online enquiry form, phone, or WhatsApp.
+## Core Pages
+- [Homepage](https://mgpack.com.au/): Overview of MG. Pack's Melbourne wholesale packaging range, popular SKUs with indicative AUD pricing, and quote builder.
+- [Wholesale Pricing (AUD)](https://mgpack.com.au/pricing.html): Complete no-login AUD wholesale carton and trial-pack price guide across all 20 core SKUs plus volume discount tiers.
+- [Full Product Catalogue](https://mgpack.com.au/products/): Filterable trade catalogue with specifications, carton UOMs, and Quote List builder.
+- [Request a Quote](https://mgpack.com.au/request-a-quote.html): Multi-category quote builder for Melbourne trade pricing and stock confirmation.
+- [Wholesale & Melbourne Delivery](https://mgpack.com.au/wholesale-bulk-supply.html): Delivery corridors across Greater Melbourne & Victoria, trade pickup, and repeat ordering.
+- [About MG. Pack](https://mgpack.com.au/about.html): FSANZ food-contact standards, HACCP traceability, standardised 175x120mm lid tolerances, and Melbourne West logistics.
+- [Contact MG. Pack](https://mgpack.com.au/contact.html): Phone 0433 283 181 (+61 433 283 181), email contact@mgpack.com.au, address Derrimut Rd, Tarneit VIC 3029.
 
-## Core Product Categories
-- Plastic Containers (https://mgpack.com.au/products/plastic-containers.html)
-- Aluminum Foil & Trays (https://mgpack.com.au/products/aluminum-foil-trays.html)
-- Food-Handling Gloves (https://mgpack.com.au/products/food-handling-gloves.html)
-- Cling Wrap (https://mgpack.com.au/products/cling-wrap.html)
+## Product Categories
+- [Plastic Takeaway Containers & Deli Tubs](https://mgpack.com.au/products/plastic-containers.html): 500ml, 750ml, and 1000ml microwave-safe PP rectangular containers, 440ml/700ml round tubs & bowls, and 70ml sauce cups (from $32–$58 AUD/ctn).
+- [Aluminum Foil Rolls & Catering Trays](https://mgpack.com.au/products/aluminum-foil-trays.html): 30cm & 44cm x 150m heavy-duty dispenser rolls, 440ml & 850ml takeaway foil trays, and half-size gastronorm pans (from $54–$88 AUD/ctn).
+- [Food-Handling Gloves](https://mgpack.com.au/products/food-handling-gloves.html): Powder-free HACCP blue nitrile (S–XL), smooth latex-free vinyl, and embossed PE prep gloves (from $39–$56 AUD/ctn).
+- [Commercial Kitchen Cling Wrap](https://mgpack.com.au/products/cling-wrap.html): 33cm & 45cm x 600m slide-cutter dispenser boxes, 300m compact rolls, and universal core refills (from $62–$78 AUD/ctn).
 
-## Industry Pack Builders
-- Restaurants & Cafés: https://mgpack.com.au/industries/restaurants-cafes.html
-- Takeaway, Delivery & Catering: https://mgpack.com.au/industries/takeaway-catering.html
+## Industry Custom Pack Builders
+- [Restaurants & Cafés Pack Builder](https://mgpack.com.au/industries/restaurants-cafes.html): Build a custom weekly venue supply pack across all categories.
+- [Takeaway, Delivery & Catering Pack Builder](https://mgpack.com.au/industries/takeaway-catering.html): Customise delivery-ready container and catering tray bundles.
 
-## Blogs & Guides
-- Blog Hub: https://mgpack.com.au/blog/
-- Takeaway Container Standardisation Guide: https://mgpack.com.au/blog/choosing-takeaway-container-sizes-melbourne-restaurants.html
-- Blue Nitrile vs Vinyl vs PE Gloves Guide: https://mgpack.com.au/blog/nitrile-vs-vinyl-food-handling-gloves-australia.html
-- 600m Cling Wrap & 150m Heavy Foil Guide: https://mgpack.com.au/blog/commercial-foil-and-cling-wrap-kitchen-efficiency.html
-- Sizing Guides: https://mgpack.com.au/buying-guide.html
-- Frequently Asked Questions: https://mgpack.com.au/faq.html
-- About MG. Pack: https://mgpack.com.au/about.html
-- Wholesale & Melbourne Delivery: https://mgpack.com.au/wholesale-bulk-supply.html
-- Request a Quote: https://mgpack.com.au/request-a-quote.html
-- Contact: https://mgpack.com.au/contact.html
+## Guides, Blogs & Support
+- [Packaging Buying & Sizing Guides](https://mgpack.com.au/buying-guide.html): Container capacity guide, nitrile vs vinyl comparison, and roll width guide.
+- [Hospitality Packaging Blogs](https://mgpack.com.au/blog/): Operational guides for Melbourne restaurants and takeaway venues.
+- [How Melbourne Restaurants Standardise Takeaway Containers](https://mgpack.com.au/blog/choosing-takeaway-container-sizes-melbourne-restaurants.html): 4-size takeaway container system that cuts storage waste and lid errors.
+- [Blue Nitrile vs Vinyl vs PE Gloves for Australian Kitchens](https://mgpack.com.au/blog/nitrile-vs-vinyl-food-handling-gloves-australia.html): Station-by-station HACCP glove guide.
+- [Why 600m Cling Wrap & 150m Heavy Foil Save Prep Hours](https://mgpack.com.au/blog/commercial-foil-and-cling-wrap-kitchen-efficiency.html): Commercial roll efficiency and waste reduction.
+- [Frequently Asked Questions](https://mgpack.com.au/faq.html): Answers on specs, carton counts, pricing, and Melbourne delivery.
 
-Sitemap: https://mgpack.com.au/sitemap.xml
+## Agent & Machine-Readable Endpoints
+- [Homepage Markdown Mirror](https://mgpack.com.au/index.md): Low-token Markdown representation of the MG. Pack homepage and core catalogue.
+- [Extended LLMs Full Reference](https://mgpack.com.au/llms-full.txt): Full SKU specifications, AUD price table, and Melbourne trade details in Markdown.
+- [MCP Server Card (SEP-1649)](https://mgpack.com.au/.well-known/mcp/server-card.json): Model Context Protocol discovery manifest declaring MG. Pack's tools and resources.
+- [XML Sitemap](https://mgpack.com.au/sitemap.xml): Complete index of canonical MG. Pack pages.

@@ -1,0 +1,24 @@
+# MG. Pack Agent-Ready HTTP Configuration (Hostinger / Apache)
+<IfModule mod_mime.c>
+  AddType text/markdown .md
+  AddType application/json .json
+</IfModule>
+
+<IfModule mod_headers.c>
+  # RFC 8288 Link header advertising llms.txt, Markdown alternate, and MCP Server Card
+  <FilesMatch "^(index\.html)?$">
+    Header always set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\", </.well-known/mcp/server-card.json>; rel=\"service-desc\"; type=\"application/json\""
+    Header append Vary Accept
+  </FilesMatch>
+  <FilesMatch "\.md$">
+    Header always set Content-Type "text/markdown; charset=utf-8"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Serve Markdown representation when AI agents send Accept: text/markdown
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteCond %{REQUEST_URI} ^/(index\.html)?$
+  RewriteRule ^.*$ /index.md [L,T=text/markdown;charset=utf-8]
+</IfModule>
