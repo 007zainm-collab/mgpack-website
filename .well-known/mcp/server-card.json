@@ -1,0 +1,110 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "version": "1.0",
+  "protocolVersion": "2025-06-18",
+  "name": "au.com.mgpack/catalog-mcp",
+  "endpoint": "https://mgpack.com.au/mcp",
+  "serverInfo": {
+    "name": "au.com.mgpack/catalog-mcp",
+    "title": "MG. Pack Melbourne Wholesale Packaging Catalog",
+    "version": "1.0.0",
+    "description": "Search MG. Pack Melbourne wholesale restaurant packaging products, inspect indicative AUD carton pricing and specifications, manage Quote Lists, and submit B2B wholesale enquiries.",
+    "iconUrl": "https://mgpack.com.au/assets/brand/favicon.svg",
+    "documentationUrl": "https://mgpack.com.au/llms.txt"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://mgpack.com.au/mcp"
+  },
+  "capabilities": {
+    "tools": { "listChanged": false },
+    "resources": { "subscribe": false, "listChanged": false },
+    "prompts": { "listChanged": false }
+  },
+  "resources": [
+    {
+      "name": "llms_index",
+      "title": "MG. Pack LLMs Index",
+      "uri": "https://mgpack.com.au/llms.txt",
+      "description": "Structured Markdown index of MG. Pack categories, pricing, guides, and blog articles.",
+      "mimeType": "text/plain"
+    },
+    {
+      "name": "homepage_markdown",
+      "title": "MG. Pack Homepage & Pricing Markdown",
+      "uri": "https://mgpack.com.au/index.md",
+      "description": "Low-token Markdown mirror of MG. Pack's catalogue, 20-SKU AUD wholesale price schedule, and Melbourne contact details.",
+      "mimeType": "text/markdown"
+    },
+    {
+      "name": "wholesale_pricing_guide",
+      "title": "MG. Pack Wholesale Price Guide (AUD)",
+      "uri": "https://mgpack.com.au/pricing.html",
+      "description": "Public AUD carton and trial-pack pricing page with Schema.org OfferCatalog metadata.",
+      "mimeType": "text/html"
+    }
+  ],
+  "tools": [
+    {
+      "name": "search_products",
+      "title": "Search Wholesale Packaging Catalogue",
+      "description": "Search MG. Pack Melbourne wholesale hospitality packaging SKUs by keyword, container size, material, or category.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Keyword, size (e.g. 750ml), or SKU code." },
+          "category": { "type": "string", "description": "Optional category slug: plastic-containers, aluminum-foil-trays, food-handling-gloves, or cling-wrap." }
+        }
+      }
+    },
+    {
+      "name": "get_categories",
+      "title": "List Packaging Categories",
+      "description": "Return all active MG. Pack product categories with descriptions and canonical URLs.",
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "add_to_quote_list",
+      "title": "Add SKU to Quote List",
+      "description": "Add a wholesale SKU and carton quantity to the active MG. Pack Quote List.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sku": { "type": "string", "description": "Exact MG. Pack SKU code (e.g. MGP-PP-750R)." },
+          "qty": { "type": "integer", "minimum": 1, "description": "Carton or pack quantity." },
+          "uom": { "type": "string", "description": "Optional unit of measure." }
+        },
+        "required": ["sku"]
+      }
+    },
+    {
+      "name": "get_quote_list",
+      "title": "Get Quote List",
+      "description": "Retrieve all SKUs currently in the user's MG. Pack Quote List.",
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "submit_quote_enquiry",
+      "title": "Submit Wholesale Quote Enquiry",
+      "description": "Submit a Melbourne hospitality packaging trade quote request to MG. Pack.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "business": { "type": "string" },
+          "email": { "type": "string" },
+          "phone": { "type": "string" },
+          "categories": { "type": "string" },
+          "message": { "type": "string" }
+        },
+        "required": ["name", "business", "email", "message"]
+      }
+    }
+  ],
+  "prompts": [],
+  "_meta": {
+    "webmcp": true,
+    "publisher": "MG. Pack",
+    "region": "AU-VIC"
+  }
+}
