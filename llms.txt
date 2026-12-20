@@ -1,0 +1,38 @@
+# MG. Pack
+
+> MG. Pack is a Melbourne-based wholesale restaurant food packaging and everyday commercial kitchen supplies company located at 491 Derrimut Rd, Tarneit VIC 3209, Australia. We supply restaurants, cafés, takeaway venues, delivery kitchens, and caterers across Greater Melbourne and Victoria with plastic food containers, aluminum foil & trays, food-handling gloves, and commercial cling wrap.
+
+## Core Business Facts
+- Brand name: MG. Pack (Mg Pack)
+- Website: https://mgpack.com.au/
+- Tagline: Good food. Great packaging.
+- Address: 491 Derrimut Rd, Tarneit VIC 3209, Melbourne, Victoria, Australia
+- Phone & WhatsApp: +61 433 867 879
+- Email: contact@mgpack.com.au
+- Service Area: Tarneit, Truganina, Werribee, Hoppers Crossing, Point Cook, Laverton, Altona, Sunshine, Footscray, Melbourne CBD, Geelong, and Greater Victoria.
+- Ordering Model: Enquiry-based B2B trade quoting — buyers build a Quote List online, submit an enquiry form, or call/WhatsApp +61 433 867 879 for same-day carton pricing and stock confirmation.
+
+## Core Product Categories & SKUs
+- Plastic Containers (https://mgpack.com.au/products/plastic-containers.html): BPA-free, microwave-safe 500ml (`MGP-PC-500R`), 750ml (`MGP-PC-750R`), and 1000ml (`MGP-PC-1000R`) rectangular takeaway containers with clear snap lids; 440ml (`MGP-PC-440D`) and 700ml (`MGP-PC-700D`) round deli tubs/bowls; 70ml sauce cups (`MGP-PC-070S`).
+- Aluminum Foil & Trays (https://mgpack.com.au/products/aluminum-foil-trays.html): 44cm × 150m heavy-duty foil rolls (`MGP-AF-44150`), 30cm × 150m all-purpose foil rolls (`MGP-AF-30150`), 440ml (`MGP-AF-440T`) and 850ml (`MGP-AF-850T`) rectangular foil takeaway trays with board lids, and Half-Size Gastronorm catering trays (`MGP-AF-HALF`).
+- Food-Handling Gloves (https://mgpack.com.au/products/food-handling-gloves.html): HACCP-visible powder-free blue nitrile gloves in S/M/L/XL (`MGP-FG-NITM`, `MGP-FG-NITL`, `MGP-FG-NITXL`), smooth powder-free vinyl (`MGP-FG-VIN`), and embossed PE prep gloves (`MGP-FG-PE`).
+- Cling Wrap (https://mgpack.com.au/products/cling-wrap.html): 45cm × 600m (`MGP-CW-45600`) and 33cm × 600m (`MGP-CW-33600`) catering dispenser rolls with slide cutters, 45cm × 300m compact rolls (`MGP-CW-45300`), and 600m refill core rolls (`MGP-CW-PERF`).
+
+## Website Pages
+- [Home](https://mgpack.com.au/): Split showcase hero, category range, quick-add staples, industry solutions, and FAQ.
+- [Full Trade Catalogue](https://mgpack.com.au/products/): Filterable 20-SKU catalogue with Carton/Pack UOM selectors and Quote List builder.
+- [Plastic Containers](https://mgpack.com.au/products/plastic-containers.html): Takeaway containers, deli tubs, sizing chart, and FAQ.
+- [Aluminum Foil & Trays](https://mgpack.com.au/products/aluminum-foil-trays.html): Commercial foil rolls, takeaway & catering trays, and FAQ.
+- [Food-Handling Gloves](https://mgpack.com.au/products/food-handling-gloves.html): Blue nitrile, vinyl, and PE gloves with HACCP comparison chart.
+- [Cling Wrap](https://mgpack.com.au/products/cling-wrap.html): Commercial 33cm & 45cm catering cling film and refills.
+- [Restaurants & Cafés](https://mgpack.com.au/industries/restaurants-cafes.html): Station checklist and one-click Restaurant Starter Pack.
+- [Takeaway, Delivery & Catering](https://mgpack.com.au/industries/takeaway-catering.html): Delivery-app ready packaging and catering bundle.
+- [Wholesale & Melbourne Delivery](https://mgpack.com.au/wholesale-bulk-supply.html): Bulk supply, 5 ways to order, and Melbourne/VIC suburbs served.
+- [Hospitality Buying & Sizing Guide](https://mgpack.com.au/buying-guide.html): Technical buyer reference for container volumes, gloves, foil, and wrap.
+- [Request a Quote](https://mgpack.com.au/request-a-quote.html): Interactive Quote List review, online submission, and WhatsApp dispatch.
+- [About MG. Pack](https://mgpack.com.au/about.html): Company background and operating principles.
+- [FAQ Hub](https://mgpack.com.au/faq.html): Comprehensive ordering, specification, and delivery FAQ.
+- [Contact Us](https://mgpack.com.au/contact.html): Phone, email, Tarneit VIC 3209 address, and enquiry form.
+- [Privacy Policy & Trade Terms](https://mgpack.com.au/privacy-policy.html): Privacy, Consent Mode v2 cookie controls, and trade terms.
+
+Sitemap: https://mgpack.com.au/sitemap.xml
