@@ -10,6 +10,9 @@
   <meta name="geo.placename" content="Melbourne, Victoria"/>
   <meta name="theme-color" content="#0F4C3A"/>
   <link rel="canonical" href="https://mgpack.com.au/products/"/>
+  <link rel="alternate" type="text/markdown" href="https://mgpack.com.au/index.md" title="MG. Pack Markdown Representation"/>
+  <link rel="describedby" type="text/plain" href="https://mgpack.com.au/llms.txt" title="MG. Pack LLMs Index"/>
+  <link rel="service-desc" type="application/json" href="https://mgpack.com.au/.well-known/mcp/server-card.json" title="MG. Pack MCP Server Card"/>
 
   <meta property="og:site_name" content="MG. Pack"/>
   <meta property="og:locale" content="en_AU"/>
@@ -49,7 +52,7 @@
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-P239HW3R');
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WholesaleStore","@id":"https://mgpack.com.au/#organization","name":"MG. Pack","alternateName":"Mg Pack","url":"https://mgpack.com.au/","logo":"https://mgpack.com.au/assets/brand/logo-light.svg","image":"https://mgpack.com.au/assets/images/hero-emerald-packaging.jpg","description":"Melbourne-based wholesale restaurant packaging and commercial kitchen supplies partner. Supplying plastic food containers, aluminum foil and trays, food-handling gloves, and commercial cling wrap across Melbourne and Victoria.","telephone":"+61 433 283 181","email":"contact@mgpack.com.au","address":{"@type":"PostalAddress","streetAddress":"Derrimut Rd","addressLocality":"Tarneit","addressRegion":"VIC","postalCode":"3029","addressCountry":"AU"},"areaServed":[{"@type":"City","name":"Melbourne"},{"@type":"AdministrativeArea","name":"Victoria"},{"@type":"Country","name":"Australia"}],"knowsAbout":["Plastic takeaway food containers","Commercial aluminum foil and catering trays","Food-handling nitrile and vinyl gloves","Commercial kitchen cling wrap","Wholesale hospitality packaging supplies Melbourne"]},{"@type":"CollectionPage","name":"Wholesale Restaurant Packaging Catalogue — MG. Pack Melbourne","url":"https://mgpack.com.au/products/","description":"Browse commercial hospitality packaging SKUs from MG. Pack in Melbourne: plastic takeaway containers, aluminum foil rolls & trays, food-handling gloves, and cling wrap."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mgpack.com.au/"},{"@type":"ListItem","position":2,"name":"Products","item":"https://mgpack.com.au/products/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","LocalBusiness","WholesaleStore"],"@id":"https://mgpack.com.au/#organization","name":"MG. Pack","legalName":"MG. Pack","alternateName":"Mg Pack","url":"https://mgpack.com.au/","logo":{"@type":"ImageObject","url":"https://mgpack.com.au/assets/brand/logo-light.svg"},"image":"https://mgpack.com.au/assets/images/hero-emerald-packaging.jpg","description":"Melbourne-based wholesale restaurant packaging and commercial kitchen supplies partner. Supplying plastic food containers, aluminum foil and trays, food-handling gloves, and commercial cling wrap across Melbourne and Victoria.","telephone":"+61 433 283 181","email":"contact@mgpack.com.au","priceRange":"$$","currenciesAccepted":"AUD","address":{"@type":"PostalAddress","streetAddress":"Derrimut Rd","addressLocality":"Tarneit","addressRegion":"VIC","postalCode":"3029","addressCountry":"AU"},"geo":{"@type":"GeoCoordinates","latitude":-37.8328,"longitude":144.6967},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:30","closes":"17:00"}],"contactPoint":[{"@type":"ContactPoint","telephone":"+61-433-283-181","email":"contact@mgpack.com.au","contactType":"sales","areaServed":"AU","availableLanguage":["en-AU","en"]}],"sameAs":["https://github.com/007zainm-collab/mgpack-website","https://007zainm-collab.github.io/mgpack-website/","https://wa.me/61433283181","https://www.google.com/maps/search/?api=1&query=Derrimut+Rd+Tarneit+VIC+3029+Australia"],"areaServed":[{"@type":"City","name":"Melbourne"},{"@type":"AdministrativeArea","name":"Victoria"},{"@type":"Country","name":"Australia"}],"knowsAbout":["Plastic takeaway food containers","Commercial aluminum foil and catering trays","Food-handling nitrile and vinyl gloves","Commercial kitchen cling wrap","Wholesale hospitality packaging supplies Melbourne"]},{"@type":"CollectionPage","name":"Wholesale Restaurant Packaging Catalogue — MG. Pack Melbourne","url":"https://mgpack.com.au/products/","description":"Browse commercial hospitality packaging SKUs from MG. Pack in Melbourne: plastic takeaway containers, aluminum foil rolls & trays, food-handling gloves, and cling wrap."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mgpack.com.au/"},{"@type":"ListItem","position":2,"name":"Products","item":"https://mgpack.com.au/products/"}]}]}</script>
 </head>
 <body>
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P239HW3R" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -68,6 +71,7 @@
         <span data-bind-area>Melbourne &amp; Victoria Wholesale Supply</span>
       </div>
       <div class="utility-right">
+        <a class="utility-link" href="../pricing.html">Pricing</a>
         <a class="utility-link" href="../contact.html">Contact</a>
         <a class="utility-link" href="../faq.html">FAQ</a>
         <a class="utility-link" href="../request-a-quote.html"><strong>Request a Quote</strong></a>
@@ -83,10 +87,10 @@
           <img src="../assets/brand/logo-light.svg" alt="MG. Pack — Restaurant Packaging &amp; Kitchen Supplies" width="166" height="53"/>
         </a>
 
-        <form class="header-search" data-site-search role="search" aria-label="Search packaging catalogue">
+        <form class="header-search" data-site-search role="search" aria-label="Search packaging catalogue" toolname="search_catalog_ui" tooldescription="Search MG. Pack Melbourne wholesale restaurant packaging products by keyword, container capacity, or SKU.">
           <div class="search-box">
             <label for="headerSearchInput" class="sr-only">Search products, sizes or SKU</label>
-            <input id="headerSearchInput" type="search" placeholder="Search products, container sizes, or SKU…" autocomplete="off"/>
+            <input id="headerSearchInput" name="q" type="search" placeholder="Search products, container sizes, or SKU…" autocomplete="off" toolparamdescription="Keyword, container capacity (e.g. 750ml), material, or SKU code."/>
             <button type="submit" class="search-submit" aria-label="Search">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             </button>
@@ -320,6 +324,7 @@
           <h4>Company</h4>
           <ul>
             <li><a href="../about.html">About MG. Pack</a></li>
+            <li><a href="../pricing.html">Wholesale Pricing (AUD)</a></li>
             <li><a href="../request-a-quote.html">Request a Quote</a></li>
             <li><a href="../contact.html">Contact Us</a></li>
             <li><a href="../privacy-policy.html">Privacy Policy &amp; Terms</a></li>
@@ -368,7 +373,7 @@
 
       <div id="drawerStep2Summary" style="background:var(--white); border:1px solid var(--rule); border-left:3px solid var(--gold); border-radius:4px; padding:10px 12px; font-size:13px;"></div>
 
-      <form id="drawerQuoteForm" style="display:flex; flex-direction:column; gap:11px;" novalidate>
+      <form id="drawerQuoteForm" style="display:flex; flex-direction:column; gap:11px;" novalidate toolname="submit_quote_drawer" tooldescription="Submit the items currently in the MG. Pack Quote List for Melbourne wholesale trade pricing.">
         <div class="field" style="margin-bottom:0;">
           <label for="drawerName">Your Name *</label>
           <input id="drawerName" name="name" type="text" required maxlength="150" placeholder="Full name" autocomplete="name"/>
@@ -415,6 +420,7 @@
       <li><a href="../industries/restaurants-cafes.html">Restaurants &amp; Cafés</a></li>
       <li><a href="../industries/takeaway-catering.html">Takeaway &amp; Catering</a></li>
       <li><a href="../wholesale-bulk-supply.html">Wholesale &amp; Melbourne Delivery</a></li>
+      <li><a href="../pricing.html">Wholesale Pricing (AUD)</a></li>
       <li><a href="../blog/index.html">Blogs</a></li>
       <li><a href="../buying-guide.html">Sizing Guides</a></li>
       <li><a href="../about.html">About MG. Pack</a></li>
