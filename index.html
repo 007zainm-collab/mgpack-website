@@ -116,7 +116,7 @@
               <svg class="nav-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="mega-panel mega-grid" role="region" aria-label="Product categories">
-              <div class="mega-col-left">
+              <div class="mega-col-left" id="megaCatList">
                 <button type="button" class="mega-cat-btn is-active" data-mega-cat="plastic-containers"><span>Plastic Containers</span><span>→</span></button>
                 <button type="button" class="mega-cat-btn" data-mega-cat="aluminum-foil-trays"><span>Aluminum Foil &amp; Trays</span><span>→</span></button>
                 <button type="button" class="mega-cat-btn" data-mega-cat="food-handling-gloves"><span>Food-Handling Gloves</span><span>→</span></button>
@@ -254,10 +254,16 @@
             <h2 id="cat-title">Shop by category.</h2>
             <p class="sub">Commercial-grade containers, foil, gloves, and wrap built for daily restaurant and takeaway service.</p>
           </div>
-          <a class="btn btn-outline btn-sm" href="products/index.html">View All Products →</a>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="rail-controls">
+              <button type="button" class="rail-arrow" data-scroll-rail="homeCatRail" data-scroll-dir="-1" aria-label="Scroll categories left">‹</button>
+              <button type="button" class="rail-arrow" data-scroll-rail="homeCatRail" data-scroll-dir="1" aria-label="Scroll categories right">›</button>
+            </div>
+            <a class="btn btn-outline btn-sm" href="products/index.html">View All Products →</a>
+          </div>
         </div>
 
-        <div class="cat-grid">
+        <div class="scroll-rail" id="homeCatRail">
           <a class="cat-card" href="products/plastic-containers.html">
             <div class="cat-card-media">
               <img src="assets/images/plastic-containers.jpg" alt="Black rectangular takeaway containers and clear deli tubs" loading="lazy"/>
@@ -313,9 +319,15 @@
             <h2 id="popular-title">Popular lines in Melbourne kitchens.</h2>
             <p class="sub">Choose carton or pack quantities and add items to your Quote List for direct wholesale pricing.</p>
           </div>
-          <a class="btn btn-primary btn-sm" href="request-a-quote.html">Open Quote Builder →</a>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="rail-controls">
+              <button type="button" class="rail-arrow" data-scroll-rail="homePopularRail" data-scroll-dir="-1" aria-label="Scroll popular lines left">‹</button>
+              <button type="button" class="rail-arrow" data-scroll-rail="homePopularRail" data-scroll-dir="1" aria-label="Scroll popular lines right">›</button>
+            </div>
+            <a class="btn btn-primary btn-sm" href="request-a-quote.html">Open Quote Builder →</a>
+          </div>
         </div>
-        <div class="sku-grid" data-sku-grid="featured"></div>
+        <div class="scroll-rail" id="homePopularRail" data-sku-grid="popular"></div>
       </div>
     </section>
 
@@ -323,31 +335,31 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="kicker">Hospitality Sectors</span>
+            <span class="kicker">Hospitality Sectors · Custom Pack Builder</span>
             <h2 id="ind-title">Supplying Melbourne food businesses.</h2>
-            <p class="sub">Fewer suppliers, fewer invoices, and reliable carton specs across every shift.</p>
+            <p class="sub">Select your sector to customise a venue pack from our live product range and add it straight to your Quote List.</p>
           </div>
         </div>
         <div class="industry-grid">
-          <a class="industry-card featured" href="industries/restaurants-cafes.html">
+          <a class="industry-card featured" href="industries/restaurants-cafes.html#industryPackBuilder">
             <h3>Restaurants &amp; Cafés</h3>
             <p>Weekly supply of 600m cling wrap, heavy-duty foil, powder-free nitrile gloves, and takeaway boxes.</p>
-            <span class="card-link">View restaurant range →</span>
+            <span class="card-link">Build restaurant pack →</span>
           </a>
-          <a class="industry-card" href="industries/takeaway-catering.html">
+          <a class="industry-card" href="industries/takeaway-catering.html#industryPackBuilder">
             <h3>Takeaway &amp; Delivery</h3>
             <p>Snap-seal rectangular containers, portion cups, and heat-retaining foil trays made for courier transit.</p>
-            <span class="card-link">View takeaway range →</span>
+            <span class="card-link">Build takeaway pack →</span>
           </a>
-          <a class="industry-card" href="industries/takeaway-catering.html#catering">
+          <a class="industry-card" href="industries/takeaway-catering.html#industryPackBuilder">
             <h3>Catering &amp; Functions</h3>
             <p>Half-size gastronorm foil trays with rigid lids, wide catering foil, and bulk glove cartons.</p>
-            <span class="card-link">View catering range →</span>
+            <span class="card-link">Build catering pack →</span>
           </a>
-          <a class="industry-card" href="wholesale-bulk-supply.html">
+          <a class="industry-card" href="industries/restaurants-cafes.html#industryPackBuilder">
             <h3>Multi-Site &amp; Cloud Kitchens</h3>
-            <p>Consolidated carton quoting and straightforward repeat ordering across Greater Melbourne.</p>
-            <span class="card-link">Wholesale options →</span>
+            <p>Consolidated carton quoting and custom multi-category packs across Greater Melbourne.</p>
+            <span class="card-link">Build multi-site pack →</span>
           </a>
         </div>
       </div>
@@ -400,7 +412,7 @@
             <a class="btn btn-outline btn-sm" href="buying-guide.html">Sizing Guide</a>
           </div>
         </div>
-        <div class="faq-list">
+        <div class="faq-list" id="homeFaqList">
           <details class="faq-item" open>
             <summary>What packaging supplies does MG. Pack offer?<span class="faq-plus">+</span></summary>
             <div class="faq-body">We supply plastic food containers and deli tubs, commercial aluminum foil rolls and catering trays, powder-free food-handling gloves (nitrile, vinyl, and PE), and commercial cling wrap.</div>
@@ -445,12 +457,12 @@
       <div class="footer-cols">
         <div class="footer-col">
           <h4>Product Range</h4>
-          <ul>
+          <ul data-footer-categories>
             <li><a href="products/index.html">All Packaging Supplies</a></li>
-            <li><a href="products/plastic-containers.html">Plastic Containers &amp; Deli Tubs</a></li>
+            <li><a href="products/plastic-containers.html">Plastic Containers</a></li>
             <li><a href="products/aluminum-foil-trays.html">Aluminum Foil &amp; Trays</a></li>
             <li><a href="products/food-handling-gloves.html">Food-Handling Gloves</a></li>
-            <li><a href="products/cling-wrap.html">Commercial Cling Wrap</a></li>
+            <li><a href="products/cling-wrap.html">Cling Wrap</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -458,16 +470,15 @@
           <ul>
             <li><a href="industries/restaurants-cafes.html">Restaurants &amp; Cafés</a></li>
             <li><a href="industries/takeaway-catering.html">Takeaway &amp; Delivery Kitchens</a></li>
-            <li><a href="industries/takeaway-catering.html#catering">Catering &amp; Events</a></li>
+            <li><a href="industries/takeaway-catering.html#industryPackBuilder">Catering &amp; Events</a></li>
             <li><a href="wholesale-bulk-supply.html">Melbourne Wholesale Supply</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Resources</h4>
           <ul>
-            <li><a href="blog/index.html">Blog &amp; Packaging Guides</a></li>
-            <li><a href="buying-guide.html">Container &amp; Glove Sizing Guide</a></li>
-            <li><a href="request-a-quote.html">Request a Quote</a></li>
+            <li><a href="blog/index.html">Blogs</a></li>
+            <li><a href="buying-guide.html">Sizing Guides</a></li>
             <li><a href="faq.html">Frequently Asked Questions</a></li>
           </ul>
         </div>
@@ -475,9 +486,9 @@
           <h4>Company</h4>
           <ul>
             <li><a href="about.html">About MG. Pack</a></li>
+            <li><a href="request-a-quote.html">Request a Quote</a></li>
             <li><a href="contact.html">Contact Us</a></li>
             <li><a href="privacy-policy.html">Privacy Policy &amp; Terms</a></li>
-            <li><a href="admin/index.html">Admin CMS Login</a></li>
           </ul>
         </div>
       </div>
@@ -559,20 +570,23 @@
     <ul class="mobile-drawer-links">
       <li><a href="index.html">Home</a></li>
       <li><a href="products/index.html">Full Product Catalogue</a></li>
+    </ul>
+    <ul class="mobile-drawer-links" data-mobile-categories>
       <li><a href="products/plastic-containers.html">Plastic Containers</a></li>
       <li><a href="products/aluminum-foil-trays.html">Aluminum Foil &amp; Trays</a></li>
       <li><a href="products/food-handling-gloves.html">Food-Handling Gloves</a></li>
       <li><a href="products/cling-wrap.html">Cling Wrap</a></li>
+    </ul>
+    <ul class="mobile-drawer-links">
       <li><a href="industries/restaurants-cafes.html">Restaurants &amp; Cafés</a></li>
       <li><a href="industries/takeaway-catering.html">Takeaway &amp; Catering</a></li>
       <li><a href="wholesale-bulk-supply.html">Wholesale &amp; Melbourne Delivery</a></li>
-      <li><a href="blog/index.html">Blog &amp; Guides</a></li>
-      <li><a href="buying-guide.html">Buying &amp; Sizing Guide</a></li>
+      <li><a href="blog/index.html">Blogs</a></li>
+      <li><a href="buying-guide.html">Sizing Guides</a></li>
       <li><a href="about.html">About MG. Pack</a></li>
-      <li><a href="faq.html">FAQ</a></li>
+      <li><a href="faq.html">Frequently Asked Questions</a></li>
       <li><a href="request-a-quote.html">Request a Quote</a></li>
       <li><a href="contact.html">Contact Us</a></li>
-      <li><a href="admin/index.html">Admin CMS</a></li>
     </ul>
   </div>
 

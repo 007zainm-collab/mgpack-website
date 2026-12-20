@@ -9,7 +9,7 @@
 - Phone & WhatsApp: 0433 283 181 (+61 433 283 181)
 - Email: contact@mgpack.com.au
 - Service Area: Greater Melbourne & Victoria, Australia
-- Ordering Model: Trade quote-first B2B ordering via Quote List, online enquiry form, phone, or WhatsApp.
+- Ordering Model: Trade quote-first B2B ordering via Quote List, Industry Custom Pack Builder, online enquiry form, phone, or WhatsApp.
 
 ## Core Product Categories
 - Plastic Containers (https://mgpack.com.au/products/plastic-containers.html)
@@ -17,13 +17,20 @@
 - Food-Handling Gloves (https://mgpack.com.au/products/food-handling-gloves.html)
 - Cling Wrap (https://mgpack.com.au/products/cling-wrap.html)
 
-## Resources & Blog
-- Full Catalogue: https://mgpack.com.au/products/
-- Blog & Guides: https://mgpack.com.au/blog/
-- Hospitality Buying Guide: https://mgpack.com.au/buying-guide.html
+## Industry Pack Builders
+- Restaurants & Cafés: https://mgpack.com.au/industries/restaurants-cafes.html
+- Takeaway, Delivery & Catering: https://mgpack.com.au/industries/takeaway-catering.html
+
+## Blogs & Guides
+- Blog Hub: https://mgpack.com.au/blog/
+- Takeaway Container Standardisation Guide: https://mgpack.com.au/blog/choosing-takeaway-container-sizes-melbourne-restaurants.html
+- Blue Nitrile vs Vinyl vs PE Gloves Guide: https://mgpack.com.au/blog/nitrile-vs-vinyl-food-handling-gloves-australia.html
+- 600m Cling Wrap & 150m Heavy Foil Guide: https://mgpack.com.au/blog/commercial-foil-and-cling-wrap-kitchen-efficiency.html
+- Sizing Guides: https://mgpack.com.au/buying-guide.html
+- Frequently Asked Questions: https://mgpack.com.au/faq.html
+- About MG. Pack: https://mgpack.com.au/about.html
 - Wholesale & Melbourne Delivery: https://mgpack.com.au/wholesale-bulk-supply.html
 - Request a Quote: https://mgpack.com.au/request-a-quote.html
-- FAQ: https://mgpack.com.au/faq.html
 - Contact: https://mgpack.com.au/contact.html
 
 Sitemap: https://mgpack.com.au/sitemap.xml
