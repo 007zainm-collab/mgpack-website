@@ -347,7 +347,7 @@
     </div>
   </footer>
 
-  <!-- Slide-out Quote Drawer -->
+  <!-- Slide-out Quote Drawer (Step 1: Review Items -> Step 2: Enter Details & Submit on Same Bar) -->
   <div class="drawer-backdrop" id="quoteDrawerBackdrop"></div>
   <aside class="quote-drawer" id="quoteDrawer" role="dialog" aria-modal="true" aria-label="Quote List">
     <div class="drawer-head">
@@ -357,10 +357,49 @@
       </div>
       <button type="button" class="drawer-close" data-close-quote-drawer aria-label="Close Quote List">×</button>
     </div>
-    <div class="drawer-body" id="quoteDrawerBody"></div>
-    <div class="drawer-foot">
-      <a class="btn btn-primary btn-full" href="request-a-quote.html">Review &amp; Submit Quote →</a>
+
+    <!-- Step 1: Selected Items -->
+    <div class="drawer-body" id="drawerStep1" style="display:flex;">
+      <div id="quoteDrawerBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+    <div class="drawer-foot" id="drawerFoot1">
+      <button type="button" class="btn btn-primary btn-full" id="drawerNextStepBtn">Review &amp; Submit Quote →</button>
       <a class="btn btn-outline btn-full" id="quoteDrawerWa" href="https://wa.me/61433283181" target="_blank" rel="noopener noreferrer">Send via WhatsApp</a>
+    </div>
+
+    <!-- Step 2: Inline Customer Details & Submit (Same Side Bar) -->
+    <div class="drawer-body" id="drawerStep2" style="display:none; flex-direction:column; gap:12px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <button type="button" class="drawer-remove" id="drawerBackStepBtn" style="font-weight:700; color:var(--emerald); text-decoration:none;">← Edit quote items</button>
+        <span style="font-size:11.5px; font-weight:700; color:var(--gold-text); text-transform:uppercase; letter-spacing:0.06em;">Step 2 of 2</span>
+      </div>
+
+      <div id="drawerStep2Summary" style="background:var(--white); border:1px solid var(--rule); border-left:3px solid var(--gold); border-radius:4px; padding:10px 12px; font-size:13px;"></div>
+
+      <form id="drawerQuoteForm" style="display:flex; flex-direction:column; gap:11px;" novalidate>
+        <div class="field" style="margin-bottom:0;">
+          <label for="drawerName">Your Name *</label>
+          <input id="drawerName" name="name" type="text" required maxlength="150" placeholder="Full name" autocomplete="name"/>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="drawerBusiness">Restaurant / Business Name *</label>
+          <input id="drawerBusiness" name="business" type="text" required maxlength="200" placeholder="Venue or business name" autocomplete="organization"/>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="drawerEmail">Email Address *</label>
+          <input id="drawerEmail" name="email" type="email" required placeholder="you@restaurant.com.au" autocomplete="email"/>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="drawerPhone">Phone / Mobile</label>
+          <input id="drawerPhone" name="phone" type="tel" maxlength="50" placeholder="04XX XXX XXX" autocomplete="tel"/>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="drawerNotes">Delivery Suburb / Notes <span style="font-weight:400; color:var(--quiet);">(optional)</span></label>
+          <textarea id="drawerNotes" name="notes" rows="2" maxlength="1000" placeholder="Suburb, preferred timing, or special sizes…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="drawerSubmitBtn">Submit Quote Request →</button>
+        <div class="form-status" id="drawerFormStatus" role="status" aria-live="polite" style="margin-top:4px;"></div>
+      </form>
     </div>
   </aside>
 
