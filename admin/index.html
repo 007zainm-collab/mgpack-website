@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-root="../">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Admin Console | MG. Pack</title>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap"/>
+  <link rel="stylesheet" href="../assets/css/styles.css"/>
+  <style>
+    .admin-topbar { background: var(--emerald-dark); color: var(--white); border-bottom: 3px solid var(--gold); padding: 14px 0; }
+    .admin-topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .admin-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--rule); margin-bottom: 24px; flex-wrap: wrap; }
+    .admin-tab { padding: 11px 18px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-weight: 600; font-size: 14px; color: var(--quiet); }
+    .admin-tab.is-active { color: var(--emerald); border-bottom-color: var(--emerald); background: var(--white); }
+    .admin-panel { display: none; }
+    .admin-panel.is-active { display: block; }
+    .admin-table-wrap { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius-sm); overflow-x: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .admin-table th { text-align: left; background: var(--paper-warm); color: var(--emerald); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; padding: 11px 14px; border-bottom: 1px solid var(--rule); }
+    .admin-table td { padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+    .admin-thumb { width: 52px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid var(--rule); background: var(--paper-warm); }
+    .pill-ok { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11.5px; font-weight: 700; background: var(--mint); color: var(--emerald); }
+    .pill-muted { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11.5px; font-weight: 700; background: var(--paper-warm); color: var(--quiet); }
+    .admin-modal-bg { position: fixed; inset: 0; background: rgba(10,42,31,0.55); z-index: 1200; display: none; align-items: flex-start; justify-content: center; padding: 28px 16px; overflow-y: auto; }
+    .admin-modal-bg.is-open { display: flex; }
+    .admin-modal { background: var(--white); border: 1px solid var(--rule-strong); border-top: 3px solid var(--gold); border-radius: var(--radius-md); width: min(760px, 100%); padding: 24px 28px; box-shadow: var(--shadow-lg); }
+    .upload-box { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px; background: var(--paper); border: 1px dashed var(--rule-strong); border-radius: var(--radius-xs); }
+    .upload-preview { width: 88px; height: 66px; object-fit: cover; border-radius: 4px; border: 1px solid var(--rule); background: var(--white); }
+    .editor-bar { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+    .editor-bar button { padding: 5px 10px; font-size: 12px; font-weight: 700; border: 1px solid var(--rule-strong); background: var(--paper); border-radius: 4px; }
+    .editor-bar button:hover { border-color: var(--emerald); color: var(--emerald); }
+  </style>
+</head>
+<body>
+  <header class="admin-topbar">
+    <div class="container admin-topbar-inner">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <a href="../index.html" aria-label="Back to MG. Pack website"><img src="../assets/brand/logo-dark.svg" alt="MG. Pack" style="height:36px;"/></a>
+        <span style="font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold-light); border-left:1px solid var(--rule-dark); padding-left:14px;">Backend CMS</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="adminUserEmail" style="font-size:13px; color:rgba(250,249,245,0.8);"></span>
+        <a class="btn btn-ghost-dark btn-sm" href="../index.html" target="_blank">View Live Site ↗</a>
+        <button type="button" class="btn btn-gold btn-sm" id="adminLogoutBtn" style="display:none;">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:32px; padding-bottom:64px;">
+    <!-- Auth Gate -->
+    <section id="adminLoginSection" style="max-width:440px; margin:36px auto;">
+      <div class="form-card">
+        <span class="kicker">Supabase Admin Authentication</span>
+        <h1 style="font-size:24px; margin-bottom:6px;">Sign in to MG. Pack CMS</h1>
+        <p style="font-size:14px; color:var(--quiet); margin-bottom:22px;">Manage products, upload photography, publish blog articles, and update contact details live.</p>
+        <form id="adminLoginForm">
+          <div class="field">
+            <label for="loginEmail">Admin Email</label>
+            <input id="loginEmail" type="email" required placeholder="contact@mgpack.com.au" autocomplete="username"/>
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" required placeholder="Enter admin password" autocomplete="current-password"/>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="loginSubmitBtn">Sign In</button>
+          <div class="form-status" id="loginStatus" role="status"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Authenticated CMS Workspace -->
+    <section id="adminDashboard" style="display:none;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+        <div>
+          <span class="kicker">Live Supabase Database · Changes Publish Immediately</span>
+          <h1 style="font-size:26px;">MG. Pack Website Manager</h1>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewProduct">+ Add Product</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnNewBlog">+ New Blog Post</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab is-active" data-tab="products">Products (<span id="countProducts">0</span>)</button>
+        <button type="button" class="admin-tab" data-tab="blogs">Blog Articles (<span id="countBlogs">0</span>)</button>
+        <button type="button" class="admin-tab" data-tab="settings">Address, Phone &amp; Settings</button>
+        <button type="button" class="admin-tab" data-tab="enquiries">Enquiries (<span id="countEnquiries">0</span>)</button>
+        <button type="button" class="admin-tab" data-tab="account">Account Security</button>
+      </div>
+
+      <!-- TAB 1: PRODUCTS -->
+      <div class="admin-panel is-active" id="panel-products">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+          <input type="search" id="adminProductSearch" placeholder="Search SKU, name, or category…" style="padding:9px 13px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--white); min-width:260px;"/>
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewProduct2">+ Add New Product</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Image</th><th>SKU</th><th>Product Name &amp; Specs</th><th>Category</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminProductsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: BLOGS -->
+      <div class="admin-panel" id="panel-blogs">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+          <p style="font-size:14px; color:var(--quiet);">Published articles appear immediately on <a href="../blog/index.html" target="_blank" style="color:var(--emerald); font-weight:700; text-decoration:underline;">/blog/</a> and the homepage.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewBlog2">+ Write New Article</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Cover</th><th>Title &amp; Slug</th><th>Category</th><th>Published</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminBlogsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: SITE SETTINGS (ADDRESS, PHONE, EMAIL, HOURS) -->
+      <div class="admin-panel" id="panel-settings">
+        <div class="form-card" style="max-width:760px;">
+          <h2 style="font-size:20px; margin-bottom:4px;">Business Contact &amp; Address Settings</h2>
+          <p style="font-size:13.5px; color:var(--quiet); margin-bottom:20px;">Updates apply live across every page header, footer, contact card, phone link, map link, and WhatsApp quote button.</p>
+          <form id="settingsForm">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="setPhoneDisplay">Display Phone / Mobile *</label>
+                <input id="setPhoneDisplay" name="phone_display" type="text" required placeholder="0433 283 181"/>
+              </div>
+              <div class="field">
+                <label for="setPhoneRaw">Dial Format (E.164) *</label>
+                <input id="setPhoneRaw" name="phone_raw" type="text" required placeholder="+61433283181"/>
+              </div>
+              <div class="field">
+                <label for="setWhatsapp">WhatsApp Digits (no +) *</label>
+                <input id="setWhatsapp" name="whatsapp_number" type="text" required placeholder="61433283181"/>
+              </div>
+              <div class="field">
+                <label for="setEmail">Contact Email *</label>
+                <input id="setEmail" name="email" type="email" required placeholder="contact@mgpack.com.au"/>
+              </div>
+              <div class="field">
+                <label for="setStreet">Street Address *</label>
+                <input id="setStreet" name="address_street" type="text" required placeholder="Derrimut Rd"/>
+              </div>
+              <div class="field">
+                <label for="setLocality">Suburb / Locality *</label>
+                <input id="setLocality" name="address_locality" type="text" required placeholder="Tarneit"/>
+              </div>
+              <div class="field">
+                <label for="setRegion">State *</label>
+                <input id="setRegion" name="address_region" type="text" required placeholder="VIC"/>
+              </div>
+              <div class="field">
+                <label for="setPostcode">Postcode *</label>
+                <input id="setPostcode" name="address_postcode" type="text" required placeholder="3029"/>
+              </div>
+            </div>
+            <div class="field">
+              <label for="setAddressFull">Full Display Address (shown on site) *</label>
+              <input id="setAddressFull" name="address_full" type="text" required placeholder="Derrimut Rd, Tarneit VIC 3029"/>
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="setHours">Trading Hours</label>
+                <input id="setHours" name="trading_hours" type="text" placeholder="Mon–Fri 8:30am–5:00pm AEST"/>
+              </div>
+              <div class="field">
+                <label for="setArea">Header Service Area Label</label>
+                <input id="setArea" name="service_area_note" type="text" placeholder="Melbourne & Victoria Wholesale Supply"/>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save Live Site Settings</button>
+            <div class="form-status" id="settingsStatus" role="status"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 4: ENQUIRIES -->
+      <div class="admin-panel" id="panel-enquiries">
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Date</th><th>Contact &amp; Business</th><th>Categories</th><th>Requirements</th><th>Action</th></tr>
+            </thead>
+            <tbody id="adminEnquiriesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 5: ACCOUNT SECURITY -->
+      <div class="admin-panel" id="panel-account">
+        <div class="form-card" style="max-width:480px;">
+          <h2 style="font-size:19px; margin-bottom:6px;">Change Admin Password</h2>
+          <p style="font-size:13.5px; color:var(--quiet); margin-bottom:18px;">Update your Supabase login password anytime.</p>
+          <form id="changePwForm">
+            <div class="field">
+              <label for="newPw">New Password (min 8 characters)</label>
+              <input id="newPw" type="password" minlength="8" required/>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+            <div class="form-status" id="pwStatus" role="status"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PRODUCT ADD / EDIT MODAL -->
+  <div class="admin-modal-bg" id="productModal">
+    <div class="admin-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 id="productModalTitle" style="font-size:20px;">Add Product</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="productModal">Close ×</button>
+      </div>
+      <form id="productForm">
+        <input type="hidden" id="prodId"/>
+        <div class="form-grid-2">
+          <div class="field"><label for="prodSku">SKU *</label><input id="prodSku" type="text" required placeholder="MGP-PC-1200R"/></div>
+          <div class="field">
+            <label for="prodCat">Category *</label>
+            <select id="prodCat" required>
+              <option value="plastic-containers">Plastic Containers</option>
+              <option value="aluminum-foil-trays">Aluminum Foil &amp; Trays</option>
+              <option value="food-handling-gloves">Food-Handling Gloves</option>
+              <option value="cling-wrap">Cling Wrap</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="prodName">Product Name *</label><input id="prodName" type="text" required placeholder="e.g. 750ml Rectangular Takeaway Container + Clear Lid"/></div>
+        <div class="form-grid-2">
+          <div class="field"><label for="prodSubGroup">Sub-Group</label><input id="prodSubGroup" type="text" placeholder="e.g. Rectangular Containers"/></div>
+          <div class="field"><label for="prodDims">Dimensions / Pack Size</label><input id="prodDims" type="text" placeholder="e.g. 175 × 120 × 56mm"/></div>
+          <div class="field"><label for="prodMaterial">Material</label><input id="prodMaterial" type="text" placeholder="e.g. BPA-Free Food-Grade PP"/></div>
+          <div class="field"><label for="prodSort">Display Order</label><input id="prodSort" type="number" value="100"/></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field"><label for="prodUoms">Units of Measure (comma-separated)</label><input id="prodUoms" type="text" placeholder="Carton of 500, Sleeve of 50"/></div>
+          <div class="field"><label for="prodBadges">Feature Tags (comma-separated)</label><input id="prodBadges" type="text" placeholder="Microwave Safe, Leak-Resistant"/></div>
+        </div>
+        <div class="field">
+          <label>Product Image (Upload to Supabase Storage or paste URL)</label>
+          <div class="upload-box">
+            <img id="prodImgPreview" class="upload-preview" src="../assets/images/plastic-containers.jpg" alt=""/>
+            <div style="flex:1; min-width:200px;">
+              <input type="file" id="prodImgFile" accept="image/jpeg,image/png,image/webp,image/svg+xml" style="margin-bottom:8px; font-size:13px;"/>
+              <input id="prodImgUrl" type="text" placeholder="Image URL or path (auto-filled on upload)"/>
+            </div>
+          </div>
+        </div>
+        <div class="field"><label for="prodSummary">Short Card Summary *</label><textarea id="prodSummary" rows="2" required></textarea></div>
+        <div class="field"><label for="prodDesc">Full Description</label><textarea id="prodDesc" rows="3"></textarea></div>
+        <div style="display:flex; gap:18px; margin-bottom:18px;">
+          <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600;"><input type="checkbox" id="prodActive" checked/> Visible on Website</label>
+          <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600;"><input type="checkbox" id="prodFeatured"/> Show in Homepage Featured</label>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" data-close-modal="productModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveProductBtn">Save Product</button>
+        </div>
+        <div class="form-status" id="productFormStatus" role="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BLOG ADD / EDIT MODAL -->
+  <div class="admin-modal-bg" id="blogModal">
+    <div class="admin-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 id="blogModalTitle" style="font-size:20px;">New Blog Article</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="blogModal">Close ×</button>
+      </div>
+      <form id="blogForm">
+        <input type="hidden" id="blogId"/>
+        <div class="field"><label for="blogTitle">Article Title *</label><input id="blogTitle" type="text" required placeholder="e.g. How to Cut Takeaway Container Waste"/></div>
+        <div class="form-grid-2">
+          <div class="field"><label for="blogSlug">URL Slug *</label><input id="blogSlug" type="text" required placeholder="how-to-cut-takeaway-waste"/></div>
+          <div class="field"><label for="blogCat">Category *</label><input id="blogCat" type="text" required value="Packaging Guides"/></div>
+          <div class="field"><label for="blogAuthor">Author</label><input id="blogAuthor" type="text" value="MG. Pack Team"/></div>
+          <div class="field"><label for="blogReadMin">Read Time (minutes)</label><input id="blogReadMin" type="number" min="1" max="30" value="4"/></div>
+        </div>
+        <div class="field">
+          <label>Cover Image (Upload to Supabase Storage or paste URL)</label>
+          <div class="upload-box">
+            <img id="blogImgPreview" class="upload-preview" src="../assets/images/hero-emerald-packaging.jpg" alt=""/>
+            <div style="flex:1; min-width:200px;">
+              <input type="file" id="blogImgFile" accept="image/jpeg,image/png,image/webp" style="margin-bottom:8px; font-size:13px;"/>
+              <input id="blogImgUrl" type="text" placeholder="Cover image URL or path"/>
+            </div>
+          </div>
+        </div>
+        <div class="field"><label for="blogExcerpt">Short Excerpt (shown on blog cards) *</label><textarea id="blogExcerpt" rows="2" required></textarea></div>
+        <div class="field">
+          <label for="blogContent">Article Content (HTML supported) *</label>
+          <div class="editor-bar">
+            <button type="button" data-insert="<h2>Subheading</h2>\n">+ H2 Heading</button>
+            <button type="button" data-insert="<p>Write paragraph here.</p>\n">+ Paragraph</button>
+            <button type="button" data-insert="<ul>\n  <li><strong>Point:</strong> Detail here</li>\n</ul>\n">+ Bullet List</button>
+            <button type="button" data-insert="<strong>Bold text</strong>">+ Bold</button>
+          </div>
+          <textarea id="blogContent" rows="8" required placeholder="<p>Write your hospitality packaging guide here...</p>"></textarea>
+        </div>
+        <div class="form-grid-2">
+          <div class="field"><label for="blogMetaTitle">SEO Meta Title</label><input id="blogMetaTitle" type="text"/></div>
+          <div class="field"><label for="blogMetaDesc">SEO Meta Description</label><input id="blogMetaDesc" type="text"/></div>
+        </div>
+        <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600; margin-bottom:18px;"><input type="checkbox" id="blogPublished" checked/> Published (visible live on /blog/)</label>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" data-close-modal="blogModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBlogBtn">Save Article</button>
+        </div>
+        <div class="form-status" id="blogFormStatus" role="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/admin.js"></script>
+</body>
+</html>
