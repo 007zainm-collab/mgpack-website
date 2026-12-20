@@ -14,9 +14,13 @@
     'cling-wrap': 'Cling Wrap'
   };
 
+  let allHeroSlides = [];
   let allProducts = [];
   let allBlogs = [];
   let allEnquiries = [];
+  let lastNanoBlob = null;
+  let lastNanoMime = 'image/png';
+  const GEMINI_KEY_STORAGE = 'mgpack_gemini_api_key';
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -105,12 +109,15 @@
   });
 
   // ---------- Tabs & Modals ----------
+  function switchTab(tabName) {
+    document.querySelectorAll('.admin-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.tab === tabName));
+    document.querySelectorAll('.admin-panel').forEach((p) => p.classList.toggle('is-active', p.id === `panel-${tabName}`));
+  }
   document.querySelectorAll('.admin-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.admin-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
-      document.querySelectorAll('.admin-panel').forEach((p) => p.classList.toggle('is-active', p.id === `panel-${tab.dataset.tab}`));
-    });
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
   });
+  $('btnOpenNanoBanana')?.addEventListener('click', () => switchTab('ai'));
+  $('btnHeroToAi')?.addEventListener('click', () => switchTab('ai'));
 
   document.querySelectorAll('[data-close-modal]').forEach((b) => {
     b.addEventListener('click', () => $(b.dataset.closeModal).classList.remove('is-open'));
@@ -118,8 +125,310 @@
 
   // ---------- Load All CMS Data ----------
   async function loadAllData() {
-    await Promise.all([loadProducts(), loadBlogs(), loadSettings(), loadEnquiries()]);
+    await Promise.all([loadHeroSlides(), loadProducts(), loadBlogs(), loadSettings(), loadEnquiries()]);
   }
+
+  // ---------- 0. HERO BANNER SLIDES (MULTI-UPLOAD IMAGES/VIDEOS + FULL CRUD) ----------
+  async function loadHeroSlides() {
+    const { data, error } = await sb.from('mgpack_hero_media').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true });
+    if (error) return;
+    allHeroSlides = data || [];
+    if ($('countHero')) $('countHero').textContent = String(allHeroSlides.length);
+    const tbody = $('adminHeroTbody');
+    if (!tbody) return;
+    tbody.innerHTML = allHeroSlides.map((s) => {
+      const src = resolveImg(s.media_url);
+      const isVid = s.media_type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(src);
+      const preview = isVid
+        ? `<video class="admin-thumb" src="${esc(src)}" muted playsinline></video>`
+        : `<img class="admin-thumb" src="${esc(src)}" alt=""/>`;
+      return `
+      <tr>
+        <td>${preview}</td>
+        <td><span class="sku-badge">${isVid ? 'VIDEO' : 'IMAGE'}</span></td>
+        <td><strong>${esc(s.caption_top)} ${esc(s.caption_bold)}</strong><div style="font-size:12px; color:var(--quiet);">Link: ${esc(s.link_url || 'products/index.html')}</div></td>
+        <td>${s.sort_order}</td>
+        <td>${s.is_active ? '<span class="pill-ok">Live</span>' : '<span class="pill-muted">Hidden</span>'}</td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn btn-outline btn-sm" data-edit-hero="${s.id}">Edit</button>
+          <button type="button" class="btn btn-danger btn-sm" data-del-hero="${s.id}">Delete</button>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--quiet);">No hero slides yet. Upload images/videos above or generate one with Nano Banana AI.</td></tr>';
+  }
+
+  function updateHeroModalPreview(url, type) {
+    const wrap = $('heroMediaPreviewWrap');
+    if (!wrap) return;
+    const src = resolveImg(url);
+    if (type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(src)) {
+      wrap.innerHTML = `<video src="${esc(src)}" muted autoplay loop playsinline style="width:100%; height:100%; object-fit:cover;"></video>`;
+    } else {
+      wrap.innerHTML = `<img src="${esc(src)}" alt="" style="width:100%; height:100%; object-fit:cover;"/>`;
+    }
+  }
+
+  function openHeroModal(slide) {
+    clearStatus('heroFormStatus');
+    $('heroSingleFile').value = '';
+    if (slide) {
+      $('heroModalTitle').textContent = `Edit Hero Slide #${slide.id}`;
+      $('heroId').value = slide.id;
+      $('heroType').value = slide.media_type || 'image';
+      $('heroSort').value = slide.sort_order ?? 50;
+      $('heroMediaUrl').value = slide.media_url || '';
+      $('heroCapTop').value = slide.caption_top || '';
+      $('heroCapBold').value = slide.caption_bold || '';
+      $('heroAlt').value = slide.alt_text || '';
+      $('heroLink').value = slide.link_url || 'products/index.html';
+      $('heroActive').checked = Boolean(slide.is_active);
+      updateHeroModalPreview(slide.media_url, slide.media_type);
+    } else {
+      $('heroModalTitle').textContent = 'Add Hero Image or Video';
+      $('heroForm').reset();
+      $('heroId').value = '';
+      $('heroType').value = 'image';
+      $('heroSort').value = (allHeroSlides.length + 1) * 10;
+      $('heroCapTop').value = 'Behind every great meal,';
+      $('heroCapBold').value = 'the right essentials.';
+      $('heroLink').value = 'products/index.html';
+      $('heroActive').checked = true;
+      updateHeroModalPreview('assets/images/hero-emerald-packaging.jpg', 'image');
+    }
+    $('heroModal').classList.add('is-open');
+  }
+
+  $('btnNewHero')?.addEventListener('click', () => openHeroModal(null));
+
+  // Multi-file image & video batch upload straight into Supabase Storage + mgpack_hero_media
+  $('heroMultiFile')?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setStatus('heroMultiStatus', 'ok', `Uploading ${files.length} file${files.length > 1 ? 's' : ''} to Supabase Storage…`);
+    let uploaded = 0;
+    let baseOrder = allHeroSlides.reduce((m, s) => Math.max(m, s.sort_order || 0), 0);
+    try {
+      for (const file of files) {
+        const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
+        const publicUrl = await uploadMediaFile(file, 'hero');
+        baseOrder += 10;
+        const { error } = await sb.from('mgpack_hero_media').insert({
+          media_type: isVideo ? 'video' : 'image',
+          media_url: publicUrl,
+          caption_top: 'Behind every great meal,',
+          caption_bold: 'the right essentials.',
+          alt_text: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '),
+          link_url: 'products/index.html',
+          sort_order: baseOrder,
+          is_active: true
+        });
+        if (error) throw error;
+        uploaded++;
+        setStatus('heroMultiStatus', 'ok', `Uploaded ${uploaded} of ${files.length} files…`);
+      }
+      setStatus('heroMultiStatus', 'ok', `Done! Added ${uploaded} new slide${uploaded > 1 ? 's' : ''} live to the homepage scrolling banner.`);
+      await loadHeroSlides();
+    } catch (err) {
+      setStatus('heroMultiStatus', 'err', `Upload error after ${uploaded} file(s): ${err.message}`);
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  $('heroSingleFile')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const btn = $('saveHeroBtn');
+    btn.disabled = true; btn.textContent = 'Uploading media…';
+    try {
+      const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
+      const publicUrl = await uploadMediaFile(file, 'hero');
+      $('heroType').value = isVideo ? 'video' : 'image';
+      $('heroMediaUrl').value = publicUrl;
+      updateHeroModalPreview(publicUrl, isVideo ? 'video' : 'image');
+      setStatus('heroFormStatus', 'ok', `${isVideo ? 'Video' : 'Image'} uploaded to Supabase Storage.`);
+    } catch (err) {
+      setStatus('heroFormStatus', 'err', `Upload failed: ${err.message}`);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Save Slide';
+    }
+  });
+  $('heroMediaUrl')?.addEventListener('input', (e) => updateHeroModalPreview(e.target.value, $('heroType').value));
+
+  $('heroForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearStatus('heroFormStatus');
+    const btn = $('saveHeroBtn');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    const payload = {
+      media_type: $('heroType').value,
+      media_url: $('heroMediaUrl').value.trim(),
+      caption_top: $('heroCapTop').value.trim(),
+      caption_bold: $('heroCapBold').value.trim(),
+      alt_text: $('heroAlt').value.trim() || 'MG. Pack commercial restaurant packaging',
+      link_url: $('heroLink').value.trim() || 'products/index.html',
+      sort_order: parseInt($('heroSort').value, 10) || 50,
+      is_active: $('heroActive').checked
+    };
+    const id = $('heroId').value;
+    const res = id
+      ? await sb.from('mgpack_hero_media').update(payload).eq('id', Number(id))
+      : await sb.from('mgpack_hero_media').insert(payload);
+    btn.disabled = false; btn.textContent = 'Save Slide';
+    if (res.error) { setStatus('heroFormStatus', 'err', res.error.message); return; }
+    $('heroModal').classList.remove('is-open');
+    await loadHeroSlides();
+  });
+
+  // ---------- GOOGLE NANO BANANA (GEMINI AI IMAGE GENERATOR) ----------
+  const AI_PRESETS = {
+    hero: 'Widescreen editorial commercial photography of stacked matte-black rectangular takeaway containers with clear snap lids, silver aluminum catering foil trays, heavy-duty foil roll, commercial cling wrap, and blue nitrile gloves arranged cleanly on a pale limestone counter with subtle deep emerald tiled backdrop and natural side daylight, authentic Australian hospitality catalog photography, zero text, zero logos.',
+    containers: 'Studio commercial catalog photograph of stacked matte-black 750ml rectangular polypropylene takeaway containers with crystal-clear snap lids and round deli tubs on a warm alabaster stone countertop, bright soft studio daylight, ultra-sharp edges, zero text, zero logos.',
+    foil: 'Studio commercial catalog photograph of heavy-gauge silver aluminum catering foil trays and a wide commercial aluminum foil roll on a warm limestone surface with clean natural shadows, hospitality packaging catalog style, zero text, zero logos.',
+    gloves: 'Studio commercial catalog photograph of powder-free food-safe blue nitrile disposable hospitality gloves neatly laid beside a plain matte white dispenser box on a warm cream alabaster stone countertop, soft studio daylight, zero text, zero logos.',
+    cling: 'Studio commercial catalog photograph of a wide commercial catering clear cling wrap film roll beside a clean unbranded kraft corrugated cutter box on warm alabaster stone, crisp highlights on clear wrap, zero text, zero logos.'
+  };
+
+  try {
+    const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+    if (savedKey && $('geminiApiKey')) $('geminiApiKey').value = savedKey;
+  } catch (_) {}
+
+  $('btnSaveGeminiKey')?.addEventListener('click', () => {
+    const k = ($('geminiApiKey').value || '').trim();
+    if (!k) { setStatus('nanoStatus', 'err', 'Enter your Google Gemini API key first.'); return; }
+    try { localStorage.setItem(GEMINI_KEY_STORAGE, k); } catch (_) {}
+    setStatus('nanoStatus', 'ok', 'Gemini API key saved privately in this browser.');
+  });
+
+  document.querySelectorAll('[data-ai-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = AI_PRESETS[btn.dataset.aiPreset];
+      if (p && $('nanoPrompt')) $('nanoPrompt').value = p;
+    });
+  });
+
+  function base64ToBlob(b64, mime) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  $('nanoBananaForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearStatus('nanoStatus');
+    const apiKey = ($('geminiApiKey').value || '').trim();
+    const model = $('nanoModel').value;
+    const aspectRatio = $('nanoAspect').value;
+    const prompt = ($('nanoPrompt').value || '').trim();
+
+    if (!apiKey) {
+      setStatus('nanoStatus', 'err', 'Please paste your Google Gemini API key from Google AI Studio (aistudio.google.com/apikey).');
+      return;
+    }
+    try { localStorage.setItem(GEMINI_KEY_STORAGE, apiKey); } catch (_) {}
+
+    const btn = $('btnGenerateNano');
+    btn.disabled = true; btn.textContent = 'Generating with Google Nano Banana…';
+    $('nanoPreviewBox').innerHTML = '<div style="padding:36px;">Generating image with <strong>' + esc(model) + '</strong>…</div>';
+    $('nanoActions').style.display = 'none';
+
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseModalities: ['TEXT', 'IMAGE'],
+          imageConfig: { aspectRatio }
+        }
+      };
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.error?.message || `Gemini API error (HTTP ${res.status})`);
+      }
+
+      const parts = (json.candidates || []).flatMap((c) => c.content?.parts || []);
+      const imgPart = parts.find((p) => (p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data));
+      if (!imgPart) {
+        const textHint = parts.map((p) => p.text).filter(Boolean).join(' ');
+        throw new Error(textHint || 'Model returned no image data. Try selecting gemini-2.5-flash-image or adjusting your prompt.');
+      }
+
+      const inline = imgPart.inlineData || imgPart.inline_data;
+      lastNanoMime = inline.mimeType || inline.mime_type || 'image/png';
+      lastNanoBlob = base64ToBlob(inline.data, lastNanoMime);
+      const dataUrl = `data:${lastNanoMime};base64,${inline.data}`;
+
+      $('nanoPreviewBox').innerHTML = `<img src="${dataUrl}" alt="Generated by Google Nano Banana" style="width:100%; border-radius:4px;"/>`;
+      $('btnNanoDownload').setAttribute('href', dataUrl);
+      $('btnNanoDownload').setAttribute('download', `mgpack-nano-banana-${Date.now()}.${lastNanoMime.includes('jpeg') ? 'jpg' : 'png'}`);
+      $('nanoActions').style.display = 'flex';
+      $('nanoSavedUrlBox').style.display = 'none';
+      setStatus('nanoStatus', 'ok', `Image generated with ${model}! Publish directly to your Homepage Hero Slider or save to Storage.`);
+    } catch (err) {
+      $('nanoPreviewBox').innerHTML = '<div style="padding:28px; color:var(--danger);">Generation failed. Check error below.</div>';
+      setStatus('nanoStatus', 'err', err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '✨ Generate Image with Nano Banana';
+    }
+  });
+
+  async function uploadNanoOutput(folder) {
+    if (!lastNanoBlob) throw new Error('Generate an image first.');
+    const ext = lastNanoMime.includes('jpeg') ? 'jpg' : (lastNanoMime.includes('webp') ? 'webp' : 'png');
+    const file = new File([lastNanoBlob], `nano-banana-${Date.now()}.${ext}`, { type: lastNanoMime });
+    return await uploadMediaFile(file, folder);
+  }
+
+  $('btnNanoToHero')?.addEventListener('click', async () => {
+    const btn = $('btnNanoToHero');
+    btn.disabled = true; btn.textContent = 'Publishing to Homepage Hero…';
+    try {
+      const publicUrl = await uploadNanoOutput('hero');
+      const nextOrder = allHeroSlides.reduce((m, s) => Math.max(m, s.sort_order || 0), 0) + 10;
+      const { error } = await sb.from('mgpack_hero_media').insert({
+        media_type: 'image',
+        media_url: publicUrl,
+        caption_top: 'Behind every great meal,',
+        caption_bold: 'the right essentials.',
+        alt_text: ($('nanoPrompt').value || 'MG. Pack restaurant packaging').slice(0, 140),
+        link_url: 'products/index.html',
+        sort_order: nextOrder,
+        is_active: true
+      });
+      if (error) throw error;
+      await loadHeroSlides();
+      setStatus('nanoStatus', 'ok', 'Published live! Your Nano Banana image is now active in the Homepage Hero Slider.');
+      $('nanoSavedUrlBox').style.display = 'block';
+      $('nanoSavedUrlBox').innerHTML = `<strong>Live Storage URL:</strong> ${esc(publicUrl)}`;
+    } catch (err) {
+      setStatus('nanoStatus', 'err', err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '+ Publish Directly to Homepage Hero Slider';
+    }
+  });
+
+  $('btnNanoToStorage')?.addEventListener('click', async () => {
+    const btn = $('btnNanoToStorage');
+    btn.disabled = true; btn.textContent = 'Uploading…';
+    try {
+      const publicUrl = await uploadNanoOutput('ai-generated');
+      try { await navigator.clipboard.writeText(publicUrl); } catch (_) {}
+      $('nanoSavedUrlBox').style.display = 'block';
+      $('nanoSavedUrlBox').innerHTML = `<strong>Saved &amp; copied!</strong> Paste into any Product or Blog image field:<br/><code>${esc(publicUrl)}</code>`;
+      setStatus('nanoStatus', 'ok', 'Uploaded to Supabase Storage & copied URL to clipboard.');
+    } catch (err) {
+      setStatus('nanoStatus', 'err', err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Save to Storage & Copy URL';
+    }
+  });
 
   // ---------- 1. PRODUCTS CRUD ----------
   async function loadProducts() {
@@ -436,6 +745,15 @@
 
   // ---------- Row Actions Delegation ----------
   document.addEventListener('click', async (e) => {
+    const eh = e.target.closest('[data-edit-hero]');
+    if (eh) { openHeroModal(allHeroSlides.find((s) => s.id === Number(eh.dataset.editHero))); return; }
+    const dh = e.target.closest('[data-del-hero]');
+    if (dh) {
+      if (!confirm('Delete this Hero Banner slide? It will be removed from the homepage immediately.')) return;
+      await sb.from('mgpack_hero_media').delete().eq('id', Number(dh.dataset.delHero));
+      await loadHeroSlides();
+      return;
+    }
     const ep = e.target.closest('[data-edit-prod]');
     if (ep) { openProductModal(allProducts.find((p) => p.id === Number(ep.dataset.editProd))); return; }
     const dp = e.target.closest('[data-del-prod]');

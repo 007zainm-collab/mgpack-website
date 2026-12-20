@@ -560,12 +560,13 @@
     }
   }
 
-  // ---------- Live Supabase Hydration (Settings + Products + Blogs in parallel) ----------
+  // ---------- Live Supabase Hydration (Settings + Products + Blogs + Hero Media in parallel) ----------
   async function hydrateFromSupabase() {
-    const [settingsRows, productRows, blogRows] = await Promise.all([
+    const [settingsRows, productRows, blogRows, heroRows] = await Promise.all([
       sbFetch('mgpack_site_settings?id=eq.1&select=*'),
       sbFetch('mgpack_products?is_active=eq.true&order=sort_order.asc,id.asc&select=*'),
-      sbFetch('mgpack_blogs?is_published=eq.true&order=published_at.desc&select=*')
+      sbFetch('mgpack_blogs?is_published=eq.true&order=published_at.desc&select=*'),
+      sbFetch('mgpack_hero_media?is_active=eq.true&order=sort_order.asc,id.asc&select=*')
     ]);
 
     if (Array.isArray(settingsRows) && settingsRows[0]) {
@@ -578,6 +579,9 @@
     if (Array.isArray(blogRows)) {
       blogs = blogRows;
       renderBlogViews();
+    }
+    if (Array.isArray(heroRows) && heroRows.length) {
+      mountHeroSlider(heroRows);
     }
   }
 
@@ -719,19 +723,97 @@
     document.getElementById('closeMobileMenu')?.addEventListener('click', () => document.getElementById('mobileDrawer')?.classList.remove('is-open'));
   }
 
-  // ---------- Hero Carousel ----------
-  function initHeroCarousel() {
-    const slides = document.querySelectorAll('.hero-slide');
-    const dots = document.querySelectorAll('.carousel-dot');
-    if (slides.length < 2) return;
-    let idx = 0;
-    function show(n) {
-      idx = (n + slides.length) % slides.length;
-      slides.forEach((s, i) => s.classList.toggle('is-active', i === idx));
-      dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+  // ---------- Sample-Matched Scrolling Hero Carousel (Images & Videos from Supabase) ----------
+  let heroTimer = null;
+  function mountHeroSlider(slidesData) {
+    const track = document.getElementById('heroBannerTrack');
+    const dotsWrap = document.getElementById('heroBannerDots');
+    const capLink = document.getElementById('heroFloatCaption');
+    const capTop = document.getElementById('heroCapTop');
+    const capBold = document.getElementById('heroCapBold');
+    const prevBtn = document.getElementById('heroPrevBtn');
+    const nextBtn = document.getElementById('heroNextBtn');
+    const pauseBtn = document.getElementById('heroPauseBtn');
+    const stage = document.getElementById('heroBannerStage');
+    if (!track || !slidesData || !slidesData.length) return;
+
+    clearInterval(heroTimer);
+    track.innerHTML = slidesData.map((s, i) => {
+      const src = resolveAsset(s.media_url);
+      if (s.media_type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(src)) {
+        return `<div class="hero-banner-slide"><video src="${esc(src)}" ${s.poster_url ? `poster="${esc(resolveAsset(s.poster_url))}"` : ''} autoplay muted loop playsinline preload="metadata"></video></div>`;
+      }
+      return `<div class="hero-banner-slide"><img src="${esc(src)}" alt="${esc(s.alt_text || 'MG. Pack restaurant packaging')}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}/></div>`;
+    }).join('');
+
+    if (dotsWrap) {
+      dotsWrap.innerHTML = slidesData.map((_, i) =>
+        `<button type="button" class="hero-banner-dot ${i === 0 ? 'is-active' : ''}" data-hero-idx="${i}" aria-label="Slide ${i + 1}"></button>`
+      ).join('');
     }
-    dots.forEach((d, i) => d.addEventListener('click', () => show(i)));
-    setInterval(() => show(idx + 1), 6000);
+
+    let idx = 0;
+    let paused = false;
+
+    function goTo(n) {
+      idx = (n + slidesData.length) % slidesData.length;
+      track.style.transform = `translateX(-${idx * 100}%)`;
+      const cur = slidesData[idx];
+      if (capTop) capTop.textContent = cur.caption_top || 'Behind every great meal,';
+      if (capBold) capBold.textContent = cur.caption_bold || 'the right essentials.';
+      if (capLink) capLink.setAttribute('href', resolveAsset(cur.link_url || 'products/index.html'));
+      dotsWrap?.querySelectorAll('.hero-banner-dot').forEach((d, i) => d.classList.toggle('is-active', i === idx));
+      // Restart video on active slide if present
+      track.querySelectorAll('video').forEach((v, i) => {
+        if (i === idx) v.play().catch(() => {});
+        else v.pause();
+      });
+    }
+
+    dotsWrap?.querySelectorAll('.hero-banner-dot').forEach((d) => {
+      d.addEventListener('click', () => goTo(Number(d.dataset.heroIdx)));
+    });
+    if (prevBtn) prevBtn.onclick = () => goTo(idx - 1);
+    if (nextBtn) nextBtn.onclick = () => goTo(idx + 1);
+    if (pauseBtn) {
+      pauseBtn.textContent = 'Pause';
+      pauseBtn.onclick = () => {
+        paused = !paused;
+        pauseBtn.textContent = paused ? 'Play' : 'Pause';
+      };
+    }
+
+    // Touch swipe support
+    if (stage && !stage.dataset.swipeBound) {
+      stage.dataset.swipeBound = '1';
+      let sx = 0;
+      stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - sx;
+        if (Math.abs(dx) > 40) goTo(idx + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+    }
+
+    const showControls = slidesData.length > 1;
+    if (prevBtn) prevBtn.style.display = showControls ? 'inline-flex' : 'none';
+    if (nextBtn) nextBtn.style.display = showControls ? 'inline-flex' : 'none';
+    if (pauseBtn) pauseBtn.style.display = showControls ? 'inline-block' : 'none';
+
+    goTo(0);
+    if (showControls) {
+      heroTimer = setInterval(() => { if (!paused) goTo(idx + 1); }, 5200);
+    }
+  }
+
+  function initHeroCarousel() {
+    if (!document.getElementById('heroBannerTrack')) return;
+    // Mount instant fallback slides immediately so LCP is fast before Supabase hydration completes
+    mountHeroSlider([
+      { media_type: 'image', media_url: 'assets/images/hero-emerald-packaging.jpg', caption_top: 'Behind every great meal,', caption_bold: 'the right essentials.', alt_text: 'MG. Pack takeaway containers, aluminum trays, foil roll, cling wrap and blue nitrile gloves', link_url: 'products/index.html' },
+      { media_type: 'image', media_url: 'assets/images/plastic-containers.jpg', caption_top: 'Leak-resistant & microwave safe,', caption_bold: '500ml to 1000ml containers.', alt_text: 'Stacked black rectangular plastic takeaway containers and ribbed round deli tubs', link_url: 'products/plastic-containers.html' },
+      { media_type: 'image', media_url: 'assets/images/aluminum-foil-trays.jpg', caption_top: 'Oven-ready performance,', caption_bold: 'heavy-duty foil & trays.', alt_text: 'Commercial aluminum catering trays stacked beside heavy-duty foil roll', link_url: 'products/aluminum-foil-trays.html' },
+      { media_type: 'image', media_url: 'assets/images/food-handling-gloves.jpg', caption_top: 'HACCP-ready kitchen hygiene,', caption_bold: 'powder-free nitrile & vinyl.', alt_text: 'Blue nitrile food-handling gloves beside commercial dispenser box', link_url: 'products/food-handling-gloves.html' }
+    ]);
   }
 
   // ---------- Enquiry Forms (Supabase + Retained PocketBase + FormSubmit Email) ----------
