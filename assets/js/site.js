@@ -1,12 +1,12 @@
 /* ==========================================================================
-   MG. Pack Interactive & Live Supabase Frontend Engine
-   - Live sync from Supabase: Site Settings (Phone/Address/Email), Products, Blogs
-   - Persistent Quote List & Slide-out Drawer
-   - Predictive Product / SKU Search
-   - Viewport-Fitted 3-Column Mega Menu & Mobile Drawer
-   - Dynamic Blog Listing & Blog Article Reader
-   - Retained packaging_enquiries Form + Supabase Enquiries Log + GTM-P239HW3R
-   - Retained Cookie Consent Mode v2 (cc_cookie)
+   MG. Pack Interactive & Live Supabase Frontend Engine v3
+   - Live Sync: Site Settings, Hero Media, Categories, Products, Industry Packs, FAQs, Blogs
+   - Horizontal Scroll Rails (Homepage Categories + Popular Lines)
+   - Interactive Industry Custom Pack Builder (restaurants-cafes, takeaway-catering)
+   - Quote / Contact Dynamic Category Checkboxes + "Other" custom field
+   - In-Drawer 2-Step Quote Submission + Supabase Enquiries + Email + WhatsApp
+   - Dynamic Spec Tables (SKU, Product Name, Size/Capacity, Usage, Carton)
+   - Dedicated Static Blog Links + Live Edit Sync
    ========================================================================== */
 (function () {
   'use strict';
@@ -14,11 +14,20 @@
   const QUOTE_KEY = 'mgpack_quote_v1';
   const CONSENT_COOKIE = 'cc_cookie';
   const cfg = window.MGPACK_CONFIG || {};
-  const categories = window.MGPACK_CATEGORIES || [];
   const bundles = window.MGPACK_BUNDLES || {};
 
+  let categories = Array.isArray(window.MGPACK_CATEGORIES) ? [...window.MGPACK_CATEGORIES] : [];
   let products = Array.isArray(window.MGPACK_PRODUCTS) ? [...window.MGPACK_PRODUCTS] : [];
+  let faqs = [];
   let blogs = [];
+  let industries = [];
+
+  const STATIC_CATEGORY_SLUGS = new Set(['plastic-containers', 'aluminum-foil-trays', 'food-handling-gloves', 'cling-wrap']);
+  const STATIC_BLOG_SLUGS = new Set([
+    'choosing-takeaway-container-sizes-melbourne-restaurants',
+    'nitrile-vs-vinyl-food-handling-gloves-australia',
+    'commercial-foil-and-cling-wrap-kitchen-efficiency'
+  ]);
 
   const ROOT = document.documentElement.getAttribute('data-root') || '';
   const resolveAsset = (p) => {
@@ -26,19 +35,15 @@
     if (/^https?:\/\//i.test(p) || p.startsWith('data:')) return p;
     return ROOT + p.replace(/^\/+/, '');
   };
+  const categoryHref = (slug) => STATIC_CATEGORY_SLUGS.has(slug)
+    ? `${ROOT}products/${slug}.html`
+    : `${ROOT}products/category.html?slug=${encodeURIComponent(slug)}`;
+  const blogHref = (slug) => STATIC_BLOG_SLUGS.has(slug)
+    ? `${ROOT}blog/${slug}.html`
+    : `${ROOT}blog/post.html?slug=${encodeURIComponent(slug)}`;
 
-  function esc(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function pushDataLayer(payload) {
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push(payload);
-  }
+  const esc = (str) => String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const pushDataLayer = (payload) => { window.dataLayer = window.dataLayer || []; window.dataLayer.push(payload); };
 
   let toastTimer = null;
   function showToast(msg) {
@@ -57,25 +62,16 @@
     toastTimer = setTimeout(() => el.classList.remove('is-show'), 2800);
   }
 
-  // ---------- Lightweight Supabase REST Helper (Read-only public anon / publishable key) ----------
-  async function sbFetch(path, options) {
+  async function sbFetch(path) {
     if (!cfg.supabaseUrl || !cfg.supabaseKey) return null;
     try {
-      const res = await fetch(`${cfg.supabaseUrl}/rest/v1/${path}`, {
-        ...options,
-        headers: {
-          apikey: cfg.supabaseKey,
-          ...(options && options.headers ? options.headers : {})
-        }
-      });
+      const res = await fetch(`${cfg.supabaseUrl}/rest/v1/${path}`, { headers: { apikey: cfg.supabaseKey } });
       if (!res.ok) return null;
       return await res.json();
-    } catch (_) {
-      return null;
-    }
+    } catch (_) { return null; }
   }
 
-  // ---------- Apply Live Site Settings (Phone, Address, Email, Hours) Across Entire DOM ----------
+  // ---------- 1. LIVE SITE SETTINGS ----------
   function applySiteSettings(s) {
     if (!s) return;
     cfg.phoneDisplay = s.phone_display || cfg.phoneDisplay;
@@ -88,67 +84,136 @@
       street: s.address_street || cfg.address.street,
       locality: s.address_locality || cfg.address.locality,
       region: s.address_region || cfg.address.region,
-      regionFull: 'Victoria',
       postalCode: s.address_postcode || cfg.address.postalCode,
       country: s.address_country || cfg.address.country,
       full: s.address_full || cfg.address.full
     };
-
     const telHref = `tel:${cfg.phoneRaw.replace(/\s+/g, '')}`;
     const mailHref = `mailto:${cfg.email}`;
     const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cfg.address.full + ', Australia')}`;
-
-    document.querySelectorAll('[data-bind-phone]').forEach((el) => {
-      el.textContent = cfg.phoneDisplay;
-      if (el.tagName === 'A') el.setAttribute('href', telHref);
-    });
-    document.querySelectorAll('[data-bind-phone-href]').forEach((el) => {
-      el.setAttribute('href', telHref);
-    });
-    document.querySelectorAll('[data-bind-email]').forEach((el) => {
-      el.textContent = cfg.email;
-      if (el.tagName === 'A') el.setAttribute('href', mailHref);
-    });
-    document.querySelectorAll('[data-bind-address]').forEach((el) => {
-      el.textContent = cfg.address.full;
-      if (el.tagName === 'A') el.setAttribute('href', mapsHref);
-    });
-    document.querySelectorAll('[data-bind-hours]').forEach((el) => {
-      el.textContent = cfg.tradingHours;
-    });
-    document.querySelectorAll('[data-bind-area]').forEach((el) => {
-      el.textContent = cfg.serviceAreaNote;
-    });
+    document.querySelectorAll('[data-bind-phone]').forEach((el) => { el.textContent = cfg.phoneDisplay; if (el.tagName === 'A') el.setAttribute('href', telHref); });
+    document.querySelectorAll('[data-bind-phone-href]').forEach((el) => el.setAttribute('href', telHref));
+    document.querySelectorAll('[data-bind-email]').forEach((el) => { el.textContent = cfg.email; if (el.tagName === 'A') el.setAttribute('href', mailHref); });
+    document.querySelectorAll('[data-bind-address]').forEach((el) => { el.textContent = cfg.address.full; if (el.tagName === 'A') el.setAttribute('href', mapsHref); });
+    document.querySelectorAll('[data-bind-hours]').forEach((el) => { el.textContent = cfg.tradingHours; });
+    document.querySelectorAll('[data-bind-area]').forEach((el) => { el.textContent = cfg.serviceAreaNote; });
     updateQuoteUI();
   }
 
-  // ---------- Map Supabase Product Row to Frontend Model ----------
-  function mapDbProduct(row) {
+  function mapDbCategory(r) {
     return {
-      id: row.id,
-      sku: row.sku,
-      name: row.name,
-      category: row.category_slug,
-      categoryName: row.category_name,
-      subGroup: row.sub_group || '',
-      image: row.image_url || 'assets/images/hero-emerald-packaging.jpg',
-      dimensions: row.dimensions || '',
-      material: row.material || '',
-      badges: Array.isArray(row.badges) ? row.badges : [],
-      uoms: Array.isArray(row.uoms) && row.uoms.length ? row.uoms : ['Carton'],
-      summary: row.summary || '',
-      description: row.description || '',
-      isFeatured: Boolean(row.is_featured)
+      id: r.id, slug: r.slug, name: r.name, tag: r.tag || 'Commercial Range',
+      image: r.image_url || 'assets/images/hero-emerald-packaging.jpg',
+      shortDesc: r.short_desc || '', heroSubtitle: r.hero_subtitle || r.short_desc || ''
+    };
+  }
+  function mapDbProduct(r) {
+    return {
+      id: r.id, sku: r.sku, name: r.name, category: r.category_slug, categoryName: r.category_name,
+      subGroup: r.sub_group || '', image: r.image_url || 'assets/images/hero-emerald-packaging.jpg',
+      sizeCapacity: r.size_capacity || r.dimensions || '',
+      recommendedUsage: r.recommended_usage || r.summary || '',
+      dimensions: r.dimensions || r.size_capacity || '', material: r.material || '',
+      badges: Array.isArray(r.badges) ? r.badges : [],
+      uoms: Array.isArray(r.uoms) && r.uoms.length ? r.uoms : ['Carton'],
+      summary: r.summary || '', description: r.description || '',
+      isPopular: Boolean(r.is_popular || r.is_featured)
     };
   }
 
-  // ---------- Quote Store ----------
+  // ---------- 2. RENDER DYNAMIC CATEGORIES EVERYWHERE (HOME RAIL, MEGA MENU, FOOTER, CHECKBOXES, CAT PAGES) ----------
+  function renderDynamicCategories() {
+    // A. Homepage Horizontal Scrolling Category Rail
+    const homeRail = document.getElementById('homeCatRail');
+    if (homeRail) {
+      homeRail.innerHTML = categories.map((c) => `
+        <a class="cat-card" href="${categoryHref(c.slug)}">
+          <div class="cat-card-media"><img src="${resolveAsset(c.image)}" alt="${esc(c.name)}" loading="lazy"/></div>
+          <div class="cat-card-body">
+            <h3>${esc(c.name)}</h3>
+            <p>${esc(c.shortDesc)}</p>
+            <div class="cat-card-foot"><span>${esc(c.tag || 'Commercial Range')}</span><span>Browse →</span></div>
+          </div>
+        </a>`).join('');
+    }
+
+    // B. Footer Product Range Column + Mobile Drawer Categories (live from Admin Categories!)
+    document.querySelectorAll('[data-footer-categories]').forEach((ul) => {
+      ul.innerHTML = `<li><a href="${ROOT}products/index.html">All Packaging Supplies</a></li>` +
+        categories.map((c) => `<li><a href="${categoryHref(c.slug)}">${esc(c.name)}</a></li>`).join('');
+    });
+    document.querySelectorAll('[data-mobile-categories]').forEach((wrap) => {
+      wrap.innerHTML = categories.map((c) => `<li><a href="${categoryHref(c.slug)}">${esc(c.name)}</a></li>`).join('');
+    });
+
+    // C. Mega Menu Left Category List
+    const megaLeft = document.getElementById('megaCatList');
+    if (megaLeft) {
+      megaLeft.innerHTML = categories.map((c, idx) =>
+        `<button type="button" class="mega-cat-btn ${idx === 0 ? 'is-active' : ''}" data-mega-cat="${esc(c.slug)}"><span>${esc(c.name)}</span><span>→</span></button>`
+      ).join('') + `<a class="mega-cat-btn" href="${ROOT}products/index.html" style="margin-top:6px; border-top:1px solid var(--rule); border-radius:0; padding-top:12px; color:var(--emerald);"><strong>View Full Catalogue</strong><span>→</span></a>`;
+      bindMegaMenuCats();
+    }
+
+    // D. Catalogue Sidebar Filter Buttons
+    const sidebarCats = document.getElementById('catalogueSidebarCats');
+    if (sidebarCats) {
+      sidebarCats.innerHTML = `<button type="button" class="filter-btn is-active" data-filter-cat="all"><span>All Categories</span><span data-cat-count="all">${products.length}</span></button>` +
+        categories.map((c) => `<button type="button" class="filter-btn" data-filter-cat="${esc(c.slug)}"><span>${esc(c.name)}</span><span data-cat-count="${esc(c.slug)}">${products.filter((p) => p.category === c.slug).length}</span></button>`).join('');
+      bindCatalogueFilterButtons();
+    }
+
+    // E. Quote & Contact Forms Dynamic Category Checkboxes + "Other" Option (Item #5)
+    document.querySelectorAll('[data-dynamic-cat-checks]').forEach((wrap) => {
+      const checkedBefore = new Set(Array.from(wrap.querySelectorAll('input[type="checkbox"]:checked')).map((i) => i.value));
+      wrap.innerHTML = categories.map((c) => `
+        <label class="check-pill">
+          <input type="checkbox" name="categories" value="${esc(c.name)}" ${checkedBefore.has(c.name) ? 'checked' : ''}/>
+          <span>${esc(c.name)}</span>
+        </label>`).join('') + `
+        <label class="check-pill">
+          <input type="checkbox" name="categories" value="Other" data-other-cat-toggle ${checkedBefore.has('Other') ? 'checked' : ''}/>
+          <span>Other</span>
+        </label>
+        <div class="field" data-other-cat-box style="grid-column:1 / -1; margin:4px 0 0; display:${checkedBefore.has('Other') ? 'flex' : 'none'};">
+          <label style="font-size:12.5px;">Specify other product or category</label>
+          <input type="text" name="other_category" maxlength="200" placeholder="e.g. Paper carry bags, coffee cups, bamboo skewers…"/>
+        </div>`;
+      wrap.querySelector('[data-other-cat-toggle]')?.addEventListener('change', (e) => {
+        const box = wrap.querySelector('[data-other-cat-box]');
+        if (box) box.style.display = e.target.checked ? 'flex' : 'none';
+      });
+    });
+
+    // F. Update Category Page Hero Image, Title & Subtitle (both static pages & universal products/category.html?slug=...)
+    const pageHeroEl = document.querySelector('[data-cat-hero-slug]');
+    if (pageHeroEl) {
+      let slug = pageHeroEl.getAttribute('data-cat-hero-slug');
+      if (slug === 'dynamic') slug = new URLSearchParams(window.location.search).get('slug') || (categories[0] && categories[0].slug) || 'plastic-containers';
+      const cat = categories.find((c) => c.slug === slug);
+      if (cat) {
+        const img = pageHeroEl.querySelector('[data-cat-hero-img]');
+        const title = pageHeroEl.querySelector('[data-cat-hero-title]');
+        const sub = pageHeroEl.querySelector('[data-cat-hero-sub]');
+        const tag = pageHeroEl.querySelector('[data-cat-hero-tag]');
+        const crumb = document.getElementById('dynamicCatCrumb');
+        if (img) { img.src = resolveAsset(cat.image); img.alt = cat.name; }
+        if (title && pageHeroEl.getAttribute('data-cat-hero-slug') === 'dynamic') title.textContent = `${cat.name}.`;
+        if (sub && cat.heroSubtitle) sub.textContent = cat.heroSubtitle;
+        if (tag && cat.tag) tag.textContent = cat.tag;
+        if (crumb) crumb.textContent = cat.name;
+        if (pageHeroEl.getAttribute('data-cat-hero-slug') === 'dynamic') {
+          document.title = `${cat.name} Wholesale Melbourne | MG. Pack`;
+          document.querySelector('[data-sku-grid]')?.setAttribute('data-sku-grid', cat.slug);
+          document.querySelector('[data-spec-table]')?.setAttribute('data-spec-table', cat.slug);
+        }
+      }
+    }
+  }
+
+  // ---------- 3. QUOTE STORE & IN-DRAWER 2-STEP SUBMISSION ----------
   function loadQuote() {
-    try {
-      const raw = localStorage.getItem(QUOTE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (_) { return []; }
+    try { const parsed = JSON.parse(localStorage.getItem(QUOTE_KEY) || '[]'); return Array.isArray(parsed) ? parsed : []; } catch (_) { return []; }
   }
   function saveQuote(items) {
     try { localStorage.setItem(QUOTE_KEY, JSON.stringify(items)); } catch (_) {}
@@ -174,20 +239,10 @@
     showToast(`Added "${bundle.label}" to Quote List`);
     openQuoteDrawer();
   }
-  function removeQuoteItem(index) {
-    const items = loadQuote();
-    items.splice(index, 1);
-    saveQuote(items);
-  }
-  function updateQuoteQty(index, delta) {
-    const items = loadQuote();
-    if (!items[index]) return;
-    items[index].qty = Math.max(1, items[index].qty + delta);
-    saveQuote(items);
-  }
+  function removeQuoteItem(index) { const items = loadQuote(); items.splice(index, 1); saveQuote(items); }
+  function updateQuoteQty(index, delta) { const items = loadQuote(); if (!items[index]) return; items[index].qty = Math.max(1, items[index].qty + delta); saveQuote(items); }
   function buildQuoteSummaryText(items) {
-    if (!items.length) return '';
-    return `Requested Supply List:\n${items.map((i) => `- [${i.sku}] ${i.name} | ${i.uom} × ${i.qty}`).join('\n')}`;
+    return items.length ? `Requested Supply List:\n${items.map((i) => `- [${i.sku}] ${i.name} | ${i.uom} × ${i.qty}`).join('\n')}` : '';
   }
   function buildWhatsAppUrl(customText) {
     const items = loadQuote();
@@ -202,7 +257,6 @@
     const totalCount = items.reduce((sum, i) => sum + (i.qty || 1), 0);
     document.querySelectorAll('[data-quote-count]').forEach((el) => { el.textContent = String(totalCount); });
 
-    // Update Slide-out Drawer
     const drawerBody = document.getElementById('quoteDrawerBody');
     const drawerWa = document.getElementById('quoteDrawerWa');
     const drawerNextBtn = document.getElementById('drawerNextStepBtn');
@@ -211,7 +265,7 @@
       if (!items.length) {
         drawerBody.innerHTML = `<div style="text-align:center; padding:32px 12px;">
           <p style="font-weight:700; font-size:15.5px; margin-bottom:6px;">Your quote list is empty</p>
-          <p style="font-size:13.5px; color:var(--quiet); margin-bottom:16px;">Browse containers, foil trays, gloves, or cling wrap and click <strong>Add to Quote</strong>.</p>
+          <p style="font-size:13.5px; color:var(--quiet); margin-bottom:16px;">Browse our range and click <strong>Add to Quote</strong> to build your supply list.</p>
           <a class="btn btn-primary btn-sm" href="${ROOT}products/index.html">Browse Catalogue →</a>
         </div>`;
         if (drawerNextBtn) drawerNextBtn.disabled = true;
@@ -252,10 +306,7 @@
         pageList.innerHTML = `<div style="background:var(--white); border:1px dashed var(--rule-strong); border-radius:8px; padding:24px; text-align:center;">
           <h3 style="font-size:17px; margin-bottom:6px;">Your quote list is ready for products</h3>
           <p style="color:var(--quiet); font-size:14px; margin-bottom:16px;">Submit the enquiry form directly, or browse our trade catalogue to add exact SKUs &amp; carton quantities.</p>
-          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-            <a class="btn btn-primary btn-sm" href="${ROOT}products/index.html">Browse Catalogue →</a>
-            <button type="button" class="btn btn-outline btn-sm" data-add-bundle="restaurant-starter">+ Restaurant Starter Pack</button>
-          </div>
+          <a class="btn btn-primary btn-sm" href="${ROOT}products/index.html">Browse Catalogue →</a>
         </div>`;
       } else {
         pageList.innerHTML = `
@@ -266,17 +317,9 @@
           <div style="display:flex; flex-direction:column; gap:8px;">
             ${items.map((it, idx) => `
               <div class="drawer-item" style="flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap;">
-                <div>
-                  <span class="sku-badge">${esc(it.sku)}</span>
-                  <strong style="display:block; margin-top:4px; font-size:14px;">${esc(it.name)}</strong>
-                  <span style="font-size:12px; color:var(--quiet);">${esc(it.uom)}</span>
-                </div>
+                <div><span class="sku-badge">${esc(it.sku)}</span><strong style="display:block; margin-top:4px; font-size:14px;">${esc(it.name)}</strong><span style="font-size:12px; color:var(--quiet);">${esc(it.uom)}</span></div>
                 <div style="display:flex; align-items:center; gap:10px;">
-                  <div class="qty-stepper">
-                    <button type="button" data-quote-delta="-1" data-quote-idx="${idx}">−</button>
-                    <input type="text" readonly value="${it.qty}"/>
-                    <button type="button" data-quote-delta="1" data-quote-idx="${idx}">+</button>
-                  </div>
+                  <div class="qty-stepper"><button type="button" data-quote-delta="-1" data-quote-idx="${idx}">−</button><input type="text" readonly value="${it.qty}"/><button type="button" data-quote-delta="1" data-quote-idx="${idx}">+</button></div>
                   <button type="button" class="drawer-remove" data-remove-quote="${idx}">Remove</button>
                 </div>
               </div>`).join('')}
@@ -286,9 +329,7 @@
         quoteMsgField.value = `${buildQuoteSummaryText(items)}\n\nMelbourne delivery suburb / notes: `;
       }
       const catNames = new Set(items.map((i) => i.categoryName.toLowerCase()));
-      document.querySelectorAll('input[name="categories"]').forEach((cb) => {
-        if (catNames.has(cb.value.toLowerCase())) cb.checked = true;
-      });
+      document.querySelectorAll('input[name="categories"]').forEach((cb) => { if (catNames.has(cb.value.toLowerCase())) cb.checked = true; });
     }
     document.querySelectorAll('[data-wa-quote]').forEach((a) => a.setAttribute('href', buildWhatsAppUrl()));
   }
@@ -303,35 +344,23 @@
     if (f1) f1.style.display = isStep2 ? 'none' : 'flex';
     s2.style.display = isStep2 ? 'flex' : 'none';
   }
-  function openQuoteDrawer() {
-    setDrawerStep(1);
-    document.getElementById('quoteDrawerBackdrop')?.classList.add('is-open');
-    document.getElementById('quoteDrawer')?.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeQuoteDrawer() {
-    document.getElementById('quoteDrawerBackdrop')?.classList.remove('is-open');
-    document.getElementById('quoteDrawer')?.classList.remove('is-open');
-    document.body.style.overflow = '';
-    setDrawerStep(1);
-  }
+  function openQuoteDrawer() { setDrawerStep(1); document.getElementById('quoteDrawerBackdrop')?.classList.add('is-open'); document.getElementById('quoteDrawer')?.classList.add('is-open'); document.body.style.overflow = 'hidden'; }
+  function closeQuoteDrawer() { document.getElementById('quoteDrawerBackdrop')?.classList.remove('is-open'); document.getElementById('quoteDrawer')?.classList.remove('is-open'); document.body.style.overflow = ''; setDrawerStep(1); }
 
-  // ---------- Render SKU Card ----------
+  // ---------- 4. SKU CARDS, POPULAR LINES SCROLL RAIL & LIVE SPEC TABLES ----------
   function renderSkuCard(prod) {
     return `
       <article class="sku-card" data-sku-card="${esc(prod.sku)}" data-cat="${esc(prod.category)}">
         <div class="sku-card-top">
           <span class="sku-badge">${esc(prod.sku)}</span>
-          <span style="font-size:11.5px; font-weight:600; color:var(--gold-text);">${esc(prod.subGroup)}</span>
+          <span style="font-size:11.5px; font-weight:600; color:var(--gold-text);">${esc(prod.subGroup || prod.categoryName)}</span>
         </div>
-        <div class="sku-card-img">
-          <img src="${resolveAsset(prod.image)}" alt="${esc(prod.name)}" loading="lazy"/>
-        </div>
+        <div class="sku-card-img"><img src="${resolveAsset(prod.image)}" alt="${esc(prod.name)}" loading="lazy"/></div>
         <div>
           <h3>${esc(prod.name)}</h3>
-          <p class="sku-dims" style="margin-top:3px;">${esc(prod.dimensions)}</p>
+          <p class="sku-dims" style="margin-top:3px; color:var(--emerald); font-weight:600;">${esc(prod.sizeCapacity || prod.dimensions)}</p>
         </div>
-        <p style="font-size:13.5px; color:var(--quiet); line-height:1.5;">${esc(prod.summary)}</p>
+        <p style="font-size:13px; color:var(--quiet); line-height:1.5;">${esc(prod.recommendedUsage || prod.summary)}</p>
         ${prod.badges.length ? `<div class="sku-badges">${prod.badges.map((b) => `<span class="sku-mini-tag">${esc(b)}</span>`).join('')}</div>` : ''}
         <div class="sku-controls">
           <div>
@@ -357,10 +386,9 @@
     document.querySelectorAll('[data-sku-grid]').forEach((container) => {
       const mode = container.getAttribute('data-sku-grid');
       let list = [];
-      if (mode === 'featured') {
-        list = products.filter((p) => p.isFeatured);
-        if (list.length < 4) list = products.slice(0, 4);
-        else list = list.slice(0, 4);
+      if (mode === 'popular' || mode === 'featured') {
+        list = products.filter((p) => p.isPopular);
+        if (!list.length) list = products.slice(0, 6);
       } else {
         list = products.filter((p) => p.category === mode);
       }
@@ -369,73 +397,191 @@
         : `<p style="color:var(--quiet);">No products currently listed in this category.</p>`;
     });
 
-    // Update category item counts in catalogue filter sidebar if present
     document.querySelectorAll('[data-cat-count]').forEach((el) => {
       const slug = el.getAttribute('data-cat-count');
       el.textContent = slug === 'all' ? String(products.length) : String(products.filter((p) => p.category === slug).length);
     });
 
-    // Live-sync all Specifications / Sizing Chart tables from Supabase products!
+    // Live-Sync ALL Category Specification Tables (SKU | Product Name | Size / Capacity | Usage | Carton)
     document.querySelectorAll('[data-spec-table]').forEach((tbody) => {
       const targetCat = tbody.getAttribute('data-spec-table');
-      const rows = products.filter((p) => p.category === targetCat);
-      if (!rows.length) return;
+      const rows = targetCat === 'all' ? products : products.filter((p) => p.category === targetCat);
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--quiet);">No products added to this category yet.</td></tr>`;
+        return;
+      }
       tbody.innerHTML = rows.map((p) => `
         <tr>
           <td><span class="sku-badge">${esc(p.sku)}</span></td>
-          <td>${esc(p.name)}</td>
-          <td>${esc(p.dimensions || '—')}</td>
-          <td>${esc(p.summary || p.material || '—')}</td>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td>${esc(p.sizeCapacity || p.dimensions || '—')}</td>
+          <td>${esc(p.recommendedUsage || p.summary || '—')}</td>
           <td>${esc((p.uoms && p.uoms[0]) || 'Carton')}</td>
         </tr>`).join('');
     });
 
     if (typeof rerenderCatalogueFn === 'function') rerenderCatalogueFn();
+    renderIndustryPackBuilder();
+  }
+
+  // ---------- 5. INTERACTIVE INDUSTRY PACK BUILDER (ITEM #4) ----------
+  const packSelections = new Map();
+  let packCatFilter = 'all';
+
+  function renderIndustryPackBuilder() {
+    const root = document.getElementById('industryPackBuilder');
+    if (!root) return;
+    const indSlug = root.getAttribute('data-industry-slug');
+    const indRec = industries.find((i) => i.slug === indSlug);
+
+    // Update Hero Image, Title & Subtitle live from Supabase mgpack_industry_pages
+    if (indRec) {
+      const heroImg = document.getElementById('industryHeroImg');
+      const heroTitle = document.getElementById('industryHeroTitle');
+      const heroSub = document.getElementById('industryHeroSub');
+      if (heroImg && indRec.hero_image_url) heroImg.src = resolveAsset(indRec.hero_image_url);
+      if (heroTitle && indRec.title) heroTitle.textContent = indRec.title;
+      if (heroSub && indRec.subtitle) heroSub.textContent = indRec.subtitle;
+      if (!root.dataset.defaultsLoaded && Array.isArray(indRec.default_skus) && products.length) {
+        root.dataset.defaultsLoaded = '1';
+        indRec.default_skus.forEach((sku) => {
+          const p = products.find((x) => x.sku === sku);
+          if (p) packSelections.set(p.sku, { sku: p.sku, uom: p.uoms[0], qty: 1 });
+        });
+      }
+    }
+
+    const catBar = document.getElementById('packCatFilters');
+    if (catBar) {
+      catBar.innerHTML = `<button type="button" class="btn btn-sm ${packCatFilter === 'all' ? 'btn-primary' : 'btn-outline'}" data-pack-cat="all">All Categories (${products.length})</button>` +
+        categories.map((c) => `<button type="button" class="btn btn-sm ${packCatFilter === c.slug ? 'btn-primary' : 'btn-outline'}" data-pack-cat="${esc(c.slug)}">${esc(c.name)}</button>`).join('');
+    }
+
+    const grid = document.getElementById('packBuilderGrid');
+    if (grid) {
+      const filtered = packCatFilter === 'all' ? products : products.filter((p) => p.category === packCatFilter);
+      grid.innerHTML = filtered.map((p) => {
+        const picked = packSelections.get(p.sku);
+        return `
+          <div class="pack-item-card ${picked ? 'is-picked' : ''}" data-pack-sku="${esc(p.sku)}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <label class="pack-pick-label">
+                <input type="checkbox" data-pack-check="${esc(p.sku)}" ${picked ? 'checked' : ''}/>
+                <span>${picked ? 'In Your Pack' : 'Select for Pack'}</span>
+              </label>
+              <span class="sku-badge">${esc(p.sku)}</span>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center;">
+              <img src="${resolveAsset(p.image)}" alt="${esc(p.name)}" style="width:68px; height:52px; object-fit:cover; border-radius:4px; border:1px solid var(--rule); flex-shrink:0;"/>
+              <div>
+                <strong style="font-size:14px; line-height:1.28; display:block;">${esc(p.name)}</strong>
+                <span style="font-size:12px; color:var(--quiet);">${esc(p.sizeCapacity || p.dimensions)}</span>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 90px; gap:8px; margin-top:auto;">
+              <select class="uom-select" data-pack-uom="${esc(p.sku)}">
+                ${p.uoms.map((u) => `<option value="${esc(u)}" ${picked && picked.uom === u ? 'selected' : ''}>${esc(u)}</option>`).join('')}
+              </select>
+              <input type="number" min="1" max="999" value="${picked ? picked.qty : 1}" data-pack-qty="${esc(p.sku)}" style="padding:7px 8px; border:1px solid var(--rule-strong); border-radius:4px; text-align:center; font-weight:700;"/>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    updatePackSummaryBar();
+  }
+
+  function updatePackSummaryBar() {
+    const countEl = document.getElementById('packSelectedCount');
+    const addBtn = document.getElementById('btnAddCustomPack');
+    if (countEl) countEl.textContent = `${packSelections.size} product${packSelections.size === 1 ? '' : 's'} selected for your custom pack`;
+    if (addBtn) addBtn.disabled = packSelections.size === 0;
+  }
+
+  // ---------- 6. LIVE FAQs (HOMEPAGE + FAQ HUB + FAQPage JSON-LD) ----------
+  function renderDynamicFaqs() {
+    if (!faqs.length) return;
+    const homeFaq = document.getElementById('homeFaqList');
+    if (homeFaq) {
+      const homeItems = faqs.filter((f) => f.show_on_home);
+      const list = homeItems.length ? homeItems : faqs.slice(0, 4);
+      homeFaq.innerHTML = list.map((f, i) => `
+        <details class="faq-item" ${i === 0 ? 'open' : ''}>
+          <summary>${esc(f.question)}<span class="faq-plus">+</span></summary>
+          <div class="faq-body">${esc(f.answer)}</div>
+        </details>`).join('');
+    }
+
+    const fullFaq = document.getElementById('fullFaqSections');
+    if (fullFaq) {
+      const grouped = new Map();
+      faqs.forEach((f) => {
+        const sec = f.section || 'General';
+        if (!grouped.has(sec)) grouped.set(sec, []);
+        grouped.get(sec).push(f);
+      });
+      fullFaq.innerHTML = Array.from(grouped.entries()).map(([sec, list], sIdx) => `
+        <div>
+          <span class="kicker">${esc(sec)}</span>
+          <div class="faq-list">
+            ${list.map((f, i) => `
+              <details class="faq-item" ${sIdx === 0 && i === 0 ? 'open' : ''}>
+                <summary>${esc(f.question)}<span class="faq-plus">+</span></summary>
+                <div class="faq-body">${esc(f.answer)}</div>
+              </details>`).join('')}
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  // ---------- 7. CATALOGUE PAGE ----------
+  let activeCatalogueCat = 'all';
+  let activeCatalogueQuery = '';
+  let activeCatalogueSort = 'recommended';
+
+  function bindCatalogueFilterButtons() {
+    document.querySelectorAll('[data-filter-cat]').forEach((btn) => {
+      btn.onclick = () => {
+        activeCatalogueCat = btn.getAttribute('data-filter-cat');
+        if (rerenderCatalogueFn) rerenderCatalogueFn();
+      };
+    });
   }
 
   function initCataloguePage() {
     const catGrid = document.getElementById('catalogueGrid');
     if (!catGrid) return;
     const urlParams = new URLSearchParams(window.location.search);
-    let activeCat = urlParams.get('category') || 'all';
-    let query = urlParams.get('q') || '';
-    let sortBy = 'recommended';
-
+    activeCatalogueCat = urlParams.get('category') || 'all';
+    activeCatalogueQuery = urlParams.get('q') || '';
     const searchInput = document.getElementById('catalogueSearch');
     const sortSelect = document.getElementById('catalogueSort');
     const countEl = document.getElementById('catalogueCount');
-    if (searchInput && query) searchInput.value = query;
+    if (searchInput && activeCatalogueQuery) searchInput.value = activeCatalogueQuery;
 
     function renderCatalogue() {
-      const q = query.trim().toLowerCase();
+      const q = activeCatalogueQuery.trim().toLowerCase();
       let filtered = products.filter((p) => {
-        const catOk = activeCat === 'all' || p.category === activeCat;
-        const qOk = !q || [p.sku, p.name, p.categoryName, p.subGroup, p.dimensions, p.material, p.summary, p.description || '', ...p.badges].join(' ').toLowerCase().includes(q);
+        const catOk = activeCatalogueCat === 'all' || p.category === activeCatalogueCat;
+        const qOk = !q || [p.sku, p.name, p.categoryName, p.subGroup, p.sizeCapacity, p.recommendedUsage, p.material, p.summary, ...p.badges].join(' ').toLowerCase().includes(q);
         return catOk && qOk;
       });
-      if (sortBy === 'name') filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
-      if (sortBy === 'sku') filtered = [...filtered].sort((a, b) => a.sku.localeCompare(b.sku));
-
+      if (activeCatalogueSort === 'name') filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+      if (activeCatalogueSort === 'sku') filtered = [...filtered].sort((a, b) => a.sku.localeCompare(b.sku));
       if (countEl) countEl.textContent = `Showing ${filtered.length} of ${products.length} trade packaging lines`;
       catGrid.innerHTML = filtered.length
         ? filtered.map(renderSkuCard).join('')
         : `<div style="grid-column:1/-1; background:var(--white); border:1px solid var(--rule); border-radius:8px; padding:36px; text-align:center;">
             <h3 style="margin-bottom:8px;">No matching SKUs found</h3>
-            <p style="color:var(--quiet); margin-bottom:14px;">Looking for a specific container size, foil width, or glove spec? Send us your list.</p>
+            <p style="color:var(--quiet); margin-bottom:14px;">Looking for a specific size or custom product? Send us your supply list.</p>
             <a class="btn btn-primary btn-sm" href="${ROOT}request-a-quote.html">Request a Custom Quote →</a>
           </div>`;
-
-      document.querySelectorAll('[data-filter-cat]').forEach((btn) => {
-        btn.classList.toggle('is-active', btn.getAttribute('data-filter-cat') === activeCat);
-      });
+      document.querySelectorAll('[data-filter-cat]').forEach((btn) => btn.classList.toggle('is-active', btn.getAttribute('data-filter-cat') === activeCatalogueCat));
     }
 
     rerenderCatalogueFn = renderCatalogue;
-    document.querySelectorAll('[data-filter-cat]').forEach((btn) => {
-      btn.addEventListener('click', () => { activeCat = btn.getAttribute('data-filter-cat'); renderCatalogue(); });
-    });
-    searchInput?.addEventListener('input', (e) => { query = e.target.value; renderCatalogue(); });
-    sortSelect?.addEventListener('change', (e) => { sortBy = e.target.value; renderCatalogue(); });
+    bindCatalogueFilterButtons();
+    searchInput?.addEventListener('input', (e) => { activeCatalogueQuery = e.target.value; renderCatalogue(); });
+    sortSelect?.addEventListener('change', (e) => { activeCatalogueSort = e.target.value; renderCatalogue(); });
     document.querySelectorAll('[data-density]').forEach((btn) => {
       btn.addEventListener('click', () => {
         catGrid.classList.toggle('cols-3', btn.getAttribute('data-density') === '3');
@@ -445,37 +591,29 @@
     renderCatalogue();
   }
 
-  // ---------- Dynamic Blog Listing & Single Post Renderer ----------
+  // ---------- 8. BLOGS (DEDICATED STATIC URLS + LIVE HYDRATION) ----------
   function formatAuDate(iso) {
     if (!iso) return '';
-    try {
-      return new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
-    } catch (_) { return ''; }
+    try { return new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; }
   }
-
   function renderBlogCard(post) {
+    const href = blogHref(post.slug);
     return `
       <article class="blog-card">
-        <a class="blog-card-img" href="${ROOT}blog/post.html?slug=${encodeURIComponent(post.slug)}">
-          <img src="${resolveAsset(post.cover_image_url)}" alt="${esc(post.title)}" loading="lazy"/>
-        </a>
+        <a class="blog-card-img" href="${href}"><img src="${resolveAsset(post.cover_image_url)}" alt="${esc(post.title)}" loading="lazy"/></a>
         <div class="blog-card-body">
           <div class="blog-meta">${esc(post.category)} · ${formatAuDate(post.published_at)} · ${post.reading_minutes || 4} min read</div>
-          <h3><a href="${ROOT}blog/post.html?slug=${encodeURIComponent(post.slug)}">${esc(post.title)}</a></h3>
+          <h3><a href="${href}">${esc(post.title)}</a></h3>
           <p>${esc(post.excerpt)}</p>
-          <a class="card-link" href="${ROOT}blog/post.html?slug=${encodeURIComponent(post.slug)}">Read article →</a>
+          <a class="card-link" href="${href}">Read article →</a>
         </div>
       </article>`;
   }
 
   function renderBlogViews() {
-    // Homepage latest 3 posts
     const homeBlogGrid = document.getElementById('homeBlogGrid');
-    if (homeBlogGrid && blogs.length) {
-      homeBlogGrid.innerHTML = blogs.slice(0, 3).map(renderBlogCard).join('');
-    }
+    if (homeBlogGrid && blogs.length) homeBlogGrid.innerHTML = blogs.slice(0, 3).map(renderBlogCard).join('');
 
-    // Blog index page with category filter
     const blogListGrid = document.getElementById('blogListGrid');
     if (blogListGrid) {
       const catBar = document.getElementById('blogCatFilters');
@@ -483,19 +621,14 @@
       const cats = ['all', ...Array.from(new Set(blogs.map((b) => b.category).filter(Boolean)))];
       function drawBlogs() {
         const list = selectedCat === 'all' ? blogs : blogs.filter((b) => b.category === selectedCat);
-        blogListGrid.innerHTML = list.length
-          ? list.map(renderBlogCard).join('')
-          : `<p style="color:var(--quiet);">No published articles yet.</p>`;
+        blogListGrid.innerHTML = list.length ? list.map(renderBlogCard).join('') : `<p style="color:var(--quiet);">No published articles yet.</p>`;
       }
       if (catBar) {
         catBar.innerHTML = cats.map((c) => `<button type="button" class="btn btn-sm ${c === 'all' ? 'btn-primary' : 'btn-outline'}" data-blog-cat="${esc(c)}">${c === 'all' ? 'All Articles' : esc(c)}</button>`).join('');
         catBar.querySelectorAll('[data-blog-cat]').forEach((b) => {
           b.addEventListener('click', () => {
             selectedCat = b.getAttribute('data-blog-cat');
-            catBar.querySelectorAll('[data-blog-cat]').forEach((x) => {
-              x.classList.toggle('btn-primary', x === b);
-              x.classList.toggle('btn-outline', x !== b);
-            });
+            catBar.querySelectorAll('[data-blog-cat]').forEach((x) => { x.classList.toggle('btn-primary', x === b); x.classList.toggle('btn-outline', x !== b); });
             drawBlogs();
           });
         });
@@ -503,41 +636,14 @@
       drawBlogs();
     }
 
-    // Single Blog Post Reader (blog/post.html?slug=...)
     const postRoot = document.getElementById('blogPostRoot');
-    if (postRoot) {
-      const slug = new URLSearchParams(window.location.search).get('slug');
+    if (postRoot && blogs.length) {
+      const slug = postRoot.getAttribute('data-static-slug') || new URLSearchParams(window.location.search).get('slug');
       const post = (slug && blogs.find((b) => b.slug === slug)) || blogs[0];
-      if (!post) {
-        postRoot.innerHTML = `<div class="form-card" style="text-align:center;">
-          <h1 style="font-size:26px; margin-bottom:10px;">Article not found</h1>
-          <p style="color:var(--quiet); margin-bottom:18px;">This post may have been moved or unpublished.</p>
-          <a class="btn btn-primary" href="index.html">Back to Blog →</a>
-        </div>`;
-        return;
-      }
+      if (!post) return;
       document.title = post.meta_title || `${post.title} | MG. Pack`;
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc && (post.meta_description || post.excerpt)) metaDesc.setAttribute('content', post.meta_description || post.excerpt);
       const crumb = document.getElementById('blogPostBreadcrumb');
       if (crumb) crumb.textContent = post.title;
-
-      // Inject live BlogPosting JSON-LD for SEO/AEO
-      const ld = document.createElement('script');
-      ld.type = 'application/ld+json';
-      ld.textContent = JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: post.title,
-        description: post.meta_description || post.excerpt,
-        image: resolveAsset(post.cover_image_url),
-        datePublished: post.published_at,
-        dateModified: post.updated_at || post.published_at,
-        author: { '@type': 'Organization', name: post.author_name || 'MG. Pack' },
-        publisher: { '@type': 'Organization', name: 'MG. Pack', url: 'https://mgpack.com.au/' }
-      });
-      document.head.appendChild(ld);
-
       const others = blogs.filter((b) => b.slug !== post.slug).slice(0, 3);
       postRoot.innerHTML = `
         <article>
@@ -560,170 +666,111 @@
     }
   }
 
-  // ---------- Live Supabase Hydration (Settings + Products + Blogs + Hero Media in parallel) ----------
+  // ---------- 9. LIVE SUPABASE HYDRATION (ALL TABLES IN PARALLEL) ----------
   async function hydrateFromSupabase() {
-    const [settingsRows, productRows, blogRows, heroRows] = await Promise.all([
+    const [settingsRows, catRows, productRows, faqRows, indRows, blogRows, heroRows] = await Promise.all([
       sbFetch('mgpack_site_settings?id=eq.1&select=*'),
+      sbFetch('mgpack_categories?is_active=eq.true&order=sort_order.asc,id.asc&select=*'),
       sbFetch('mgpack_products?is_active=eq.true&order=sort_order.asc,id.asc&select=*'),
+      sbFetch('mgpack_faqs?is_active=eq.true&order=sort_order.asc,id.asc&select=*'),
+      sbFetch('mgpack_industry_pages?select=*'),
       sbFetch('mgpack_blogs?is_published=eq.true&order=published_at.desc&select=*'),
       sbFetch('mgpack_hero_media?is_active=eq.true&order=sort_order.asc,id.asc&select=*')
     ]);
 
-    if (Array.isArray(settingsRows) && settingsRows[0]) {
-      applySiteSettings(settingsRows[0]);
-    }
-    if (Array.isArray(productRows) && productRows.length) {
-      products = productRows.map(mapDbProduct);
-      renderAllProductGrids();
-    }
-    if (Array.isArray(blogRows)) {
-      blogs = blogRows;
-      renderBlogViews();
-    }
-    if (Array.isArray(heroRows) && heroRows.length) {
-      mountHeroSlider(heroRows);
-    }
+    if (Array.isArray(settingsRows) && settingsRows[0]) applySiteSettings(settingsRows[0]);
+    if (Array.isArray(catRows) && catRows.length) categories = catRows.map(mapDbCategory);
+    if (Array.isArray(productRows) && productRows.length) products = productRows.map(mapDbProduct);
+    if (Array.isArray(faqRows) && faqRows.length) faqs = faqRows;
+    if (Array.isArray(indRows) && indRows.length) industries = indRows;
+    if (Array.isArray(blogRows)) blogs = blogRows;
+
+    renderDynamicCategories();
+    renderAllProductGrids();
+    renderDynamicFaqs();
+    renderBlogViews();
+    if (Array.isArray(heroRows) && heroRows.length) mountHeroSlider(heroRows);
   }
 
-  // ---------- Predictive Search ----------
+  // ---------- 10. PREDICTIVE SEARCH, MEGA MENU & HERO CAROUSEL ----------
   function initHeaderSearch() {
     document.querySelectorAll('[data-site-search]').forEach((form) => {
       const input = form.querySelector('input[type="search"]');
       const dropdown = form.querySelector('.search-dropdown');
       if (!input || !dropdown) return;
-
       function updateDropdown() {
         const q = input.value.trim().toLowerCase();
         if (q.length < 2) { dropdown.classList.remove('is-open'); return; }
         const matches = products.filter((p) =>
-          [p.sku, p.name, p.categoryName, p.subGroup, p.dimensions, p.summary, ...p.badges].join(' ').toLowerCase().includes(q)
+          [p.sku, p.name, p.categoryName, p.sizeCapacity, p.recommendedUsage, p.summary, ...p.badges].join(' ').toLowerCase().includes(q)
         ).slice(0, 5);
-
-        if (!matches.length) {
-          dropdown.innerHTML = `<div style="padding:14px; font-size:13.5px; color:var(--quiet);">No SKU match for "<strong>${esc(input.value)}</strong>". <a href="${ROOT}request-a-quote.html" style="color:var(--emerald); font-weight:700; text-decoration:underline;">Enquire for custom sizes →</a></div>`;
-        } else {
-          dropdown.innerHTML = matches.map((p) => `
+        dropdown.innerHTML = matches.length
+          ? matches.map((p) => `
             <div class="search-result-item">
               <img class="search-result-thumb" src="${resolveAsset(p.image)}" alt=""/>
               <div>
-                <a class="search-result-title" href="${ROOT}products/${esc(p.category)}.html">${esc(p.name)}</a>
-                <div class="search-result-meta"><span class="sku-badge" style="padding:1px 6px; font-size:10.5px;">${esc(p.sku)}</span> · ${esc(p.dimensions)}</div>
+                <a class="search-result-title" href="${categoryHref(p.category)}">${esc(p.name)}</a>
+                <div class="search-result-meta"><span class="sku-badge" style="padding:1px 6px; font-size:10.5px;">${esc(p.sku)}</span> · ${esc(p.sizeCapacity || p.dimensions)}</div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" data-quick-add="${esc(p.sku)}">+ Quote</button>
-            </div>`).join('') + `
-            <div class="search-dropdown-foot">
-              <span>Need a specific carton size?</span>
-              <a href="${ROOT}products/index.html?q=${encodeURIComponent(input.value)}" style="color:var(--emerald); font-weight:700;">View all results →</a>
-            </div>`;
-        }
+            </div>`).join('') + `<div class="search-dropdown-foot"><span>Need another size?</span><a href="${ROOT}products/index.html?q=${encodeURIComponent(input.value)}" style="color:var(--emerald); font-weight:700;">View all results →</a></div>`
+          : `<div style="padding:14px; font-size:13.5px; color:var(--quiet);">No SKU match for "<strong>${esc(input.value)}</strong>". <a href="${ROOT}request-a-quote.html" style="color:var(--emerald); font-weight:700; text-decoration:underline;">Enquire for custom specs →</a></div>`;
         dropdown.classList.add('is-open');
       }
-
       input.addEventListener('input', updateDropdown);
       input.addEventListener('focus', updateDropdown);
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        window.location.href = `${ROOT}products/index.html?q=${encodeURIComponent(input.value.trim())}`;
-      });
+      form.addEventListener('submit', (e) => { e.preventDefault(); window.location.href = `${ROOT}products/index.html?q=${encodeURIComponent(input.value.trim())}`; });
       document.addEventListener('click', (e) => { if (!form.contains(e.target)) dropdown.classList.remove('is-open'); });
     });
   }
 
-  // ---------- Mega Menu & Sticky Header ----------
-  function initNavigation() {
-    const header = document.querySelector('.site-header');
-    window.addEventListener('scroll', () => { header?.classList.toggle('is-scrolled', window.scrollY > 36); }, { passive: true });
-
-    const navItems = document.querySelectorAll('.nav-item[data-has-menu]');
-    navItems.forEach((item) => {
-      const trigger = item.querySelector('.nav-link');
-      trigger?.addEventListener('click', (e) => {
-        e.preventDefault();
-        const isOpen = item.classList.contains('is-open');
-        navItems.forEach((n) => {
-          n.classList.remove('is-open');
-          n.querySelector('.nav-link')?.setAttribute('aria-expanded', 'false');
-        });
-        if (!isOpen) {
-          item.classList.add('is-open');
-          trigger.setAttribute('aria-expanded', 'true');
-        }
-      });
-    });
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.nav-item[data-has-menu]')) {
-        navItems.forEach((n) => {
-          n.classList.remove('is-open');
-          n.querySelector('.nav-link')?.setAttribute('aria-expanded', 'false');
-        });
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        navItems.forEach((n) => n.classList.remove('is-open'));
-        closeQuoteDrawer();
-        document.getElementById('mobileDrawer')?.classList.remove('is-open');
-      }
-    });
-
+  function bindMegaMenuCats() {
     const megaCats = document.querySelectorAll('[data-mega-cat]');
     const megaTitle = document.getElementById('megaMidTitle');
     const megaDesc = document.getElementById('megaMidDesc');
     const megaSubs = document.getElementById('megaMidSubs');
     const megaCta = document.getElementById('megaMidCta');
-    const megaSubMap = {
-      'plastic-containers': [
-        { label: '500ml–1000ml Rectangular Boxes', href: 'products/plastic-containers.html#rectangular' },
-        { label: 'Round Deli Tubs & Soup Bowls', href: 'products/plastic-containers.html#deli-tubs' },
-        { label: '70ml Sauce & Portion Cups', href: 'products/plastic-containers.html#sauce-cups' },
-        { label: 'Container Sizing Chart', href: 'products/plastic-containers.html#specs' }
-      ],
-      'aluminum-foil-trays': [
-        { label: '44cm × 150m Heavy-Duty Foil', href: 'products/aluminum-foil-trays.html#foil-rolls' },
-        { label: '30cm × 150m All-Purpose Foil', href: 'products/aluminum-foil-trays.html#foil-rolls' },
-        { label: '440ml & 850ml Takeaway Trays', href: 'products/aluminum-foil-trays.html#takeaway-trays' },
-        { label: 'Half-Size Gastronorm Trays', href: 'products/aluminum-foil-trays.html#catering-trays' }
-      ],
-      'food-handling-gloves': [
-        { label: 'HACCP Blue Nitrile (S–XL)', href: 'products/food-handling-gloves.html#nitrile' },
-        { label: 'Powder-Free Vinyl Gloves', href: 'products/food-handling-gloves.html#vinyl' },
-        { label: 'Embossed PE Prep Gloves', href: 'products/food-handling-gloves.html#pe-gloves' },
-        { label: 'Glove Material Comparison', href: 'products/food-handling-gloves.html#sizing' }
-      ],
-      'cling-wrap': [
-        { label: '45cm × 600m Catering Roll', href: 'products/cling-wrap.html#catering-rolls' },
-        { label: '33cm × 600m Bench Roll', href: 'products/cling-wrap.html#catering-rolls' },
-        { label: '300m Compact Dispenser Box', href: 'products/cling-wrap.html#compact' },
-        { label: 'Dispenser Core Refill Rolls', href: 'products/cling-wrap.html#refills' }
-      ]
-    };
     function setMegaCat(slug) {
       const c = categories.find((x) => x.slug === slug) || categories[0];
       if (!c || !megaTitle) return;
       megaCats.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-mega-cat') === c.slug));
       megaTitle.textContent = c.name;
       megaDesc.textContent = c.shortDesc;
-      megaSubs.innerHTML = (megaSubMap[c.slug] || []).map((s) =>
-        `<a class="mega-sub-link" href="${ROOT}${s.href}"><span>${esc(s.label)}</span><span>→</span></a>`
-      ).join('');
-      megaCta.setAttribute('href', `${ROOT}${c.url}`);
+      const catProds = products.filter((p) => p.category === c.slug).slice(0, 4);
+      megaSubs.innerHTML = catProds.length
+        ? catProds.map((p) => `<a class="mega-sub-link" href="${categoryHref(c.slug)}"><span>${esc(p.name.slice(0, 36))}</span><span>→</span></a>`).join('')
+        : `<a class="mega-sub-link" href="${categoryHref(c.slug)}"><span>Browse ${esc(c.name)}</span><span>→</span></a>`;
+      megaCta.setAttribute('href', categoryHref(c.slug));
       megaCta.textContent = `View all ${c.name} →`;
     }
     megaCats.forEach((b) => {
-      b.addEventListener('mouseenter', () => setMegaCat(b.getAttribute('data-mega-cat')));
-      b.addEventListener('focus', () => setMegaCat(b.getAttribute('data-mega-cat')));
-      b.addEventListener('click', () => {
-        const c = categories.find((x) => x.slug === b.getAttribute('data-mega-cat'));
-        if (c) window.location.href = `${ROOT}${c.url}`;
+      b.onmouseenter = () => setMegaCat(b.getAttribute('data-mega-cat'));
+      b.onfocus = () => setMegaCat(b.getAttribute('data-mega-cat'));
+      b.onclick = () => { window.location.href = categoryHref(b.getAttribute('data-mega-cat')); };
+    });
+    if (megaCats.length) setMegaCat(megaCats[0].getAttribute('data-mega-cat'));
+  }
+
+  function initNavigation() {
+    const header = document.querySelector('.site-header');
+    window.addEventListener('scroll', () => header?.classList.toggle('is-scrolled', window.scrollY > 36), { passive: true });
+    const navItems = document.querySelectorAll('.nav-item[data-has-menu]');
+    navItems.forEach((item) => {
+      const trigger = item.querySelector('.nav-link');
+      trigger?.addEventListener('click', (e) => {
+        e.preventDefault();
+        const isOpen = item.classList.contains('is-open');
+        navItems.forEach((n) => { n.classList.remove('is-open'); n.querySelector('.nav-link')?.setAttribute('aria-expanded', 'false'); });
+        if (!isOpen) { item.classList.add('is-open'); trigger.setAttribute('aria-expanded', 'true'); }
       });
     });
-    if (megaCats.length) setMegaCat('plastic-containers');
-
+    document.addEventListener('click', (e) => { if (!e.target.closest('.nav-item[data-has-menu]')) navItems.forEach((n) => n.classList.remove('is-open')); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { navItems.forEach((n) => n.classList.remove('is-open')); closeQuoteDrawer(); document.getElementById('mobileDrawer')?.classList.remove('is-open'); } });
+    bindMegaMenuCats();
     document.getElementById('openMobileMenu')?.addEventListener('click', () => document.getElementById('mobileDrawer')?.classList.add('is-open'));
     document.getElementById('closeMobileMenu')?.addEventListener('click', () => document.getElementById('mobileDrawer')?.classList.remove('is-open'));
   }
 
-  // ---------- Sample-Matched Scrolling Hero Carousel (Images & Videos from Supabase) ----------
   let heroTimer = null;
   function mountHeroSlider(slidesData) {
     const track = document.getElementById('heroBannerTrack');
@@ -734,27 +781,16 @@
     const prevBtn = document.getElementById('heroPrevBtn');
     const nextBtn = document.getElementById('heroNextBtn');
     const pauseBtn = document.getElementById('heroPauseBtn');
-    const stage = document.getElementById('heroBannerStage');
     if (!track || !slidesData || !slidesData.length) return;
-
     clearInterval(heroTimer);
     track.innerHTML = slidesData.map((s, i) => {
       const src = resolveAsset(s.media_url);
-      if (s.media_type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(src)) {
-        return `<div class="hero-banner-slide"><video src="${esc(src)}" ${s.poster_url ? `poster="${esc(resolveAsset(s.poster_url))}"` : ''} autoplay muted loop playsinline preload="metadata"></video></div>`;
-      }
-      return `<div class="hero-banner-slide"><img src="${esc(src)}" alt="${esc(s.alt_text || 'MG. Pack restaurant packaging')}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}/></div>`;
+      return (s.media_type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(src))
+        ? `<div class="hero-banner-slide"><video src="${esc(src)}" autoplay muted loop playsinline preload="metadata"></video></div>`
+        : `<div class="hero-banner-slide"><img src="${esc(src)}" alt="${esc(s.alt_text || 'MG. Pack')}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}/></div>`;
     }).join('');
-
-    if (dotsWrap) {
-      dotsWrap.innerHTML = slidesData.map((_, i) =>
-        `<button type="button" class="hero-banner-dot ${i === 0 ? 'is-active' : ''}" data-hero-idx="${i}" aria-label="Slide ${i + 1}"></button>`
-      ).join('');
-    }
-
-    let idx = 0;
-    let paused = false;
-
+    if (dotsWrap) dotsWrap.innerHTML = slidesData.map((_, i) => `<button type="button" class="hero-banner-dot ${i === 0 ? 'is-active' : ''}" data-hero-idx="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+    let idx = 0, paused = false;
     function goTo(n) {
       idx = (n + slidesData.length) % slidesData.length;
       track.style.transform = `translateX(-${idx * 100}%)`;
@@ -763,60 +799,26 @@
       if (capBold) capBold.textContent = cur.caption_bold || 'the right essentials.';
       if (capLink) capLink.setAttribute('href', resolveAsset(cur.link_url || 'products/index.html'));
       dotsWrap?.querySelectorAll('.hero-banner-dot').forEach((d, i) => d.classList.toggle('is-active', i === idx));
-      // Restart video on active slide if present
-      track.querySelectorAll('video').forEach((v, i) => {
-        if (i === idx) v.play().catch(() => {});
-        else v.pause();
-      });
+      track.querySelectorAll('video').forEach((v, i) => { if (i === idx) v.play().catch(() => {}); else v.pause(); });
     }
-
-    dotsWrap?.querySelectorAll('.hero-banner-dot').forEach((d) => {
-      d.addEventListener('click', () => goTo(Number(d.dataset.heroIdx)));
-    });
+    dotsWrap?.querySelectorAll('.hero-banner-dot').forEach((d) => d.addEventListener('click', () => goTo(Number(d.dataset.heroIdx))));
     if (prevBtn) prevBtn.onclick = () => goTo(idx - 1);
     if (nextBtn) nextBtn.onclick = () => goTo(idx + 1);
-    if (pauseBtn) {
-      pauseBtn.textContent = 'Pause';
-      pauseBtn.onclick = () => {
-        paused = !paused;
-        pauseBtn.textContent = paused ? 'Play' : 'Pause';
-      };
-    }
-
-    // Touch swipe support
-    if (stage && !stage.dataset.swipeBound) {
-      stage.dataset.swipeBound = '1';
-      let sx = 0;
-      stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
-      stage.addEventListener('touchend', (e) => {
-        const dx = e.changedTouches[0].clientX - sx;
-        if (Math.abs(dx) > 40) goTo(idx + (dx < 0 ? 1 : -1));
-      }, { passive: true });
-    }
-
-    const showControls = slidesData.length > 1;
-    if (prevBtn) prevBtn.style.display = showControls ? 'inline-flex' : 'none';
-    if (nextBtn) nextBtn.style.display = showControls ? 'inline-flex' : 'none';
-    if (pauseBtn) pauseBtn.style.display = showControls ? 'inline-block' : 'none';
-
+    if (pauseBtn) { pauseBtn.textContent = 'Pause'; pauseBtn.onclick = () => { paused = !paused; pauseBtn.textContent = paused ? 'Play' : 'Pause'; }; }
     goTo(0);
-    if (showControls) {
-      heroTimer = setInterval(() => { if (!paused) goTo(idx + 1); }, 5200);
-    }
+    if (slidesData.length > 1) heroTimer = setInterval(() => { if (!paused) goTo(idx + 1); }, 5200);
   }
-
   function initHeroCarousel() {
     if (!document.getElementById('heroBannerTrack')) return;
-    // Mount instant fallback slides immediately so LCP is fast before Supabase hydration completes
     mountHeroSlider([
-      { media_type: 'image', media_url: 'assets/images/hero-emerald-packaging.jpg', caption_top: 'Behind every great meal,', caption_bold: 'the right essentials.', alt_text: 'MG. Pack takeaway containers, aluminum trays, foil roll, cling wrap and blue nitrile gloves', link_url: 'products/index.html' },
-      { media_type: 'image', media_url: 'assets/images/plastic-containers.jpg', caption_top: 'Leak-resistant & microwave safe,', caption_bold: '500ml to 1000ml containers.', alt_text: 'Stacked black rectangular plastic takeaway containers and ribbed round deli tubs', link_url: 'products/plastic-containers.html' },
-      { media_type: 'image', media_url: 'assets/images/aluminum-foil-trays.jpg', caption_top: 'Oven-ready performance,', caption_bold: 'heavy-duty foil & trays.', alt_text: 'Commercial aluminum catering trays stacked beside heavy-duty foil roll', link_url: 'products/aluminum-foil-trays.html' },
-      { media_type: 'image', media_url: 'assets/images/food-handling-gloves.jpg', caption_top: 'HACCP-ready kitchen hygiene,', caption_bold: 'powder-free nitrile & vinyl.', alt_text: 'Blue nitrile food-handling gloves beside commercial dispenser box', link_url: 'products/food-handling-gloves.html' }
+      { media_type: 'image', media_url: 'assets/images/hero-emerald-packaging.jpg', caption_top: 'Behind every great meal,', caption_bold: 'the right essentials.', link_url: 'products/index.html' },
+      { media_type: 'image', media_url: 'assets/images/plastic-containers.jpg', caption_top: 'Leak-resistant & microwave safe,', caption_bold: '500ml to 1000ml containers.', link_url: 'products/plastic-containers.html' },
+      { media_type: 'image', media_url: 'assets/images/aluminum-foil-trays.jpg', caption_top: 'Oven-ready performance,', caption_bold: 'heavy-duty foil & trays.', link_url: 'products/aluminum-foil-trays.html' },
+      { media_type: 'image', media_url: 'assets/images/food-handling-gloves.jpg', caption_top: 'HACCP-ready kitchen hygiene,', caption_bold: 'powder-free nitrile & vinyl.', link_url: 'products/food-handling-gloves.html' }
     ]);
   }
 
-  // ---------- Enquiry Forms (Supabase + Retained PocketBase + FormSubmit Email) ----------
+  // ---------- 11. ENQUIRY FORMS & IN-DRAWER QUOTE FORM ----------
   function initEnquiryForms() {
     const quoteMsgField = document.getElementById('quoteMessageField');
     quoteMsgField?.addEventListener('input', () => { quoteMsgField.dataset.userEdited = '1'; });
@@ -827,161 +829,100 @@
         const statusEl = form.querySelector('.form-status');
         const submitBtn = form.querySelector('button[type="submit"]');
         const fd = new FormData(form);
-
         const honey = fd.get('company_website');
         fd.delete('company_website');
-        if (typeof honey === 'string' && honey.trim() !== '') {
-          if (statusEl) { statusEl.className = 'form-status is-success'; statusEl.textContent = 'Thank you. Your enquiry has been received.'; }
-          form.reset();
-          return;
-        }
+        if (typeof honey === 'string' && honey.trim() !== '') { if (statusEl) { statusEl.className = 'form-status is-success'; statusEl.textContent = 'Thank you.'; } form.reset(); return; }
 
-        const selectedCategories = fd.getAll('categories').map(String).join(', ');
+        const catsArr = fd.getAll('categories').map(String);
+        const otherSpec = String(fd.get('other_category') || '').trim();
+        const catsText = catsArr.map((c) => (c === 'Other' && otherSpec ? `Other (${otherSpec})` : c)).join(', ');
+
         const payload = {
           name: String(fd.get('name') || '').trim(),
           business: String(fd.get('business') || '').trim(),
           email: String(fd.get('email') || '').trim(),
           phone: String(fd.get('phone') || '').trim(),
-          categories: selectedCategories || 'General Packaging Enquiry',
+          categories: catsText || 'General Packaging Enquiry',
           message: String(fd.get('message') || '').trim()
         };
-
         if (!payload.name || !payload.business || !payload.email || payload.message.length < 10) {
-          if (statusEl) {
-            statusEl.className = 'form-status is-error';
-            statusEl.textContent = 'Please complete your name, business name, email, and requirements (at least 10 characters).';
-          }
+          if (statusEl) { statusEl.className = 'form-status is-error'; statusEl.textContent = 'Please complete your name, business name, email, and requirements (at least 10 characters).'; }
           return;
         }
-
         const origLabel = submitBtn ? submitBtn.textContent : '';
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending enquiry…'; }
-
         let delivered = false;
-        // 1. Save enquiry directly to Supabase mgpack_enquiries (viewable in /admin/)
         try {
           const sbRes = await fetch(`${cfg.supabaseUrl}/rest/v1/mgpack_enquiries`, {
-            method: 'POST',
-            headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            method: 'POST', headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
             body: JSON.stringify({ ...payload, source_page: window.location.href })
           });
           if (sbRes.ok) delivered = true;
         } catch (_) {}
-
-        // 2. Also post to retained Hostinger PocketBase endpoint when on mgpack.com.au
-        if (location.hostname === 'mgpack.com.au' || location.hostname === 'www.mgpack.com.au') {
-          try {
-            const pbRes = await fetch(cfg.pocketbaseEndpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-            if (pbRes.ok) delivered = true;
-          } catch (_) {}
-        }
-
-        // 3. Also dispatch email notification via FormSubmit AJAX to contact@mgpack.com.au
         try {
           const fsRes = await fetch(cfg.staticFormEndpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              _subject: `MG. Pack Enquiry — ${payload.business} (${payload.categories})`,
-              _template: 'table',
-              _captcha: 'false',
-              ...payload,
-              source_page: window.location.href
-            })
+            method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ _subject: `MG. Pack Enquiry — ${payload.business}`, _template: 'table', _captcha: 'false', ...payload, source_page: window.location.href })
           });
           if (fsRes.ok) delivered = true;
         } catch (_) {}
-
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origLabel; }
-
         if (delivered) {
           pushDataLayer({ event: 'generate_lead', form_name: form.getAttribute('data-mgpack-form') || 'enquiry', categories: payload.categories });
-          if (statusEl) {
-            statusEl.className = 'form-status is-success';
-            statusEl.innerHTML = `<strong>Enquiry received.</strong> Thank you, ${esc(payload.name)}. Our Melbourne team has logged your request for <strong>${esc(payload.business)}</strong>. For urgent pricing, call <a href="tel:${esc(cfg.phoneRaw)}" style="text-decoration:underline; font-weight:700;">${esc(cfg.phoneDisplay)}</a>.`;
-          }
+          if (statusEl) { statusEl.className = 'form-status is-success'; statusEl.innerHTML = `<strong>Enquiry received.</strong> Thank you, ${esc(payload.name)}. Our Melbourne team has logged your request for <strong>${esc(payload.business)}</strong>.`; }
           form.reset();
-        } else {
-          const waHref = buildWhatsAppUrl(`Hi MG. Pack,\nName: ${payload.name}\nBusiness: ${payload.business}\nEmail: ${payload.email}\nPhone: ${payload.phone}\nCategories: ${payload.categories}\n\n${payload.message}`);
-          if (statusEl) {
-            statusEl.className = 'form-status is-error';
-            statusEl.innerHTML = `Could not reach server. Send directly via <a href="${waHref}" target="_blank" rel="noopener" style="text-decoration:underline; font-weight:700;">WhatsApp (${esc(cfg.phoneDisplay)})</a> or email <strong>${esc(cfg.email)}</strong>.`;
-          }
+        } else if (statusEl) {
+          statusEl.className = 'form-status is-error';
+          statusEl.innerHTML = `Could not reach server. Call <strong>${esc(cfg.phoneDisplay)}</strong> or email <strong>${esc(cfg.email)}</strong>.`;
         }
       });
     });
 
-    // In-Drawer Quote Submission Form (Step 2 inside #quoteDrawer)
     const drawerForm = document.getElementById('drawerQuoteForm');
-    if (drawerForm) {
-      drawerForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const statusEl = document.getElementById('drawerFormStatus');
-        const submitBtn = document.getElementById('drawerSubmitBtn');
-        const fd = new FormData(drawerForm);
-        const items = loadQuote();
-        const name = String(fd.get('name') || '').trim();
-        const business = String(fd.get('business') || '').trim();
-        const email = String(fd.get('email') || '').trim();
-        const phone = String(fd.get('phone') || '').trim();
-        const notes = String(fd.get('notes') || '').trim();
-
-        if (!name || !business || !email) {
-          if (statusEl) { statusEl.className = 'form-status is-error'; statusEl.textContent = 'Please enter your name, business name, and email address.'; }
-          return;
-        }
-        const cats = Array.from(new Set(items.map((i) => i.categoryName))).join(', ') || 'Quote List Enquiry';
-        const message = [buildQuoteSummaryText(items), notes ? `\nNotes / Suburb: ${notes}` : ''].filter(Boolean).join('\n').trim() || 'Quote list submission from website drawer.';
-        const payload = { name, business, email, phone, categories: cats, message };
-
-        const orig = submitBtn.textContent;
-        submitBtn.disabled = true; submitBtn.textContent = 'Submitting quote…';
-
-        let delivered = false;
-        try {
-          const sbRes = await fetch(`${cfg.supabaseUrl}/rest/v1/mgpack_enquiries`, {
-            method: 'POST',
-            headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-            body: JSON.stringify({ ...payload, source_page: window.location.href + ' (Quote Drawer)' })
-          });
-          if (sbRes.ok) delivered = true;
-        } catch (_) {}
-
-        try {
-          const fsRes = await fetch(cfg.staticFormEndpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({ _subject: `MG. Pack Quote Request — ${business}`, _template: 'table', _captcha: 'false', ...payload, source_page: window.location.href })
-          });
-          if (fsRes.ok) delivered = true;
-        } catch (_) {}
-
-        submitBtn.disabled = false; submitBtn.textContent = orig;
-
-        if (delivered) {
-          pushDataLayer({ event: 'generate_lead', form_name: 'quote_drawer', categories: cats, items_count: items.length });
-          if (statusEl) {
-            statusEl.className = 'form-status is-success';
-            statusEl.innerHTML = `<strong>Quote submitted!</strong> Thank you, ${esc(name)}. Your ${items.length}-item quote for <strong>${esc(business)}</strong> has been received. We’ll respond shortly — or call <a href="tel:${esc(cfg.phoneRaw)}" style="text-decoration:underline; font-weight:700;">${esc(cfg.phoneDisplay)}</a>.`;
-          }
-          drawerForm.reset();
-          saveQuote([]);
-          showToast('Quote request submitted!');
-        } else {
-          if (statusEl) {
-            statusEl.className = 'form-status is-error';
-            statusEl.innerHTML = `Connection issue. Please send via <a href="${buildWhatsAppUrl()}" target="_blank" rel="noopener" style="text-decoration:underline; font-weight:700;">WhatsApp (${esc(cfg.phoneDisplay)})</a>.`;
-          }
-        }
-      });
-    }
+    drawerForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('drawerFormStatus');
+      const submitBtn = document.getElementById('drawerSubmitBtn');
+      const fd = new FormData(drawerForm);
+      const items = loadQuote();
+      const name = String(fd.get('name') || '').trim();
+      const business = String(fd.get('business') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      const notes = String(fd.get('notes') || '').trim();
+      if (!name || !business || !email) { if (statusEl) { statusEl.className = 'form-status is-error'; statusEl.textContent = 'Please enter your name, business name, and email address.'; } return; }
+      const cats = Array.from(new Set(items.map((i) => i.categoryName))).join(', ') || 'Quote List Enquiry';
+      const message = [buildQuoteSummaryText(items), notes ? `\nNotes / Suburb: ${notes}` : ''].filter(Boolean).join('\n').trim() || 'Quote request from side drawer.';
+      const payload = { name, business, email, phone, categories: cats, message };
+      const orig = submitBtn.textContent; submitBtn.disabled = true; submitBtn.textContent = 'Submitting quote…';
+      let delivered = false;
+      try {
+        const sbRes = await fetch(`${cfg.supabaseUrl}/rest/v1/mgpack_enquiries`, {
+          method: 'POST', headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ ...payload, source_page: window.location.href + ' (Quote Drawer)' })
+        });
+        if (sbRes.ok) delivered = true;
+      } catch (_) {}
+      try {
+        const fsRes = await fetch(cfg.staticFormEndpoint, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ _subject: `MG. Pack Quote — ${business}`, _template: 'table', _captcha: 'false', ...payload, source_page: window.location.href })
+        });
+        if (fsRes.ok) delivered = true;
+      } catch (_) {}
+      submitBtn.disabled = false; submitBtn.textContent = orig;
+      if (delivered) {
+        pushDataLayer({ event: 'generate_lead', form_name: 'quote_drawer', categories: cats, items_count: items.length });
+        if (statusEl) { statusEl.className = 'form-status is-success'; statusEl.innerHTML = `<strong>Quote submitted!</strong> Thank you, ${esc(name)}. Your ${items.length}-item quote for <strong>${esc(business)}</strong> has been received.`; }
+        drawerForm.reset(); saveQuote([]); showToast('Quote request submitted!');
+      } else if (statusEl) {
+        statusEl.className = 'form-status is-error';
+        statusEl.innerHTML = `Connection issue. Please send via <a href="${buildWhatsAppUrl()}" target="_blank" rel="noopener" style="text-decoration:underline; font-weight:700;">WhatsApp</a>.`;
+      }
+    });
   }
 
-  // ---------- Retained Cookie Consent Mode v2 ----------
+  // ---------- 12. COOKIE CONSENT ----------
   function initCookieConsent() {
     const banner = document.getElementById('cookieBanner');
     if (!banner) return;
@@ -1014,13 +955,29 @@
       if (banner.querySelector('#ccMarketing')?.checked) cats.push('marketing');
       writeConsent(cats);
     });
-    document.querySelectorAll('[data-open-cookie-settings]').forEach((el) => {
-      el.addEventListener('click', (e) => { e.preventDefault(); banner.classList.add('is-open'); choicesBox?.classList.add('is-open'); });
-    });
+    document.querySelectorAll('[data-open-cookie-settings]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); banner.classList.add('is-open'); choicesBox?.classList.add('is-open'); }));
   }
 
-  // ---------- Global Click Delegation ----------
+  // ---------- 13. GLOBAL DELEGATION (RAILS, PACK BUILDER, DRAWER, QUOTE) ----------
   document.addEventListener('click', (e) => {
+    const railBtn = e.target.closest('[data-scroll-rail]');
+    if (railBtn) {
+      const target = document.getElementById(railBtn.getAttribute('data-scroll-rail'));
+      const dir = Number(railBtn.getAttribute('data-scroll-dir')) || 1;
+      if (target) target.scrollBy({ left: dir * 340, behavior: 'smooth' });
+      return;
+    }
+    const packCat = e.target.closest('[data-pack-cat]');
+    if (packCat) { packCatFilter = packCat.getAttribute('data-pack-cat'); renderIndustryPackBuilder(); return; }
+    if (e.target.closest('#btnAddCustomPack')) {
+      if (!packSelections.size) return;
+      packSelections.forEach((it) => addToQuote(it.sku, it.uom, it.qty));
+      showToast(`Added ${packSelections.size} custom pack item(s) to Quote List`);
+      openQuoteDrawer();
+      return;
+    }
+    if (e.target.closest('#btnClearCustomPack')) { packSelections.clear(); renderIndustryPackBuilder(); return; }
+
     const addBtn = e.target.closest('[data-add-sku]');
     if (addBtn) {
       const sku = addBtn.getAttribute('data-add-sku');
@@ -1046,20 +1003,35 @@
     if (e.target.closest('#drawerNextStepBtn')) {
       const statusEl = document.getElementById('drawerFormStatus');
       if (statusEl) { statusEl.className = 'form-status'; statusEl.textContent = ''; }
-      setDrawerStep(2);
-      document.getElementById('drawerName')?.focus();
-      return;
+      setDrawerStep(2); document.getElementById('drawerName')?.focus(); return;
     }
-    if (e.target.closest('#drawerBackStepBtn')) {
-      setDrawerStep(1);
-      return;
-    }
+    if (e.target.closest('#drawerBackStepBtn')) { setDrawerStep(1); return; }
     if (e.target.closest('[data-open-quote-drawer]')) { openQuoteDrawer(); return; }
     if (e.target.closest('[data-close-quote-drawer]') || e.target.id === 'quoteDrawerBackdrop') closeQuoteDrawer();
   });
 
-  // ---------- Boot ----------
+  document.addEventListener('change', (e) => {
+    const chk = e.target.closest('[data-pack-check]');
+    if (chk) {
+      const sku = chk.getAttribute('data-pack-check');
+      const card = chk.closest('[data-pack-sku]');
+      const uom = card?.querySelector(`[data-pack-uom="${sku}"]`)?.value || 'Carton';
+      const qty = Math.max(1, parseInt(card?.querySelector(`[data-pack-qty="${sku}"]`)?.value, 10) || 1);
+      if (chk.checked) { packSelections.set(sku, { sku, uom, qty }); card?.classList.add('is-picked'); }
+      else { packSelections.delete(sku); card?.classList.remove('is-picked'); }
+      const lblSpan = chk.parentElement?.querySelector('span');
+      if (lblSpan) lblSpan.textContent = chk.checked ? 'In Your Pack' : 'Select for Pack';
+      updatePackSummaryBar();
+      return;
+    }
+    const puom = e.target.closest('[data-pack-uom]');
+    if (puom) { const sku = puom.getAttribute('data-pack-uom'); if (packSelections.has(sku)) packSelections.get(sku).uom = puom.value; return; }
+    const pqty = e.target.closest('[data-pack-qty]');
+    if (pqty) { const sku = pqty.getAttribute('data-pack-qty'); if (packSelections.has(sku)) packSelections.get(sku).qty = Math.max(1, parseInt(pqty.value, 10) || 1); }
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
+    renderDynamicCategories();
     renderAllProductGrids();
     initCataloguePage();
     initHeaderSearch();
