@@ -202,8 +202,11 @@
     const totalCount = items.reduce((sum, i) => sum + (i.qty || 1), 0);
     document.querySelectorAll('[data-quote-count]').forEach((el) => { el.textContent = String(totalCount); });
 
+    // Update Slide-out Drawer
     const drawerBody = document.getElementById('quoteDrawerBody');
     const drawerWa = document.getElementById('quoteDrawerWa');
+    const drawerNextBtn = document.getElementById('drawerNextStepBtn');
+    const drawerCountNote = document.getElementById('drawerStep2Summary');
     if (drawerBody) {
       if (!items.length) {
         drawerBody.innerHTML = `<div style="text-align:center; padding:32px 12px;">
@@ -211,6 +214,7 @@
           <p style="font-size:13.5px; color:var(--quiet); margin-bottom:16px;">Browse containers, foil trays, gloves, or cling wrap and click <strong>Add to Quote</strong>.</p>
           <a class="btn btn-primary btn-sm" href="${ROOT}products/index.html">Browse Catalogue →</a>
         </div>`;
+        if (drawerNextBtn) drawerNextBtn.disabled = true;
       } else {
         drawerBody.innerHTML = items.map((it, idx) => `
           <div class="drawer-item">
@@ -231,7 +235,13 @@
               </div>
             </div>
           </div>`).join('');
+        if (drawerNextBtn) drawerNextBtn.disabled = false;
       }
+    }
+    if (drawerCountNote) {
+      drawerCountNote.innerHTML = items.length
+        ? `<strong>${items.length} item${items.length > 1 ? 's' : ''} (${totalCount} units)</strong> selected:<div style="margin-top:6px; font-size:12px; color:var(--quiet);">${items.map((i) => `• ${esc(i.sku)} — ${esc(i.name)} (${esc(i.uom)} × ${i.qty})`).join('<br/>')}</div>`
+        : 'No items selected yet.';
     }
     if (drawerWa) drawerWa.setAttribute('href', buildWhatsAppUrl());
 
@@ -283,7 +293,18 @@
     document.querySelectorAll('[data-wa-quote]').forEach((a) => a.setAttribute('href', buildWhatsAppUrl()));
   }
 
+  function setDrawerStep(step) {
+    const s1 = document.getElementById('drawerStep1');
+    const s2 = document.getElementById('drawerStep2');
+    const f1 = document.getElementById('drawerFoot1');
+    if (!s1 || !s2) return;
+    const isStep2 = step === 2;
+    s1.style.display = isStep2 ? 'none' : 'flex';
+    if (f1) f1.style.display = isStep2 ? 'none' : 'flex';
+    s2.style.display = isStep2 ? 'flex' : 'none';
+  }
   function openQuoteDrawer() {
+    setDrawerStep(1);
     document.getElementById('quoteDrawerBackdrop')?.classList.add('is-open');
     document.getElementById('quoteDrawer')?.classList.add('is-open');
     document.body.style.overflow = 'hidden';
@@ -292,6 +313,7 @@
     document.getElementById('quoteDrawerBackdrop')?.classList.remove('is-open');
     document.getElementById('quoteDrawer')?.classList.remove('is-open');
     document.body.style.overflow = '';
+    setDrawerStep(1);
   }
 
   // ---------- Render SKU Card ----------
@@ -351,6 +373,21 @@
     document.querySelectorAll('[data-cat-count]').forEach((el) => {
       const slug = el.getAttribute('data-cat-count');
       el.textContent = slug === 'all' ? String(products.length) : String(products.filter((p) => p.category === slug).length);
+    });
+
+    // Live-sync all Specifications / Sizing Chart tables from Supabase products!
+    document.querySelectorAll('[data-spec-table]').forEach((tbody) => {
+      const targetCat = tbody.getAttribute('data-spec-table');
+      const rows = products.filter((p) => p.category === targetCat);
+      if (!rows.length) return;
+      tbody.innerHTML = rows.map((p) => `
+        <tr>
+          <td><span class="sku-badge">${esc(p.sku)}</span></td>
+          <td>${esc(p.name)}</td>
+          <td>${esc(p.dimensions || '—')}</td>
+          <td>${esc(p.summary || p.material || '—')}</td>
+          <td>${esc((p.uoms && p.uoms[0]) || 'Carton')}</td>
+        </tr>`).join('');
     });
 
     if (typeof rerenderCatalogueFn === 'function') rerenderCatalogueFn();
@@ -795,6 +832,71 @@
         }
       });
     });
+
+    // In-Drawer Quote Submission Form (Step 2 inside #quoteDrawer)
+    const drawerForm = document.getElementById('drawerQuoteForm');
+    if (drawerForm) {
+      drawerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusEl = document.getElementById('drawerFormStatus');
+        const submitBtn = document.getElementById('drawerSubmitBtn');
+        const fd = new FormData(drawerForm);
+        const items = loadQuote();
+        const name = String(fd.get('name') || '').trim();
+        const business = String(fd.get('business') || '').trim();
+        const email = String(fd.get('email') || '').trim();
+        const phone = String(fd.get('phone') || '').trim();
+        const notes = String(fd.get('notes') || '').trim();
+
+        if (!name || !business || !email) {
+          if (statusEl) { statusEl.className = 'form-status is-error'; statusEl.textContent = 'Please enter your name, business name, and email address.'; }
+          return;
+        }
+        const cats = Array.from(new Set(items.map((i) => i.categoryName))).join(', ') || 'Quote List Enquiry';
+        const message = [buildQuoteSummaryText(items), notes ? `\nNotes / Suburb: ${notes}` : ''].filter(Boolean).join('\n').trim() || 'Quote list submission from website drawer.';
+        const payload = { name, business, email, phone, categories: cats, message };
+
+        const orig = submitBtn.textContent;
+        submitBtn.disabled = true; submitBtn.textContent = 'Submitting quote…';
+
+        let delivered = false;
+        try {
+          const sbRes = await fetch(`${cfg.supabaseUrl}/rest/v1/mgpack_enquiries`, {
+            method: 'POST',
+            headers: { apikey: cfg.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify({ ...payload, source_page: window.location.href + ' (Quote Drawer)' })
+          });
+          if (sbRes.ok) delivered = true;
+        } catch (_) {}
+
+        try {
+          const fsRes = await fetch(cfg.staticFormEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ _subject: `MG. Pack Quote Request — ${business}`, _template: 'table', _captcha: 'false', ...payload, source_page: window.location.href })
+          });
+          if (fsRes.ok) delivered = true;
+        } catch (_) {}
+
+        submitBtn.disabled = false; submitBtn.textContent = orig;
+
+        if (delivered) {
+          pushDataLayer({ event: 'generate_lead', form_name: 'quote_drawer', categories: cats, items_count: items.length });
+          if (statusEl) {
+            statusEl.className = 'form-status is-success';
+            statusEl.innerHTML = `<strong>Quote submitted!</strong> Thank you, ${esc(name)}. Your ${items.length}-item quote for <strong>${esc(business)}</strong> has been received. We’ll respond shortly — or call <a href="tel:${esc(cfg.phoneRaw)}" style="text-decoration:underline; font-weight:700;">${esc(cfg.phoneDisplay)}</a>.`;
+          }
+          drawerForm.reset();
+          saveQuote([]);
+          showToast('Quote request submitted!');
+        } else {
+          if (statusEl) {
+            statusEl.className = 'form-status is-error';
+            statusEl.innerHTML = `Connection issue. Please send via <a href="${buildWhatsAppUrl()}" target="_blank" rel="noopener" style="text-decoration:underline; font-weight:700;">WhatsApp (${esc(cfg.phoneDisplay)})</a>.`;
+          }
+        }
+      });
+    }
   }
 
   // ---------- Retained Cookie Consent Mode v2 ----------
@@ -859,6 +961,17 @@
     const qd = e.target.closest('[data-quote-delta]');
     if (qd) { updateQuoteQty(parseInt(qd.getAttribute('data-quote-idx'), 10), parseInt(qd.getAttribute('data-quote-delta'), 10)); return; }
     if (e.target.closest('#clearQuoteAllBtn')) { saveQuote([]); showToast('Quote list cleared'); return; }
+    if (e.target.closest('#drawerNextStepBtn')) {
+      const statusEl = document.getElementById('drawerFormStatus');
+      if (statusEl) { statusEl.className = 'form-status'; statusEl.textContent = ''; }
+      setDrawerStep(2);
+      document.getElementById('drawerName')?.focus();
+      return;
+    }
+    if (e.target.closest('#drawerBackStepBtn')) {
+      setDrawerStep(1);
+      return;
+    }
     if (e.target.closest('[data-open-quote-drawer]')) { openQuoteDrawer(); return; }
     if (e.target.closest('[data-close-quote-drawer]') || e.target.id === 'quoteDrawerBackdrop') closeQuoteDrawer();
   });

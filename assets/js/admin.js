@@ -400,20 +400,30 @@
     else setStatus('settingsStatus', 'ok', 'Saved! Your updated phone number and address are now live across the website.');
   });
 
-  // ---------- 4. ENQUIRIES INBOX ----------
+  // ---------- 4. QUOTES & ENQUIRIES INBOX ----------
   async function loadEnquiries() {
     const { data } = await sb.from('mgpack_enquiries').select('*').order('created_at', { ascending: false }).limit(100);
     allEnquiries = data || [];
     $('countEnquiries').textContent = String(allEnquiries.length);
-    $('adminEnquiriesTbody').innerHTML = allEnquiries.map((q) => `
+    $('adminEnquiriesTbody').innerHTML = allEnquiries.map((q) => {
+      const dt = new Date(q.created_at).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const cleanPhone = (q.phone || '').replace(/[^\d]/g, '').replace(/^0/, '61');
+      const waReply = cleanPhone ? `<a class="btn btn-outline btn-sm" href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hi ${q.name}, thanks for your quote request to MG. Pack for ${q.business}.`)}" target="_blank" rel="noopener">WhatsApp</a>` : '';
+      return `
       <tr>
-        <td style="white-space:nowrap;">${new Date(q.created_at).toLocaleDateString('en-AU')}</td>
-        <td><strong>${esc(q.business)}</strong><div style="font-size:12px; color:var(--quiet);">${esc(q.name)} · <a href="mailto:${esc(q.email)}" style="text-decoration:underline;">${esc(q.email)}</a>${q.phone ? ` · ${esc(q.phone)}` : ''}</div></td>
-        <td>${esc(q.categories)}</td>
-        <td style="max-width:340px; white-space:pre-wrap; font-size:12.5px;">${esc(q.message)}</td>
-        <td><button type="button" class="btn btn-danger btn-sm" data-del-enq="${q.id}">Delete</button></td>
-      </tr>`).join('') || '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--quiet);">No website enquiries yet.</td></tr>';
+        <td style="white-space:nowrap;"><strong>${esc(dt)}</strong><div style="font-size:11px; color:var(--quiet); max-width:140px; overflow:hidden; text-overflow:ellipsis;">${esc(q.source_page || 'Website')}</div></td>
+        <td><strong>${esc(q.business)}</strong><div style="font-size:12px; color:var(--quiet);">${esc(q.name)}</div><div style="font-size:12px;"><a href="mailto:${esc(q.email)}" style="color:var(--emerald); text-decoration:underline;">${esc(q.email)}</a>${q.phone ? ` · <a href="tel:${esc(q.phone)}" style="font-weight:600;">${esc(q.phone)}</a>` : ''}</div></td>
+        <td><span class="pill-ok">${esc(q.categories || 'General')}</span></td>
+        <td style="max-width:360px; white-space:pre-wrap; font-size:12.5px; line-height:1.5;">${esc(q.message)}</td>
+        <td style="white-space:nowrap;">
+          <a class="btn btn-primary btn-sm" href="mailto:${esc(q.email)}?subject=${encodeURIComponent(`MG. Pack Trade Quote — ${q.business}`)}">Reply Email</a>
+          ${waReply}
+          <button type="button" class="btn btn-danger btn-sm" data-del-enq="${q.id}">Delete</button>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--quiet);">No quote requests yet. Quotes submitted via the Quote List Drawer or Contact page will appear here immediately.</td></tr>';
   }
+  $('btnRefreshEnquiries')?.addEventListener('click', loadEnquiries);
 
   // ---------- 5. CHANGE PASSWORD ----------
   $('changePwForm').addEventListener('submit', async (e) => {
