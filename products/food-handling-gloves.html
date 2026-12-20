@@ -116,7 +116,7 @@
               <svg class="nav-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="mega-panel mega-grid" role="region" aria-label="Product categories">
-              <div class="mega-col-left">
+              <div class="mega-col-left" id="megaCatList">
                 <button type="button" class="mega-cat-btn is-active" data-mega-cat="plastic-containers"><span>Plastic Containers</span><span>→</span></button>
                 <button type="button" class="mega-cat-btn" data-mega-cat="aluminum-foil-trays"><span>Aluminum Foil &amp; Trays</span><span>→</span></button>
                 <button type="button" class="mega-cat-btn" data-mega-cat="food-handling-gloves"><span>Food-Handling Gloves</span><span>→</span></button>
@@ -196,19 +196,19 @@
       <div class="container"><ol><li><a href="../index.html">Home</a></li><li class="sep">/</li><li><a href="index.html">Products</a></li><li class="sep">/</li><li aria-current="page">Food-Handling Gloves</li></ol></div>
     </nav>
 
-    <section class="page-header-band">
+    <section class="page-header-band" data-cat-hero-slug="food-handling-gloves">
       <div class="container page-header-grid">
         <div>
-          <span class="kicker kicker-light">Handle &amp; Hold</span>
-          <h1>Food-Handling Gloves for Commercial Kitchens.</h1>
-          <p>Powder-free, latex-free blue nitrile, smooth vinyl, and embossed PE food-prep gloves stocked for Melbourne food service.</p>
+          <span class="kicker kicker-light" data-cat-hero-tag>Handle &amp; Hold</span>
+          <h1 data-cat-hero-title>Food-Handling Gloves for Commercial Kitchens.</h1>
+          <p data-cat-hero-sub>Powder-free, latex-free blue nitrile, smooth vinyl, and embossed PE food-prep gloves stocked for Melbourne food service.</p>
           <div class="page-header-actions">
             <a class="btn btn-gold" href="#skus">Browse Glove SKUs ↓</a>
             <a class="btn btn-ghost-dark" href="#sizing">Compare Materials</a>
           </div>
         </div>
         <div class="page-header-photo">
-          <img src="../assets/images/food-handling-gloves.jpg" alt="Food-safe powder-free blue nitrile disposable gloves beside dispenser box"/>
+          <img data-cat-hero-img src="../assets/images/food-handling-gloves.jpg" alt="Food-safe powder-free blue nitrile disposable gloves beside dispenser box"/>
         </div>
       </div>
     </section>
@@ -223,9 +223,18 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="sizing">
+    <section class="section section-alt" id="specs">
       <div class="container">
-        <div class="section-header"><div><span class="kicker">Material Comparison</span><h2>Nitrile vs Vinyl vs PE — choosing by station.</h2></div></div>
+        <div class="section-header"><div><span class="kicker">Specifications</span><h2>Glove SKU sizing &amp; usage schedule.</h2></div></div>
+        <div class="spec-table-wrap" style="margin-bottom:36px;">
+          <table class="spec-table">
+            <thead><tr><th>SKU</th><th>Product Name</th><th>Size / Capacity</th><th>Recommended Usage</th><th>Carton / Pack</th></tr></thead>
+            <tbody data-spec-table="food-handling-gloves">
+              <tr><td><span class="sku-badge">MGP-FG-NITM</span></td><td><strong>Blue Nitrile Food-Handling Gloves — Powder-Free (Medium)</strong></td><td>Size Medium (100/Box)</td><td>Hot pass, meat/seafood prep, oily marinades, and HACCP kitchens</td><td>Carton of 10 Boxes (1,000)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="section-header" id="sizing"><div><span class="kicker">Material Comparison</span><h2>Nitrile vs Vinyl vs PE — choosing by station.</h2></div></div>
         <div class="spec-table-wrap">
           <table class="spec-table">
             <thead><tr><th>Glove Type</th><th>Latex-Free</th><th>Oil &amp; Tear Resistance</th><th>Best Station</th><th>Standard Carton</th></tr></thead>
@@ -267,12 +276,12 @@
       <div class="footer-cols">
         <div class="footer-col">
           <h4>Product Range</h4>
-          <ul>
+          <ul data-footer-categories>
             <li><a href="../products/index.html">All Packaging Supplies</a></li>
-            <li><a href="../products/plastic-containers.html">Plastic Containers &amp; Deli Tubs</a></li>
+            <li><a href="../products/plastic-containers.html">Plastic Containers</a></li>
             <li><a href="../products/aluminum-foil-trays.html">Aluminum Foil &amp; Trays</a></li>
             <li><a href="../products/food-handling-gloves.html">Food-Handling Gloves</a></li>
-            <li><a href="../products/cling-wrap.html">Commercial Cling Wrap</a></li>
+            <li><a href="../products/cling-wrap.html">Cling Wrap</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -280,16 +289,15 @@
           <ul>
             <li><a href="../industries/restaurants-cafes.html">Restaurants &amp; Cafés</a></li>
             <li><a href="../industries/takeaway-catering.html">Takeaway &amp; Delivery Kitchens</a></li>
-            <li><a href="../industries/takeaway-catering.html#catering">Catering &amp; Events</a></li>
+            <li><a href="../industries/takeaway-catering.html#industryPackBuilder">Catering &amp; Events</a></li>
             <li><a href="../wholesale-bulk-supply.html">Melbourne Wholesale Supply</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Resources</h4>
           <ul>
-            <li><a href="../blog/index.html">Blog &amp; Packaging Guides</a></li>
-            <li><a href="../buying-guide.html">Container &amp; Glove Sizing Guide</a></li>
-            <li><a href="../request-a-quote.html">Request a Quote</a></li>
+            <li><a href="../blog/index.html">Blogs</a></li>
+            <li><a href="../buying-guide.html">Sizing Guides</a></li>
             <li><a href="../faq.html">Frequently Asked Questions</a></li>
           </ul>
         </div>
@@ -297,9 +305,9 @@
           <h4>Company</h4>
           <ul>
             <li><a href="../about.html">About MG. Pack</a></li>
+            <li><a href="../request-a-quote.html">Request a Quote</a></li>
             <li><a href="../contact.html">Contact Us</a></li>
             <li><a href="../privacy-policy.html">Privacy Policy &amp; Terms</a></li>
-            <li><a href="../admin/index.html">Admin CMS Login</a></li>
           </ul>
         </div>
       </div>
@@ -381,20 +389,23 @@
     <ul class="mobile-drawer-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="../products/index.html">Full Product Catalogue</a></li>
+    </ul>
+    <ul class="mobile-drawer-links" data-mobile-categories>
       <li><a href="../products/plastic-containers.html">Plastic Containers</a></li>
       <li><a href="../products/aluminum-foil-trays.html">Aluminum Foil &amp; Trays</a></li>
       <li><a href="../products/food-handling-gloves.html">Food-Handling Gloves</a></li>
       <li><a href="../products/cling-wrap.html">Cling Wrap</a></li>
+    </ul>
+    <ul class="mobile-drawer-links">
       <li><a href="../industries/restaurants-cafes.html">Restaurants &amp; Cafés</a></li>
       <li><a href="../industries/takeaway-catering.html">Takeaway &amp; Catering</a></li>
       <li><a href="../wholesale-bulk-supply.html">Wholesale &amp; Melbourne Delivery</a></li>
-      <li><a href="../blog/index.html">Blog &amp; Guides</a></li>
-      <li><a href="../buying-guide.html">Buying &amp; Sizing Guide</a></li>
+      <li><a href="../blog/index.html">Blogs</a></li>
+      <li><a href="../buying-guide.html">Sizing Guides</a></li>
       <li><a href="../about.html">About MG. Pack</a></li>
-      <li><a href="../faq.html">FAQ</a></li>
+      <li><a href="../faq.html">Frequently Asked Questions</a></li>
       <li><a href="../request-a-quote.html">Request a Quote</a></li>
       <li><a href="../contact.html">Contact Us</a></li>
-      <li><a href="../admin/index.html">Admin CMS</a></li>
     </ul>
   </div>
 

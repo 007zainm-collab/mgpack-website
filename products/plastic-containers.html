@@ -116,7 +116,7 @@
               <svg class="nav-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="mega-panel mega-grid" role="region" aria-label="Product categories">
-              <div class="mega-col-left">
+              <div class="mega-col-left" id="megaCatList">
                 <button type="button" class="mega-cat-btn is-active" data-mega-cat="plastic-containers"><span>Plastic Containers</span><span>→</span></button>
                 <button type="button" class="mega-cat-btn" data-mega-cat="aluminum-foil-trays"><span>Aluminum Foil &amp; Trays</span><span>→</span></button>
                 <button type="button" class="mega-cat-btn" data-mega-cat="food-handling-gloves"><span>Food-Handling Gloves</span><span>→</span></button>
@@ -196,19 +196,19 @@
       <div class="container"><ol><li><a href="../index.html">Home</a></li><li class="sep">/</li><li><a href="index.html">Products</a></li><li class="sep">/</li><li aria-current="page">Plastic Containers</li></ol></div>
     </nav>
 
-    <section class="page-header-band">
+    <section class="page-header-band" data-cat-hero-slug="plastic-containers">
       <div class="container page-header-grid">
         <div>
-          <span class="kicker kicker-light">Pack &amp; Serve</span>
-          <h1>Plastic Takeaway Containers &amp; Deli Tubs.</h1>
-          <p>Food-grade, BPA-free polypropylene takeaway containers built for hot curries, stir-fries, soups, salads, and reliable delivery across Melbourne.</p>
+          <span class="kicker kicker-light" data-cat-hero-tag>Pack &amp; Serve</span>
+          <h1 data-cat-hero-title>Plastic Takeaway Containers &amp; Deli Tubs.</h1>
+          <p data-cat-hero-sub>Food-grade, BPA-free polypropylene takeaway containers built for hot curries, stir-fries, soups, salads, and reliable delivery across Melbourne.</p>
           <div class="page-header-actions">
             <a class="btn btn-gold" href="#skus">Browse Container SKUs ↓</a>
             <a class="btn btn-ghost-dark" href="../request-a-quote.html">Request Bulk Pricing</a>
           </div>
         </div>
         <div class="page-header-photo">
-          <img src="../assets/images/plastic-containers.jpg" alt="Black rectangular microwave-safe takeaway containers and ribbed round deli tubs"/>
+          <img data-cat-hero-img src="../assets/images/plastic-containers.jpg" alt="Black rectangular microwave-safe takeaway containers and ribbed round deli tubs"/>
         </div>
       </div>
     </section>
@@ -234,7 +234,7 @@
         </div>
         <div class="spec-table-wrap">
           <table class="spec-table">
-            <thead><tr><th>SKU</th><th>Style &amp; Capacity</th><th>Dimensions</th><th>Recommended Use</th><th>Carton Qty</th></tr></thead>
+            <thead><tr><th>SKU</th><th>Product Name</th><th>Size / Capacity</th><th>Recommended Usage</th><th>Carton / Pack</th></tr></thead>
             <tbody data-spec-table="plastic-containers">
               <tr id="rectangular"><td><span class="sku-badge">MGP-PC-500R</span></td><td>500ml Rectangular + Lid</td><td>175 × 120 × 40mm</td><td>Entrées, steamed rice, small salads</td><td>500 sets</td></tr>
               <tr><td><span class="sku-badge">MGP-PC-750R</span></td><td>750ml Rectangular + Lid</td><td>175 × 120 × 56mm</td><td>Standard mains, curries, pasta, stir-fry</td><td>500 sets</td></tr>
@@ -293,12 +293,12 @@
       <div class="footer-cols">
         <div class="footer-col">
           <h4>Product Range</h4>
-          <ul>
+          <ul data-footer-categories>
             <li><a href="../products/index.html">All Packaging Supplies</a></li>
-            <li><a href="../products/plastic-containers.html">Plastic Containers &amp; Deli Tubs</a></li>
+            <li><a href="../products/plastic-containers.html">Plastic Containers</a></li>
             <li><a href="../products/aluminum-foil-trays.html">Aluminum Foil &amp; Trays</a></li>
             <li><a href="../products/food-handling-gloves.html">Food-Handling Gloves</a></li>
-            <li><a href="../products/cling-wrap.html">Commercial Cling Wrap</a></li>
+            <li><a href="../products/cling-wrap.html">Cling Wrap</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -306,16 +306,15 @@
           <ul>
             <li><a href="../industries/restaurants-cafes.html">Restaurants &amp; Cafés</a></li>
             <li><a href="../industries/takeaway-catering.html">Takeaway &amp; Delivery Kitchens</a></li>
-            <li><a href="../industries/takeaway-catering.html#catering">Catering &amp; Events</a></li>
+            <li><a href="../industries/takeaway-catering.html#industryPackBuilder">Catering &amp; Events</a></li>
             <li><a href="../wholesale-bulk-supply.html">Melbourne Wholesale Supply</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Resources</h4>
           <ul>
-            <li><a href="../blog/index.html">Blog &amp; Packaging Guides</a></li>
-            <li><a href="../buying-guide.html">Container &amp; Glove Sizing Guide</a></li>
-            <li><a href="../request-a-quote.html">Request a Quote</a></li>
+            <li><a href="../blog/index.html">Blogs</a></li>
+            <li><a href="../buying-guide.html">Sizing Guides</a></li>
             <li><a href="../faq.html">Frequently Asked Questions</a></li>
           </ul>
         </div>
@@ -323,9 +322,9 @@
           <h4>Company</h4>
           <ul>
             <li><a href="../about.html">About MG. Pack</a></li>
+            <li><a href="../request-a-quote.html">Request a Quote</a></li>
             <li><a href="../contact.html">Contact Us</a></li>
             <li><a href="../privacy-policy.html">Privacy Policy &amp; Terms</a></li>
-            <li><a href="../admin/index.html">Admin CMS Login</a></li>
           </ul>
         </div>
       </div>
@@ -407,20 +406,23 @@
     <ul class="mobile-drawer-links">
       <li><a href="../index.html">Home</a></li>
       <li><a href="../products/index.html">Full Product Catalogue</a></li>
+    </ul>
+    <ul class="mobile-drawer-links" data-mobile-categories>
       <li><a href="../products/plastic-containers.html">Plastic Containers</a></li>
       <li><a href="../products/aluminum-foil-trays.html">Aluminum Foil &amp; Trays</a></li>
       <li><a href="../products/food-handling-gloves.html">Food-Handling Gloves</a></li>
       <li><a href="../products/cling-wrap.html">Cling Wrap</a></li>
+    </ul>
+    <ul class="mobile-drawer-links">
       <li><a href="../industries/restaurants-cafes.html">Restaurants &amp; Cafés</a></li>
       <li><a href="../industries/takeaway-catering.html">Takeaway &amp; Catering</a></li>
       <li><a href="../wholesale-bulk-supply.html">Wholesale &amp; Melbourne Delivery</a></li>
-      <li><a href="../blog/index.html">Blog &amp; Guides</a></li>
-      <li><a href="../buying-guide.html">Buying &amp; Sizing Guide</a></li>
+      <li><a href="../blog/index.html">Blogs</a></li>
+      <li><a href="../buying-guide.html">Sizing Guides</a></li>
       <li><a href="../about.html">About MG. Pack</a></li>
-      <li><a href="../faq.html">FAQ</a></li>
+      <li><a href="../faq.html">Frequently Asked Questions</a></li>
       <li><a href="../request-a-quote.html">Request a Quote</a></li>
       <li><a href="../contact.html">Contact Us</a></li>
-      <li><a href="../admin/index.html">Admin CMS</a></li>
     </ul>
   </div>
 
