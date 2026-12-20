@@ -80,21 +80,54 @@
           <h1 style="font-size:26px;">MG. Pack Website Manager</h1>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold btn-sm" id="btnOpenNanoBanana">✨ Nano Banana AI</button>
           <button type="button" class="btn btn-primary btn-sm" id="btnNewProduct">+ Add Product</button>
           <button type="button" class="btn btn-outline btn-sm" id="btnNewBlog">+ New Blog Post</button>
         </div>
       </div>
 
       <div class="admin-tabs" role="tablist">
-        <button type="button" class="admin-tab is-active" data-tab="products">Products (<span id="countProducts">0</span>)</button>
+        <button type="button" class="admin-tab is-active" data-tab="hero">Hero Banner (<span id="countHero">0</span>)</button>
+        <button type="button" class="admin-tab" data-tab="products">Products (<span id="countProducts">0</span>)</button>
         <button type="button" class="admin-tab" data-tab="blogs">Blog Articles (<span id="countBlogs">0</span>)</button>
+        <button type="button" class="admin-tab" data-tab="ai">✨ Nano Banana AI</button>
         <button type="button" class="admin-tab" data-tab="settings">Address, Phone &amp; Settings</button>
         <button type="button" class="admin-tab" data-tab="enquiries">Quotes &amp; Enquiries (<span id="countEnquiries">0</span>)</button>
         <button type="button" class="admin-tab" data-tab="account">Account Security</button>
       </div>
 
+      <!-- TAB 0: HERO BANNER SLIDER (MULTIPLE IMAGES & VIDEOS CRUD) -->
+      <div class="admin-panel is-active" id="panel-hero">
+        <div class="form-card" style="margin-bottom:20px; padding:20px 22px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+            <div>
+              <h2 style="font-size:18px; margin-bottom:4px;">Upload Multiple Hero Images or Videos</h2>
+              <p style="font-size:13.5px; color:var(--quiet);">Select multiple JPG, PNG, WebP images or MP4 / WebM videos (up to 50 MB each). Uploaded slides publish live to the homepage scrolling banner immediately.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                ↑ Upload Multiple Images / Videos
+                <input type="file" id="heroMultiFile" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" style="display:none;"/>
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" id="btnNewHero">+ Add Slide by URL</button>
+              <button type="button" class="btn btn-gold btn-sm" id="btnHeroToAi">✨ Generate with Nano Banana</button>
+            </div>
+          </div>
+          <div class="form-status" id="heroMultiStatus" role="status"></div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Preview</th><th>Type</th><th>Floating Caption &amp; Link</th><th>Order</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="adminHeroTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- TAB 1: PRODUCTS -->
-      <div class="admin-panel is-active" id="panel-products">
+      <div class="admin-panel" id="panel-products">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
           <input type="search" id="adminProductSearch" placeholder="Search SKU, name, or category…" style="padding:9px 13px; border:1px solid var(--rule-strong); border-radius:4px; background:var(--white); min-width:260px;"/>
           <button type="button" class="btn btn-primary btn-sm" id="btnNewProduct2">+ Add New Product</button>
@@ -122,6 +155,84 @@
             </thead>
             <tbody id="adminBlogsTbody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- TAB 2B: GOOGLE NANO BANANA (GEMINI AI IMAGE STUDIO) -->
+      <div class="admin-panel" id="panel-ai">
+        <div class="split-2">
+          <div class="form-card">
+            <span class="kicker">Google Gemini AI Integration</span>
+            <h2 style="font-size:21px; margin-bottom:6px;">Nano Banana Image Generator</h2>
+            <p style="font-size:13.5px; color:var(--quiet); margin-bottom:18px;">Create commercial packaging banners, studio product shots, or blog visuals directly with Google’s <strong>Nano Banana</strong> (Gemini Image) API and publish straight to your website.</p>
+
+            <form id="nanoBananaForm">
+              <div class="field">
+                <label for="geminiApiKey">Google Gemini API Key * <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-weight:500; color:var(--emerald); text-decoration:underline; margin-left:6px;">Get key in Google AI Studio ↗</a></label>
+                <div style="display:flex; gap:8px;">
+                  <input id="geminiApiKey" type="password" placeholder="AIzaSy…" autocomplete="off"/>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnSaveGeminiKey">Save Locally</button>
+                </div>
+                <span style="font-size:11.5px; color:var(--quiet);">Stored privately in your own browser only — never committed to Git or visible to visitors.</span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="nanoModel">Nano Banana Model</label>
+                  <select id="nanoModel">
+                    <option value="gemini-2.5-flash-image">Nano Banana (gemini-2.5-flash-image)</option>
+                    <option value="gemini-nano-banana-3">Nano Banana 3 (gemini-nano-banana-3)</option>
+                    <option value="gemini-3.1-flash-image-preview">Nano Banana 2 (gemini-3.1-flash-image-preview)</option>
+                    <option value="gemini-3-pro-image-preview">Gemini 3 Pro Image (gemini-3-pro-image-preview)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="nanoAspect">Aspect Ratio</label>
+                  <select id="nanoAspect">
+                    <option value="16:9">16:9 — Widescreen Hero Banner</option>
+                    <option value="21:9">21:9 — Ultra-Wide Hero Banner</option>
+                    <option value="4:3">4:3 — Product Card Photo</option>
+                    <option value="1:1">1:1 — Square Social / Icon</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Quick MG. Pack Brand Presets</label>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" data-ai-preset="hero">Hero Flat-Lay</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-ai-preset="containers">Takeaway Containers</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-ai-preset="foil">Aluminum Foil &amp; Trays</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-ai-preset="gloves">Blue Nitrile Gloves</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-ai-preset="cling">Catering Cling Wrap</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="nanoPrompt">Image Prompt *</label>
+                <textarea id="nanoPrompt" rows="4" required placeholder="Describe the packaging photo you want Google Nano Banana to create…">Editorial commercial tabletop photograph of stacked matte-black rectangular takeaway containers with clear snap lids, silver aluminum catering trays, catering foil roll, clear cling wrap, and blue nitrile gloves on a warm pale limestone counter with subtle deep emerald tiled background and natural daylight, ultra-sharp hospitality photography, no text, no logos.</textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" id="btnGenerateNano">✨ Generate Image with Nano Banana</button>
+              <div class="form-status" id="nanoStatus" role="status"></div>
+            </form>
+          </div>
+
+          <div class="form-card" style="display:flex; flex-direction:column; gap:14px;">
+            <span class="kicker">Live Output &amp; One-Click Publish</span>
+            <h3 style="font-size:18px;">Generated Image Preview</h3>
+            <div id="nanoPreviewBox" style="border:1px dashed var(--rule-strong); border-radius:6px; background:var(--paper); min-height:280px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:12px; text-align:center; color:var(--quiet); font-size:13.5px;">
+              Your Nano Banana generated image will appear here.
+            </div>
+            <div id="nanoActions" style="display:none; flex-direction:column; gap:8px;">
+              <button type="button" class="btn btn-primary btn-full" id="btnNanoToHero">+ Publish Directly to Homepage Hero Slider</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" style="flex:1;" id="btnNanoToStorage">Save to Storage &amp; Copy URL</button>
+                <a class="btn btn-outline btn-sm" id="btnNanoDownload" download="mgpack-nano-banana.png">Download PNG</a>
+              </div>
+              <div id="nanoSavedUrlBox" style="display:none; font-size:12px; background:var(--mint-soft); border:1px solid var(--rule); padding:10px; border-radius:4px; word-break:break-all;"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -218,6 +329,56 @@
       </div>
     </section>
   </main>
+
+  <!-- HERO SLIDE ADD / EDIT MODAL -->
+  <div class="admin-modal-bg" id="heroModal">
+    <div class="admin-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 id="heroModalTitle" style="font-size:20px;">Add / Edit Hero Slide</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="heroModal">Close ×</button>
+      </div>
+      <form id="heroForm">
+        <input type="hidden" id="heroId"/>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="heroType">Media Type *</label>
+            <select id="heroType" required>
+              <option value="image">Image (JPG / PNG / WebP)</option>
+              <option value="video">Video (MP4 / WebM / MOV)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="heroSort">Slide Order</label>
+            <input id="heroSort" type="number" value="50"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Upload Image or Video File (or paste URL below)</label>
+          <div class="upload-box">
+            <div id="heroMediaPreviewWrap" style="width:110px; height:68px; border-radius:4px; overflow:hidden; border:1px solid var(--rule); background:var(--white); display:flex; align-items:center; justify-content:center;">
+              <img id="heroImgPreview" src="../assets/images/hero-emerald-packaging.jpg" alt="" style="width:100%; height:100%; object-fit:cover;"/>
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <input type="file" id="heroSingleFile" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" style="margin-bottom:8px; font-size:13px;"/>
+              <input id="heroMediaUrl" type="text" required placeholder="Media URL (auto-filled on upload)"/>
+            </div>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field"><label for="heroCapTop">Caption Line 1 (regular)</label><input id="heroCapTop" type="text" value="Behind every great meal,"/></div>
+          <div class="field"><label for="heroCapBold">Caption Line 2 (bold)</label><input id="heroCapBold" type="text" value="the right essentials."/></div>
+          <div class="field"><label for="heroAlt">Alt Text / Description</label><input id="heroAlt" type="text" placeholder="Describe the photo or video"/></div>
+          <div class="field"><label for="heroLink">Click Destination URL</label><input id="heroLink" type="text" value="products/index.html"/></div>
+        </div>
+        <label style="display:flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600; margin-bottom:18px;"><input type="checkbox" id="heroActive" checked/> Active on Homepage Scrolling Banner</label>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" data-close-modal="heroModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveHeroBtn">Save Slide</button>
+        </div>
+        <div class="form-status" id="heroFormStatus" role="status"></div>
+      </form>
+    </div>
+  </div>
 
   <!-- PRODUCT ADD / EDIT MODAL -->
   <div class="admin-modal-bg" id="productModal">
