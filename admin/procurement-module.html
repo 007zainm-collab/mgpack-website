@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Enterprise Inventory, Costing &amp; Supplier Procurement | MG. Pack Admin</title>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap"/>
+  <style>
+    :root {
+      --emerald: #0F4C3A;
+      --emerald-dark: #093226;
+      --emerald-soft: #145E48;
+      --mint: #E6F2EC;
+      --mint-soft: #F2F8F5;
+      --gold: #C9A23F;
+      --gold-light: #E2C675;
+      --gold-text: #8C6A14;
+      --gold-bg: rgba(201, 162, 63, 0.14);
+      --paper: #FAF9F5;
+      --paper-warm: #F2EFE8;
+      --white: #FFFFFF;
+      --ink: #16221D;
+      --quiet: #5B6B63;
+      --rule: #E3DFD5;
+      --rule-strong: #CCC6B8;
+      --danger: #B42318;
+      --danger-bg: #FEF3F2;
+      --danger-border: #FECDCA;
+      --warn: #B54708;
+      --warn-bg: #FFFAEB;
+      --warn-border: #FEDF89;
+      --info: #175CD3;
+      --info-bg: #EFF8FF;
+      --info-border: #B2DDFF;
+      --radius: 8px;
+      --radius-sm: 5px;
+      --shadow: 0 4px 16px rgba(9, 50, 38, 0.06);
+      --shadow-lg: 0 18px 44px rgba(9, 50, 38, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--emerald); text-decoration: none; }
+
+    /* AUTH LOCK GATE */
+    #mgAdminAuthGate {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--emerald-dark);
+      color: var(--paper);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .auth-gate-card {
+      max-width: 460px; width: 100%;
+      background: var(--white); color: var(--ink);
+      border-top: 4px solid var(--gold);
+      border-radius: 10px; padding: 28px 30px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+    .auth-gate-card h1 { font-size: 20px; color: var(--emerald-dark); margin: 10px 0 8px; }
+    .auth-gate-card p { font-size: 13.5px; color: var(--quiet); margin-bottom: 18px; }
+
+    /* APP SHELL */
+    #procApp { display: none; padding: 18px 20px 56px; max-width: 1480px; margin: 0 auto; }
+    .proc-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap;
+      background: var(--emerald-dark); color: var(--white);
+      border-radius: var(--radius); border-bottom: 3px solid var(--gold);
+      padding: 16px 20px; margin-bottom: 16px;
+    }
+    .proc-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-light); }
+    .proc-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .proc-header-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(226,198,117,0.35);
+      font-size: 11.5px; font-weight: 600; color: var(--paper);
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; display: inline-block; }
+
+    /* SUB-NAVIGATION TABS */
+    .ws-tabs {
+      display: flex; gap: 6px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--rule-strong);
+      margin-bottom: 18px;
+    }
+    .ws-tab {
+      padding: 10px 14px; border: 1px solid transparent; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--quiet); font-weight: 600; font-size: 13px;
+      border-radius: 6px 6px 0 0; transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .ws-tab:hover { color: var(--emerald); background: rgba(15, 76, 58, 0.05); }
+    .ws-tab.is-active {
+      color: var(--emerald-dark); background: var(--white);
+      border-color: var(--rule); border-bottom: 2px solid var(--gold);
+      box-shadow: 0 -2px 8px rgba(9,50,38,0.04);
+    }
+    .tab-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      background: var(--paper-warm); color: var(--emerald);
+    }
+    .tab-badge.is-alert { background: var(--danger); color: var(--white); }
+
+    .ws-panel { display: none; }
+    .ws-panel.is-active { display: block; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-sm);
+      font-weight: 600; font-size: 13px; border: 1px solid transparent;
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; outline: none; }
+    .btn-primary { background: var(--emerald); color: var(--white); border-color: var(--emerald); }
+    .btn-primary:hover { background: var(--emerald-dark); }
+    .btn-gold { background: var(--gold); color: var(--emerald-dark); border-color: var(--gold); font-weight: 700; }
+    .btn-gold:hover { background: var(--gold-light); }
+    .btn-outline { background: var(--white); color: var(--emerald-dark); border-color: var(--rule-strong); }
+    .btn-outline:hover { border-color: var(--emerald); background: var(--mint-soft); }
+    .btn-ghost-dark { background: rgba(255,255,255,0.1); color: var(--white); border-color: rgba(255,255,255,0.22); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .btn-danger:hover { background: var(--danger); color: var(--white); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-xs { padding: 3px 8px; font-size: 11.5px; }
+
+    /* KPI GRID & CARDS */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    @media (max-width: 1220px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 700px)  { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-card {
+      background: var(--white); border: 1px solid var(--rule);
+      border-top: 3px solid var(--emerald); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: var(--shadow);
+    }
+    .kpi-card.is-gold { border-top-color: var(--gold); }
+    .kpi-card.is-danger { border-top-color: var(--danger); }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--quiet); }
+    .kpi-value { font-size: 23px; font-weight: 700; color: var(--emerald-dark); margin: 4px 0 2px; letter-spacing: -0.02em; }
+    .kpi-card.is-danger .kpi-value { color: var(--danger); }
+    .kpi-sub { font-size: 11.5px; color: var(--quiet); }
+
+    .card {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: var(--radius); padding: 16px 18px;
+      box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+    }
+    .card-title { font-size: 15.5px; font-weight: 700; color: var(--emerald-dark); }
+    .card-sub { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 1000px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+    /* QUICK ACTION STRIP */
+    .action-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      background: var(--white); border: 1px solid var(--rule);
+      border-left: 4px solid var(--gold); border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 16px;
+    }
+    .action-strip-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* TOOLBAR & INPUTS */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .input, .select, .textarea {
+      padding: 7px 11px; border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm); background: var(--white);
+      font-size: 13px; color: var(--ink);
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid var(--gold); border-color: var(--emerald);
+    }
+
+    /* TABLES */
+    .table-wrap {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: var(--radius); overflow-x: auto; box-shadow: var(--shadow);
+    }
+    table.proc-table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    table.proc-table th {
+      text-align: left; background: var(--paper-warm); color: var(--emerald-dark);
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 10px 11px; border-bottom: 1px solid var(--rule-strong); white-space: nowrap;
+    }
+    table.proc-table td {
+      padding: 9px 11px; border-bottom: 1px solid var(--rule);
+      vertical-align: middle;
+    }
+    table.proc-table tbody tr:hover { background: var(--mint-soft); }
+    table.proc-table tr.row-low { background: #FFF8F7; }
+    table.proc-table tr.row-best { background: #F0FAF4; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sku-tag {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; font-weight: 700; color: var(--emerald-dark);
+      background: var(--paper-warm); border: 1px solid var(--rule);
+      padding: 2px 6px; border-radius: 4px;
+    }
+
+    /* PILLS / BADGES */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-ok { background: var(--mint); color: var(--emerald); }
+    .pill-gold { background: var(--gold-bg); color: var(--gold-text); border: 1px solid rgba(201,162,63,0.45); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .pill-info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+    .pill-muted { background: var(--paper-warm); color: var(--quiet); }
+
+    /* SUPPLIER CARDS */
+    .supplier-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 960px) { .supplier-grid { grid-template-columns: 1fr; } }
+    .supplier-card {
+      background: var(--white); border: 1px solid var(--rule);
+      border-top: 3px solid var(--emerald); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .supplier-card.is-backup { border-top-color: var(--gold); }
+    .supplier-terms {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+      background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-sm);
+      padding: 9px 11px; font-size: 12px;
+    }
+    .supplier-terms span { display: block; font-size: 10.5px; color: var(--quiet); text-transform: uppercase; font-weight: 700; }
+    .supplier-terms strong { color: var(--emerald-dark); font-size: 12.5px; }
+    .score-bar {
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+      font-size: 12px; color: var(--ink);
+    }
+    .star { color: var(--gold); }
+
+    /* ALERT LIST */
+    .alert-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-sm);
+      margin-bottom: 8px; background: var(--paper);
+    }
+    .alert-item.is-critical { background: var(--danger-bg); border-color: var(--danger-border); border-left: 4px solid var(--danger); }
+    .alert-item.is-warn { background: var(--warn-bg); border-color: var(--warn-border); border-left: 4px solid var(--gold); }
+    .alert-item.is-info { background: var(--info-bg); border-color: var(--info-border); border-left: 4px solid var(--info); }
+
+    /* CATEGORY VALUATION BAR */
+    .cat-bar-row { margin-bottom: 10px; }
+    .cat-bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+    .cat-bar-track { height: 9px; background: var(--paper-warm); border-radius: 999px; overflow: hidden; }
+    .cat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--gold)); border-radius: 999px; }
+
+    /* QUOTE MATRIX GROUP */
+    .matrix-group {
+      background: var(--white); border: 1px solid var(--rule);
+      border-radius: var(--radius); margin-bottom: 14px; overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .matrix-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      background: var(--paper-warm); padding: 11px 15px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* SEGMENTED SUB-TABS */
+    .seg-bar {
+      display: inline-flex; background: var(--paper-warm); padding: 3px;
+      border-radius: var(--radius-sm); border: 1px solid var(--rule); gap: 3px;
+    }
+    .seg-btn {
+      padding: 6px 12px; border: 0; border-radius: 4px;
+      background: transparent; font-size: 12.5px; font-weight: 600; color: var(--quiet);
+    }
+    .seg-btn.is-active { background: var(--emerald); color: var(--white); }
+
+    /* MODALS */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(9, 50, 38, 0.58);
+      display: none; align-items: flex-start; justify-content: center;
+      padding: 20px 14px; overflow-y: auto;
+    }
+    .modal-bg.is-open { display: flex; }
+    .modal-card {
+      background: var(--white); border: 1px solid var(--rule-strong);
+      border-top: 4px solid var(--gold); border-radius: 10px;
+      width: min(860px, 100%); padding: 22px 24px;
+      box-shadow: var(--shadow-lg); margin: 10px auto;
+    }
+    .modal-card.is-wide { width: min(1020px, 100%); }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+    }
+    .modal-head h2 { font-size: 18px; color: var(--emerald-dark); }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 720px) { .form-grid-2, .form-grid-3, .form-grid-4 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--emerald-dark); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; }
+    .section-divider {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--gold-text); border-bottom: 1px solid var(--rule);
+      padding-bottom: 5px; margin: 14px 0 10px;
+    }
+    .calc-preview {
+      background: var(--mint-soft); border: 1px solid #B7DEC9;
+      border-left: 4px solid var(--emerald); border-radius: var(--radius-sm);
+      padding: 12px 14px; margin: 10px 0 14px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 720px) { .calc-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .calc-preview .cp-lbl { font-size: 10.5px; text-transform: uppercase; color: var(--quiet); font-weight: 700; }
+    .calc-preview .cp-val { font-size: 17px; font-weight: 700; color: var(--emerald-dark); }
+
+    /* TOAST / STATUS */
+    #procToast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 3000;
+      padding: 11px 16px; border-radius: var(--radius-sm);
+      background: var(--emerald-dark); color: var(--white);
+      border-left: 4px solid var(--gold); box-shadow: var(--shadow-lg);
+      font-size: 13px; font-weight: 600; display: none; max-width: 420px;
+    }
+    #procToast.is-err { background: var(--danger); border-left-color: var(--white); }
+    .status-msg { margin-top: 10px; font-size: 12.5px; font-weight: 600; display: none; padding: 8px 11px; border-radius: 5px; }
+    .status-msg.is-ok { display: block; background: var(--mint); color: var(--emerald); }
+    .status-msg.is-err { display: block; background: var(--danger-bg); color: var(--danger); }
+
+    /* PRINTABLE A4 PURCHASE ORDER */
+    #poPrintSheet {
+      background: var(--white); color: #111; border: 1px solid var(--rule-strong);
+      border-radius: 6px; padding: 28px 32px;
+    }
+    .po-doc-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      border-bottom: 3px solid var(--emerald); padding-bottom: 16px; margin-bottom: 18px;
+    }
+    .po-doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; font-size: 12.5px; }
+    .po-box { background: var(--paper); border: 1px solid var(--rule); border-radius: 5px; padding: 12px 14px; }
+    .po-totals { width: 290px; margin-left: auto; margin-top: 14px; font-size: 13px; }
+    .po-totals-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--rule); }
+    .po-totals-row.is-grand { font-size: 16px; font-weight: 700; color: var(--emerald-dark); border-top: 2px solid var(--emerald); border-bottom: 0; padding-top: 8px; }
+
+    @media print {
+      body { background: #fff !important; }
+      body * { visibility: hidden !important; }
+      #printPoModal, #printPoModal #poPrintSheet, #printPoModal #poPrintSheet * {
+        visibility: visible !important;
+      }
+      #printPoModal {
+        position: absolute !important; inset: 0 !important; padding: 0 !important;
+        background: #fff !important; display: block !important;
+      }
+      #printPoModal .modal-card {
+        width: 100% !important; max-width: 100% !important; border: 0 !important;
+        box-shadow: none !important; padding: 0 !important; margin: 0 !important;
+      }
+      #printPoModal .no-print { display: none !important; }
+      #poPrintSheet { border: 0 !important; padding: 8mm 10mm !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- AUTHENTICATION GATE (FAIL-CLOSED) -->
+  <div id="mgAdminAuthGate">
+    <div class="auth-gate-card">
+      <div style="font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#8C6A14;">Protected Procurement Console</div>
+      <h1 id="authGateTitle">Verifying Admin Session…</h1>
+      <p id="authGateDesc">Checking authorised MG. Pack administrator credentials before loading inventory, supplier costs, and purchase orders.</p>
+      <a id="authGateBtn" href="./index.html" class="btn btn-primary" style="display:none;">Go to MG. Pack Admin Sign-In →</a>
+    </div>
+  </div>
+
+  <!-- MAIN AUTHENTICATED ENTERPRISE WORKSPACE -->
+  <div id="procApp">
+    <header class="proc-header">
+      <div>
+        <div class="proc-kicker">MG. Pack · Internal Operations · Melbourne Wholesale Packaging</div>
+        <h1 class="proc-title">Enterprise Inventory, Pricing &amp; Supplier Procurement</h1>
+      </div>
+      <div class="proc-header-meta">
+        <span class="live-pill"><span class="live-dot"></span> Live Supabase DB · <span id="procActorEmail">Admin</span></span>
+        <button type="button" class="btn btn-gold btn-sm" id="btnTopAutoPo">⚡ Auto-Build Reorder PO</button>
+        <button type="button" class="btn btn-ghost-dark btn-sm" id="btnRefreshAll">↻ Sync Live Data</button>
+      </div>
+    </header>
+
+    <!-- 7 WORKSPACE TABS -->
+    <nav class="ws-tabs" role="tablist" aria-label="Procurement workspaces">
+      <button type="button" class="ws-tab is-active" data-ws="overview">Overview &amp; Alerts <span class="tab-badge" id="badgeAlerts">0</span></button>
+      <button type="button" class="ws-tab" data-ws="products">Products &amp; Margin <span class="tab-badge" id="badgeSkus">0</span></button>
+      <button type="button" class="ws-tab" data-ws="suppliers">Suppliers <span class="tab-badge" id="badgeSuppliers">0</span></button>
+      <button type="button" class="ws-tab" data-ws="quotes">Price Matrix <span class="tab-badge" id="badgeQuotes">0</span></button>
+      <button type="button" class="ws-tab" data-ws="inventory">Inventory &amp; Ledger</button>
+      <button type="button" class="ws-tab" data-ws="pos">Purchase Orders <span class="tab-badge" id="badgePos">0</span></button>
+      <button type="button" class="ws-tab" data-ws="reports">Reports &amp; CSV</button>
+    </nav>
+
+    <!-- =================================================================
+         1. OVERVIEW DASHBOARD & ALERTS
+         ================================================================= -->
+    <section class="ws-panel is-active" id="ws-overview">
+      <div class="kpi-grid" id="overviewKpiGrid"></div>
+
+      <div class="action-strip">
+        <div>
+          <strong style="color:var(--emerald-dark);">Quick Procurement Actions</strong>
+          <div style="font-size:12px; color:var(--quiet);">Execute routine warehouse, quoting, and replenishment workflows in one click.</div>
+        </div>
+        <div class="action-strip-btns">
+          <button type="button" class="btn btn-primary btn-sm" data-quick="auto-po">⚡ Auto-Build Reorder PO</button>
+          <button type="button" class="btn btn-outline btn-sm" data-quick="new-po">+ Manual PO</button>
+          <button type="button" class="btn btn-outline btn-sm" data-quick="new-supplier">+ New Supplier</button>
+          <button type="button" class="btn btn-outline btn-sm" data-quick="new-quote">+ Add Supplier Quote</button>
+          <button type="button" class="btn btn-outline btn-sm" data-quick="adjust-stock">± Stock Adjustment</button>
+          <button type="button" class="btn btn-outline btn-sm" data-quick="stocktake">📋 Quick Stocktake</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Actionable Low-Stock &amp; Replenishment Alerts</div>
+              <div class="card-sub">SKUs where Available + On Order is at or below Reorder Point.</div>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" id="btnOverviewAutoPo">Auto-Reorder All</button>
+          </div>
+          <div id="overviewLowStockList"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Incoming Purchase Orders (Open ETA)</div>
+                <div class="card-sub">Track supplier deliveries and receive cartons straight into stock.</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-jump="pos">All POs →</button>
+            </div>
+            <div id="overviewOpenPoList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Margin &amp; FSANZ Compliance Watchlist</div>
+                <div class="card-sub">SKUs under target gross margin and expiring supplier certificates.</div>
+              </div>
+            </div>
+            <div id="overviewRiskList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Stock Value on Hand by Category (AUD)</div>
+                <div class="card-sub">Live capital distribution at landed carton cost.</div>
+              </div>
+            </div>
+            <div id="overviewCatValuation"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         2. PRODUCTS, PACKAGING SPECS & 3-TIER MARGIN CALCULATOR
+         ================================================================= -->
+    <section class="ws-panel" id="ws-products">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="search" class="input" id="prodSearch" placeholder="Search SKU, product name, bin, supplier…" style="min-width:250px;"/>
+          <select class="select" id="prodCatFilter"><option value="all">All Categories</option></select>
+          <select class="select" id="prodHealthFilter">
+            <option value="all">All Margin &amp; Stock States</option>
+            <option value="low-stock">Low Stock Only</option>
+            <option value="low-margin">Below Target Margin</option>
+            <option value="healthy">Healthy Margin (≥ Target)</option>
+          </select>
+        </div>
+        <div class="toolbar-left">
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportProductsCsv">↓ Export Costing CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddUnmappedInv">+ Configure Unmapped Product</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="proc-table">
+          <thead>
+            <tr>
+              <th>SKU &amp; Product</th>
+              <th>Bin &amp; Pack Specs</th>
+              <th>Preferred Supplier</th>
+              <th class="num">Landed Cost</th>
+              <th class="num">Tier 1 (1–4)</th>
+              <th class="num">Tier 2 (5–19)</th>
+              <th class="num">Tier 3 (20+)</th>
+              <th class="num">T1 Margin</th>
+              <th class="num">Stock / Par</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="prodMasterTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         3. SUPPLIER DIRECTORY & VENDOR SCORECARD
+         ================================================================= -->
+    <section class="ws-panel" id="ws-suppliers">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="search" class="input" id="supSearch" placeholder="Search supplier name, code, city, ABN…" style="min-width:250px;"/>
+          <select class="select" id="supStatusFilter">
+            <option value="all">All Statuses</option>
+            <option value="Preferred">Preferred</option>
+            <option value="Approved">Approved</option>
+            <option value="Backup">Backup</option>
+            <option value="On Hold">On Hold</option>
+          </select>
+          <select class="select" id="supTypeFilter">
+            <option value="all">All Supplier Types</option>
+            <option value="Local Wholesaler">Local Wholesaler</option>
+            <option value="Australian Distributor">Australian Distributor</option>
+            <option value="Direct Importer">Direct Importer</option>
+            <option value="Overseas Manufacturer">Overseas Manufacturer</option>
+          </select>
+        </div>
+        <div class="toolbar-left">
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewSupplier">+ Add Supplier</button>
+        </div>
+      </div>
+      <div class="supplier-grid" id="supplierCardsGrid"></div>
+    </section>
+
+    <!-- =================================================================
+         4. MULTI-SUPPLIER PRICE COMPARISON MATRIX
+         ================================================================= -->
+    <section class="ws-panel" id="ws-quotes">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select class="select" id="quoteSkuFilter" style="min-width:280px;">
+            <option value="all">All Quoted SKUs (Multi-Supplier First)</option>
+            <option value="multi">Multi-Supplier Compared SKUs Only</option>
+          </select>
+          <select class="select" id="quoteSupFilter"><option value="all">All Suppliers</option></select>
+        </div>
+        <div class="toolbar-left">
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportQuotesCsv">↓ Export Matrix CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewQuote">+ Add Supplier Quote</button>
+        </div>
+      </div>
+      <div id="priceMatrixWrap"></div>
+    </section>
+
+    <!-- =================================================================
+         5. LIVE INVENTORY CONTROL, QUICK STOCKTAKE & MOVEMENT LEDGER
+         ================================================================= -->
+    <section class="ws-panel" id="ws-inventory">
+      <div class="toolbar">
+        <div class="seg-bar" role="tablist">
+          <button type="button" class="seg-btn is-active" data-inv-view="balances">Stock Balances</button>
+          <button type="button" class="seg-btn" data-inv-view="stocktake">Quick Stocktake Mode</button>
+          <button type="button" class="seg-btn" data-inv-view="ledger">Movement Audit Ledger (<span id="countMovements">0</span>)</button>
+        </div>
+        <div class="toolbar-left">
+          <button type="button" class="btn btn-primary btn-sm" id="btnOpenAdjustModal">± Record Stock Adjustment</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportLedgerCsv">↓ Export Ledger CSV</button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: BALANCES -->
+      <div id="invView-balances">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="search" class="input" id="invSearch" placeholder="Filter SKU, product, bin…" style="min-width:220px;"/>
+            <select class="select" id="invStatusFilter">
+              <option value="all">All Stock Levels</option>
+              <option value="low">Low / Out of Stock</option>
+              <option value="ok">Healthy Stock</option>
+              <option value="over">Over Par Stock</option>
+            </select>
+          </div>
+          <div id="invSummaryStrip" style="font-size:12.5px; color:var(--quiet); font-weight:600;"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="proc-table">
+            <thead>
+              <tr>
+                <th>SKU &amp; Product</th>
+                <th>Bin</th>
+                <th class="num">On Hand</th>
+                <th class="num">Reserved</th>
+                <th class="num">Available</th>
+                <th class="num">On Order</th>
+                <th class="num">Reorder / Par</th>
+                <th class="num">Days Cover</th>
+                <th class="num">Suggested PO</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="invBalancesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: QUICK STOCKTAKE -->
+      <div id="invView-stocktake" style="display:none;">
+        <div class="card" style="border-left:4px solid var(--gold);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div>
+              <div class="card-title">Warehouse Physical Stocktake Mode</div>
+              <div class="card-sub">Enter physical carton counts for any SKU. Variance and AUD stock value impact calculate automatically before posting.</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <span id="stocktakeSummary" style="font-size:13px; font-weight:700; color:var(--emerald-dark);">0 SKUs changed · Variance $0.00</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btnResetStocktake">Reset Counts</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnPostStocktake">Post Stocktake Adjustments</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="proc-table">
+            <thead>
+              <tr>
+                <th>SKU &amp; Product</th>
+                <th>Warehouse Bin</th>
+                <th class="num">System On Hand</th>
+                <th class="num" style="width:130px;">Physical Count</th>
+                <th class="num">Variance (Ctns)</th>
+                <th class="num">Value Impact (AUD)</th>
+                <th>Last Stocktake</th>
+              </tr>
+            </thead>
+            <tbody id="stocktakeTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW C: MOVEMENT AUDIT LEDGER -->
+      <div id="invView-ledger" style="display:none;">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <select class="select" id="ledgerSkuFilter"><option value="all">All SKUs</option></select>
+            <select class="select" id="ledgerTypeFilter">
+              <option value="all">All Movement Types</option>
+              <option value="PO Receipt">PO Receipt</option>
+              <option value="Sales Dispatch">Sales Dispatch</option>
+              <option value="Stocktake">Stocktake</option>
+              <option value="Manual Adjustment">Manual Adjustment</option>
+              <option value="Damage / Write-off">Damage / Write-off</option>
+              <option value="Supplier Return">Supplier Return</option>
+              <option value="Opening Balance">Opening Balance</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="proc-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>SKU</th>
+                <th>Type</th>
+                <th class="num">Change</th>
+                <th class="num">Before → After</th>
+                <th class="num">Value Impact</th>
+                <th>Ref / Batch</th>
+                <th>Notes &amp; Actor</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         6. PURCHASE ORDERS, AUTO-REORDER & GOODS RECEIVING
+         ================================================================= -->
+    <section class="ws-panel" id="ws-pos">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select class="select" id="poStatusFilter">
+            <option value="all">All PO Statuses</option>
+            <option value="Draft">Draft</option>
+            <option value="Sent">Sent</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Partially Received">Partially Received</option>
+            <option value="Received">Received</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <select class="select" id="poSupFilter"><option value="all">All Suppliers</option></select>
+        </div>
+        <div class="toolbar-left">
+          <button type="button" class="btn btn-gold btn-sm" id="btnPoAutoBuild">⚡ Auto-Build Reorder PO</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewPo">+ New Manual PO</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="proc-table">
+          <thead>
+            <tr>
+              <th>PO Number</th>
+              <th>Supplier</th>
+              <th>Order / ETA</th>
+              <th>Status</th>
+              <th class="num">Cartons (Rec / Ord)</th>
+              <th class="num">Subtotal</th>
+              <th class="num">GST</th>
+              <th class="num">Total AUD</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="posTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         7. REPORTS, ANALYTICS & CSV EXPORTS
+         ================================================================= -->
+    <section class="ws-panel" id="ws-reports">
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="card" style="margin-bottom:0;">
+          <div class="kpi-label">Valuation &amp; Costing</div>
+          <div style="font-size:15px; font-weight:700; color:var(--emerald-dark); margin:4px 0 6px;">Inventory &amp; Margin CSV</div>
+          <p style="font-size:12px; color:var(--quiet); margin-bottom:12px;">All SKUs, bins, pack specs, landed cost, 3-tier prices, margins, stock value.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="btnCsvInv">↓ Download CSV</button>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="kpi-label">Procurement Pricing</div>
+          <div style="font-size:15px; font-weight:700; color:var(--emerald-dark); margin:4px 0 6px;">Supplier Price Matrix CSV</div>
+          <p style="font-size:12px; color:var(--quiet); margin-bottom:12px;">Side-by-side supplier quotes, native prices, FX, freight, duty &amp; landed AUD.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="btnCsvQuotes">↓ Download CSV</button>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="kpi-label">Warehouse Audit Trail</div>
+          <div style="font-size:15px; font-weight:700; color:var(--emerald-dark); margin:4px 0 6px;">Stock Ledger CSV</div>
+          <p style="font-size:12px; color:var(--quiet); margin-bottom:12px;">Immutable audit trail of receipts, dispatches, stocktakes &amp; adjustments.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="btnCsvLedger">↓ Download CSV</button>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="kpi-label">Accounting (Xero / MYOB)</div>
+          <div style="font-size:15px; font-weight:700; color:var(--emerald-dark); margin:4px 0 6px;">Purchase Orders CSV</div>
+          <p style="font-size:12px; color:var(--quiet); margin-bottom:12px;">PO register with supplier ABN, subtotal, freight, 10% GST &amp; AUD totals.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="btnCsvPos">↓ Download CSV</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">SKU Gross Margin &amp; Profit Ranking</div>
+              <div class="card-sub">Sorted from highest to lowest Tier 1 gross margin % across active catalogue.</div>
+            </div>
+          </div>
+          <div class="table-wrap" style="box-shadow:none;">
+            <table class="proc-table">
+              <thead>
+                <tr><th>SKU &amp; Product</th><th class="num">Landed</th><th class="num">Tier 1</th><th class="num">Profit/Ctn</th><th class="num">Margin %</th></tr>
+              </thead>
+              <tbody id="reportMarginTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Supplier Portfolio &amp; Spend Summary</div>
+              <div class="card-sub">Preferred SKUs, current inventory value sourced, and total PO volume (AUD).</div>
+            </div>
+          </div>
+          <div class="table-wrap" style="box-shadow:none;">
+            <table class="proc-table">
+              <thead>
+                <tr><th>Supplier</th><th class="num">Pref SKUs</th><th class="num">Stock Value</th><th class="num">Total PO Spend</th><th class="num">Score ★</th></tr>
+              </thead>
+              <tbody id="reportSupTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =================================================================
+       MODAL 1: EDIT PRODUCT INVENTORY, PACK SPECS & MARGIN CALCULATOR
+       ================================================================= -->
+  <div class="modal-bg" id="invModal">
+    <div class="modal-card is-wide">
+      <div class="modal-head">
+        <h2 id="invModalTitle">Edit Product Specs, Landed Cost &amp; Wholesale Tiers</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close="invModal">Close ×</button>
+      </div>
+      <form id="invForm">
+        <input type="hidden" id="invId"/>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="invProductId">Website Product SKU *</label>
+            <select class="select" id="invProductId" required></select>
+          </div>
+          <div class="field">
+            <label for="invSupplierId">Preferred Supplier</label>
+            <select class="select" id="invSupplierId"></select>
+          </div>
+        </div>
+
+        <div class="section-divider">Warehouse Location &amp; Reorder Control</div>
+        <div class="form-grid-4">
+          <div class="field"><label for="invSupSku">Supplier SKU / Code</label><input class="input" id="invSupSku" type="text"/></div>
+          <div class="field"><label for="invBin">Warehouse Bin</label><input class="input" id="invBin" type="text" placeholder="Aisle A · Bay 02"/></div>
+          <div class="field"><label for="invOnHand">On Hand (Cartons)</label><input class="input" id="invOnHand" type="number" min="0" required/></div>
+          <div class="field"><label for="invReserved">Reserved (Cartons)</label><input class="input" id="invReserved" type="number" min="0" value="0"/></div>
+          <div class="field"><label for="invReorder">Reorder Point (Ctns)</label><input class="input" id="invReorder" type="number" min="0" required/></div>
+          <div class="field"><label for="invPar">Par Stock Level (Ctns)</label><input class="input" id="invPar" type="number" min="1" required/></div>
+          <div class="field"><label for="invWeekly">Avg Weekly Usage (Ctns)</label><input class="input" id="invWeekly" type="number" step="0.5" min="0" value="6"/></div>
+          <div class="field"><label for="invTargetMargin">Target Margin (%)</label><input class="input" id="invTargetMargin" type="number" step="0.5" min="1" max="90" value="25"/></div>
+        </div>
+
+        <div class="section-divider">Packaging Hierarchy &amp; Freight Logistics</div>
+        <div class="form-grid-4">
+          <div class="field"><label for="invPcsPack">Pieces / Pack</label><input class="input" id="invPcsPack" type="number" min="1" value="50"/></div>
+          <div class="field"><label for="invPacksCtn">Packs / Carton</label><input class="input" id="invPacksCtn" type="number" min="1" value="10"/></div>
+          <div class="field"><label for="invCtnPallet">Cartons / Pallet</label><input class="input" id="invCtnPallet" type="number" min="1" value="32"/></div>
+          <div class="field"><label for="invDims">Carton Dims (cm)</label><input class="input" id="invDims" type="text" placeholder="52 × 36 × 42"/></div>
+          <div class="field"><label for="invCbm">Carton Volume (CBM)</label><input class="input" id="invCbm" type="number" step="0.0001" min="0" value="0.075"/></div>
+          <div class="field"><label for="invWeight">Carton Weight (kg)</label><input class="input" id="invWeight" type="number" step="0.1" min="0" value="8.5"/></div>
+          <div class="field" style="grid-column: span 2;">
+            <label>Computed Carton Units</label>
+            <div id="invPackSummary" style="padding:8px 11px; background:var(--paper-warm); border-radius:5px; font-weight:700; color:var(--emerald-dark); font-size:12.5px;">500 pcs / carton · 32 ctns / pallet</div>
+          </div>
+        </div>
+
+        <div class="section-divider">Landed Cost Breakdown &amp; 3-Tier Wholesale Pricing (AUD)</div>
+        <div class="form-grid-4">
+          <div class="field">
+            <label for="invCurrency">Buy Currency</label>
+            <select class="select" id="invCurrency">
+              <option value="AUD">AUD (Australian Dollar)</option>
+              <option value="USD">USD (US Dollar)</option>
+              <option value="CNY">CNY (Chinese Yuan)</option>
+              <option value="MYR">MYR (Malaysian Ringgit)</option>
+              <option value="NZD">NZD (New Zealand Dollar)</option>
+            </select>
+          </div>
+          <div class="field"><label for="invBuyNative">Buy Price (Native)</label><input class="input" id="invBuyNative" type="number" step="0.01" min="0" required/></div>
+          <div class="field"><label for="invFx">FX Rate to AUD</label><input class="input" id="invFx" type="number" step="0.0001" min="0.01" value="1.0000" required/></div>
+          <div class="field"><label for="invFreight">Freight / Carton (AUD)</label><input class="input" id="invFreight" type="number" step="0.01" min="0" value="0"/></div>
+          <div class="field"><label for="invDuty">Duty &amp; Handling (AUD)</label><input class="input" id="invDuty" type="number" step="0.01" min="0" value="0"/></div>
+          <div class="field"><label for="invSell1">Tier 1 Sell (1–4 Ctns AUD)</label><input class="input" id="invSell1" type="number" step="0.01" min="0" required/></div>
+          <div class="field"><label for="invSell2">Tier 2 Sell (5–19 Ctns AUD)</label><input class="input" id="invSell2" type="number" step="0.01" min="0" required/></div>
+          <div class="field"><label for="invSell3">Tier 3 Sell (20+ Ctns AUD)</label><input class="input" id="invSell3" type="number" step="0.01" min="0" required/></div>
+        </div>
+
+        <div class="calc-preview">
+          <div><div class="cp-lbl">Landed Cost (AUD)</div><div class="cp-val" id="cpLanded">$0.00</div></div>
+          <div><div class="cp-lbl">Tier 1 Margin</div><div class="cp-val" id="cpM1">0.0%</div></div>
+          <div><div class="cp-lbl">Tier 2 Margin</div><div class="cp-val" id="cpM2">0.0%</div></div>
+          <div><div class="cp-lbl">Tier 3 Margin</div><div class="cp-val" id="cpM3">0.0%</div></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnAutoCalcTiers">✨ Auto-Calculate 3 Tiers from Target Margin</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline" data-close="invModal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnSaveInv">Save Product Specs &amp; Costing</button>
+          </div>
+        </div>
+        <div class="status-msg" id="invFormStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       MODAL 2: ADD / EDIT SUPPLIER
+       ================================================================= -->
+  <div class="modal-bg" id="supplierModal">
+    <div class="modal-card is-wide">
+      <div class="modal-head">
+        <h2 id="supplierModalTitle">Add Supplier</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close="supplierModal">Close ×</button>
+      </div>
+      <form id="supplierForm">
+        <input type="hidden" id="supId"/>
+        <div class="form-grid-3">
+          <div class="field"><label for="supCode">Supplier Code *</label><input class="input" id="supCode" type="text" required placeholder="SUP-VIC-05"/></div>
+          <div class="field"><label for="supName">Legal / Trading Name *</label><input class="input" id="supName" type="text" required placeholder="Melbourne Packaging Direct Pty Ltd"/></div>
+          <div class="field">
+            <label for="supType">Supplier Type *</label>
+            <select class="select" id="supType" required>
+              <option value="Local Wholesaler">Local Wholesaler</option>
+              <option value="Australian Distributor">Australian Distributor</option>
+              <option value="Direct Importer">Direct Importer</option>
+              <option value="Overseas Manufacturer">Overseas Manufacturer</option>
+            </select>
+          </div>
+          <div class="field"><label for="supAbn">ABN / Tax ID</label><input class="input" id="supAbn" type="text" placeholder="41 612 884 219"/></div>
+          <div class="field"><label for="supLocation">Warehouse Location</label><input class="input" id="supLocation" type="text" placeholder="Laverton North VIC 3026"/></div>
+          <div class="field"><label for="supCountry">Country *</label><input class="input" id="supCountry" type="text" value="Australia" required/></div>
+        </div>
+
+        <div class="section-divider">Commercial Terms &amp; Logistics</div>
+        <div class="form-grid-4">
+          <div class="field">
+            <label for="supCurrency">Currency *</label>
+            <select class="select" id="supCurrency">
+              <option value="AUD">AUD</option>
+              <option value="USD">USD</option>
+              <option value="CNY">CNY</option>
+              <option value="MYR">MYR</option>
+              <option value="NZD">NZD</option>
+            </select>
+          </div>
+          <div class="field"><label for="supTerms">Payment Terms</label><input class="input" id="supTerms" type="text" value="Net 30"/></div>
+          <div class="field"><label for="supIncoterms">Incoterms</label><input class="input" id="supIncoterms" type="text" value="Delivered Melbourne"/></div>
+          <div class="field"><label for="supLead">Lead Time (Days) *</label><input class="input" id="supLead" type="number" min="1" value="3" required/></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field"><label for="supMoq">MOQ / Freight Notes</label><input class="input" id="supMoq" type="text" placeholder="10 cartons or $750 free metro freight"/></div>
+          <div class="field"><label for="supWebsite">Website URL</label><input class="input" id="supWebsite" type="text" placeholder="https://"/></div>
+        </div>
+
+        <div class="section-divider">Primary Account Rep &amp; Compliance</div>
+        <div class="form-grid-4">
+          <div class="field"><label for="supContactName">Contact Name</label><input class="input" id="supContactName" type="text"/></div>
+          <div class="field"><label for="supContactRole">Role / Title</label><input class="input" id="supContactRole" type="text"/></div>
+          <div class="field"><label for="supContactPhone">Phone / WhatsApp</label><input class="input" id="supContactPhone" type="text" placeholder="+61 4..."/></div>
+          <div class="field"><label for="supContactEmail">Email</label><input class="input" id="supContactEmail" type="email"/></div>
+        </div>
+        <div class="form-grid-4">
+          <div class="field">
+            <label for="supStatus">Status</label>
+            <select class="select" id="supStatus">
+              <option value="Preferred">Preferred</option>
+              <option value="Approved">Approved</option>
+              <option value="Backup">Backup</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+          <div class="field"><label for="supRateDel">Delivery Rating (1–5)</label><input class="input" id="supRateDel" type="number" step="0.1" min="1" max="5" value="4.5"/></div>
+          <div class="field"><label for="supRateQual">Quality Rating (1–5)</label><input class="input" id="supRateQual" type="number" step="0.1" min="1" max="5" value="4.5"/></div>
+          <div class="field"><label for="supRatePrice">Price Rating (1–5)</label><input class="input" id="supRatePrice" type="number" step="0.1" min="1" max="5" value="4.5"/></div>
+        </div>
+        <div class="form-grid-3">
+          <div class="field" style="display:flex; align-items:center; gap:8px; padding-top:20px;">
+            <input type="checkbox" id="supFsanz" checked style="width:16px; height:16px;"/>
+            <label for="supFsanz" style="margin:0;">FSANZ Food-Contact Compliant</label>
+          </div>
+          <div class="field"><label for="supCompExpiry">Compliance Cert Expiry</label><input class="input" id="supCompExpiry" type="date"/></div>
+          <div class="field"><label for="supCompNotes">Compliance Notes</label><input class="input" id="supCompNotes" type="text" placeholder="ISO 9001, BPA-Free certs on file"/></div>
+        </div>
+        <div class="field"><label for="supNotes">Internal Procurement Notes</label><textarea class="textarea" id="supNotes" rows="2"></textarea></div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" data-close="supplierModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveSupplier">Save Supplier</button>
+        </div>
+        <div class="status-msg" id="supFormStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       MODAL 3: ADD / EDIT SUPPLIER QUOTE
+       ================================================================= -->
+  <div class="modal-bg" id="quoteModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="quoteModalTitle">Add Supplier Quote</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close="quoteModal">Close ×</button>
+      </div>
+      <form id="quoteForm">
+        <input type="hidden" id="qId"/>
+        <div class="form-grid-2">
+          <div class="field"><label for="qProductId">Product SKU *</label><select class="select" id="qProductId" required></select></div>
+          <div class="field"><label for="qSupplierId">Supplier *</label><select class="select" id="qSupplierId" required></select></div>
+          <div class="field"><label for="qSupSku">Supplier SKU / Ref</label><input class="input" id="qSupSku" type="text"/></div>
+          <div class="field">
+            <label for="qCurrency">Quote Currency *</label>
+            <select class="select" id="qCurrency">
+              <option value="AUD">AUD</option>
+              <option value="USD">USD</option>
+              <option value="CNY">CNY</option>
+              <option value="MYR">MYR</option>
+              <option value="NZD">NZD</option>
+            </select>
+          </div>
+          <div class="field"><label for="qUnitPrice">Unit Price per Carton (Native) *</label><input class="input" id="qUnitPrice" type="number" step="0.01" min="0" required/></div>
+          <div class="field"><label for="qFx">FX Rate to AUD *</label><input class="input" id="qFx" type="number" step="0.0001" min="0.01" value="1.0000" required/></div>
+          <div class="field"><label for="qFreight">Freight / Carton (AUD)</label><input class="input" id="qFreight" type="number" step="0.01" min="0" value="0"/></div>
+          <div class="field"><label for="qDuty">Duty &amp; Handling (AUD)</label><input class="input" id="qDuty" type="number" step="0.01" min="0" value="0"/></div>
+          <div class="field"><label for="qMoq">MOQ (Cartons)</label><input class="input" id="qMoq" type="number" min="1" value="10"/></div>
+          <div class="field"><label for="qLead">Lead Time (Days)</label><input class="input" id="qLead" type="number" min="1" value="3"/></div>
+          <div class="field"><label for="qTerms">Payment Terms</label><input class="input" id="qTerms" type="text" value="Net 30"/></div>
+          <div class="field"><label for="qValidUntil">Quote Valid Until</label><input class="input" id="qValidUntil" type="date"/></div>
+        </div>
+        <div class="field"><label for="qNotes">Quote Notes</label><input class="input" id="qNotes" type="text" placeholder="e.g. Pallet rate discount, FOB Ningbo 20ft FCL"/></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--mint-soft); border:1px solid #B7DEC9; border-radius:6px; padding:10px 14px; margin-bottom:14px;">
+          <div>
+            <div style="font-size:11px; text-transform:uppercase; font-weight:700; color:var(--quiet);">Computed Landed Cost (AUD / Carton)</div>
+            <div id="qLandedPreview" style="font-size:20px; font-weight:700; color:var(--emerald-dark);">$0.00</div>
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:7px; font-weight:700; color:var(--emerald-dark); cursor:pointer;">
+            <input type="checkbox" id="qSetPreferred" style="width:16px; height:16px;"/> Set as Preferred Supplier for this SKU
+          </label>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" data-close="quoteModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveQuote">Save Quote</button>
+        </div>
+        <div class="status-msg" id="qFormStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       MODAL 4: STOCK ADJUSTMENT (WRITES TO AUDIT LEDGER)
+       ================================================================= -->
+  <div class="modal-bg" id="adjustModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Record Stock Adjustment (Audited Ledger)</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close="adjustModal">Close ×</button>
+      </div>
+      <form id="adjustForm">
+        <div class="form-grid-2">
+          <div class="field"><label for="adjProductId">Product SKU *</label><select class="select" id="adjProductId" required></select></div>
+          <div class="field">
+            <label for="adjType">Movement Type *</label>
+            <select class="select" id="adjType" required>
+              <option value="Sales Dispatch">Sales Dispatch (-)</option>
+              <option value="Manual Adjustment">Manual Adjustment (+/-)</option>
+              <option value="Stocktake">Stocktake Correction (+/-)</option>
+              <option value="Damage / Write-off">Damage / Write-off (-)</option>
+              <option value="Supplier Return">Supplier Return (-)</option>
+              <option value="PO Receipt">Manual Goods Receipt (+)</option>
+            </select>
+          </div>
+          <div class="field"><label for="adjQty">Quantity Change (Cartons, use - to deduct) *</label><input class="input" id="adjQty" type="number" required placeholder="e.g. -5 or +20"/></div>
+          <div class="field"><label for="adjRef">Reference # (Invoice / PO / Ticket)</label><input class="input" id="adjRef" type="text" placeholder="e.g. INV-2026-0412"/></div>
+          <div class="field"><label for="adjBatch">Batch / Lot #</label><input class="input" id="adjBatch" type="text" placeholder="e.g. LOT-26-12A"/></div>
+          <div class="field"><label for="adjNotes">Reason / Notes *</label><input class="input" id="adjNotes" type="text" required placeholder="e.g. Wholesale dispatch to Melbourne restaurant client"/></div>
+        </div>
+        <div id="adjPreviewBox" style="background:var(--paper-warm); border:1px solid var(--rule); border-radius:6px; padding:10px 14px; margin-bottom:14px; font-size:13px; font-weight:600; color:var(--emerald-dark);">
+          Select a SKU and enter quantity change to preview updated balance.
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" data-close="adjustModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveAdj">Post Stock Movement</button>
+        </div>
+        <div class="status-msg" id="adjFormStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       MODAL 5: NEW / EDIT PURCHASE ORDER
+       ================================================================= -->
+  <div class="modal-bg" id="poModal">
+    <div class="modal-card is-wide">
+      <div class="modal-head">
+        <h2 id="poModalTitle">Create Purchase Order</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close="poModal">Close ×</button>
+      </div>
+      <form id="poForm">
+        <div class="form-grid-4">
+          <div class="field"><label for="poNumber">PO Number *</label><input class="input" id="poNumber" type="text" required/></div>
+          <div class="field"><label for="poSupplierId">Supplier *</label><select class="select" id="poSupplierId" required></select></div>
+          <div class="field"><label for="poOrderDate">Order Date *</label><input class="input" id="poOrderDate" type="date" required/></div>
+          <div class="field"><label for="poExpectedDate">Expected Delivery ETA</label><input class="input" id="poExpectedDate" type="date"/></div>
+          <div class="field">
+            <label for="poStatus">Initial Status</label>
+            <select class="select" id="poStatus">
+              <option value="Draft">Draft</option>
+              <option value="Sent">Sent to Supplier</option>
+              <option value="Confirmed">Confirmed</option>
+            </select>
+          </div>
+          <div class="field"><label for="poFreight">Freight (AUD)</label><input class="input" id="poFreight" type="number" step="0.01" min="0" value="0"/></div>
+          <div class="field" style="display:flex; align-items:center; gap:8px; padding-top:20px;">
+            <input type="checkbox" id="poGst" checked style="width:16px; height:16px;"/>
+            <label for="poGst" style="margin:0;">Apply 10% AU GST</label>
+          </div>
+          <div class="field"><label for="poSupRef">Supplier Quote / Ref</label><input class="input" id="poSupRef" type="text"/></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field"><label for="poDelivery">Delivery Address *</label><input class="input" id="poDelivery" type="text" value="Derrimut Rd, Tarneit VIC 3029, Australia" required/></div>
+          <div class="field"><label for="poNotes">PO Instructions / Delivery Notes</label><input class="input" id="poNotes" type="text" placeholder="Call 0433 283 181 30 mins prior to pallet drop"/></div>
+        </div>
+
+        <div class="section-divider" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Order Line Items (Cartons &amp; Landed Unit Cost AUD)</span>
+          <button type="button" class="btn btn-outline btn-xs" id="btnAddPoLine">+ Add Line Item</button>
+        </div>
+        <div class="table-wrap" style="box-shadow:none; margin-bottom:12px;">
+          <table class="proc-table">
+            <thead>
+              <tr><th style="width:44%;">Product SKU</th><th class="num" style="width:16%;">Cartons</th><th class="num" style="width:20%;">Unit Cost (AUD)</th><th class="num" style="width:14%;">Line Total</th><th style="width:6%;"></th></tr>
+            </thead>
+            <tbody id="poLinesTbody"></tbody>
+          </table>
+        </div>
+        <div id="poTotalsSummary" style="text-align:right; font-size:13.5px; margin-bottom:14px; font-weight:700; color:var(--emerald-dark);">
+          Subtotal: $0.00 · Freight: $0.00 · GST (10%): $0.00 · Grand Total: $0.00 AUD
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" data-close="poModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSavePo">Create Purchase Order</button>
+        </div>
+        <div class="status-msg" id="poFormStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       MODAL 6: AUTO-BUILD REORDER PO WIZARD
+       ================================================================= -->
+  <div class="modal-bg" id="autoPoModal">
+    <div class="modal-card is-wide">
+      <div class="modal-head">
+        <h2>⚡ Auto-Build Replenishment Purchase Orders</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close="autoPoModal">Close ×</button>
+      </div>
+      <p style="font-size:13px; color:var(--quiet); margin-bottom:14px;">
+        Low-stock SKUs (where <strong>Available + On Order ≤ Reorder Point</strong>) are automatically grouped by Preferred Supplier with exact quantities to bring inventory back to <strong>Par Stock</strong>. Adjust any carton quantity before generating Draft POs.
+      </p>
+      <div id="autoPoGroupsWrap"></div>
+      <div class="status-msg" id="autoPoStatus"></div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       MODAL 7: GOODS RECEIVING (PARTIAL OR FULL RECEIPT INTO STOCK)
+       ================================================================= -->
+  <div class="modal-bg" id="receiveModal">
+    <div class="modal-card is-wide">
+      <div class="modal-head">
+        <h2 id="receiveModalTitle">Receive Goods into Warehouse Stock</h2>
+        <button type="button" class="btn btn-outline btn-sm" data-close="receiveModal">Close ×</button>
+      </div>
+      <form id="receiveForm">
+        <input type="hidden" id="recPoId"/>
+        <p id="recPoSummary" style="font-size:13px; color:var(--quiet); margin-bottom:12px;"></p>
+        <div class="table-wrap" style="box-shadow:none; margin-bottom:14px;">
+          <table class="proc-table">
+            <thead>
+              <tr><th>SKU &amp; Product</th><th class="num">Ordered</th><th class="num">Already Rec.</th><th class="num">Remaining</th><th class="num" style="width:120px;">Receive Now</th><th style="width:160px;">Batch / Lot #</th></tr>
+            </thead>
+            <tbody id="receiveLinesTbody"></tbody>
+          </table>
+        </div>
+        <div class="field"><label for="recNotes">Receiving Notes (Docket #, pallet condition, discrepancies)</label><input class="input" id="recNotes" type="text" placeholder="e.g. Received intact on 2 CHEP pallets, delivery docket #88412"/></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" data-close="receiveModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnConfirmReceive">✓ Post Goods Receipt &amp; Increment Stock</button>
+        </div>
+        <div class="status-msg" id="receiveFormStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       MODAL 8: PRINTABLE BRANDED A4 PURCHASE ORDER
+       ================================================================= -->
+  <div class="modal-bg" id="printPoModal">
+    <div class="modal-card is-wide">
+      <div class="modal-head no-print">
+        <h2>Printable A4 Purchase Order</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnTriggerPrintPo">🖨 Print / Save PDF</button>
+          <a class="btn btn-outline btn-sm" id="btnEmailPo" href="#">✉ Email Supplier</a>
+          <a class="btn btn-gold btn-sm" id="btnWhatsappPo" href="#" target="_blank" rel="noopener">💬 WhatsApp Summary</a>
+          <button type="button" class="btn btn-outline btn-sm" data-close="printPoModal">Close ×</button>
+        </div>
+      </div>
+      <div id="poPrintSheet"></div>
+    </div>
+  </div>
+
+  <div id="procToast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/catalog.js?v=20261224d"></script>
+  <script src="../assets/js/procurement.js?v=20261224d"></script>
+</body>
+</html>
