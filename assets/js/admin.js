@@ -244,14 +244,17 @@
       bf.onload = () => {
         if (bf.getAttribute('src') !== 'about:blank' && lb) lb.style.display = 'none';
       };
-      bf.src = 'branding-studio.html?v=20261224b' + (forceReload ? '&t=' + Date.now() : '');
+      bf.src = 'branding-studio.html?v=20261224c' + (forceReload ? '&t=' + Date.now() : '');
       bf.dataset.loaded = '1';
     }
   }
   function switchTab(tabName) {
     document.querySelectorAll('.admin-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.tab === tabName));
     document.querySelectorAll('.admin-panel').forEach((p) => p.classList.toggle('is-active', p.id === `panel-${tabName}`));
-    if (tabName === 'branding') ensureBrandingStudioLoaded(false);
+    if (tabName === 'branding') {
+      ensureBrandingStudioLoaded(false);
+      setTimeout(() => { try { $('brandingStudioFrame')?.contentWindow?.postMessage({ type: 'mgpack:reflow' }, '*'); } catch (_) {} }, 120);
+    }
   }
   $('btnReloadBranding')?.addEventListener('click', () => ensureBrandingStudioLoaded(true));
   $('btnExpandBranding')?.addEventListener('click', () => {
