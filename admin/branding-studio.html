@@ -1,0 +1,3189 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MG. Pack — Color Palette Options, Visiting Card &amp; Letterhead Customizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Lato:wght@400;700;900&family=Lora:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f5f3ef;
+      color: #1f2421;
+      padding: 40px 28px 72px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #ddd7cf;
+      margin-bottom: 26px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #9f7934;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1.1;
+      color: #16382c;
+    }
+    h1 span { color: #b88c3b; }
+    .sub {
+      font-size: 14px;
+      color: #5b6661;
+      margin-top: 8px;
+      max-width: 740px;
+    }
+    .spec-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #16382c;
+      background: #e4eae3;
+      padding: 9px 14px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Live Card & Letterhead Details Editor Panel */
+    .editor-panel {
+      background: #ffffff;
+      border: 1px solid #e2ddd5;
+      border-radius: 12px;
+      padding: 20px 22px 22px;
+      margin-bottom: 32px;
+      box-shadow: 0 6px 20px rgba(22, 34, 28, 0.04);
+    }
+    .editor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .editor-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #16382c;
+      letter-spacing: -0.02em;
+    }
+    .editor-hint {
+      font-size: 12.5px;
+      color: #636b66;
+      margin-top: 2px;
+    }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f4f1ea;
+      border: 1px solid #e2ddd3;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #16382c;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-pill input {
+      width: 15px;
+      height: 15px;
+      accent-color: #16382c;
+      cursor: pointer;
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1020px) { .editor-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px)  { .editor-grid { grid-template-columns: 1fr; } }
+
+    .editor-divider {
+      height: 1px;
+      background: #ece7df;
+      margin: 16px 0 14px;
+    }
+
+    .editor-subgrid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .editor-subgrid { grid-template-columns: 1fr; } }
+
+    .field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: #6c726e;
+      margin-bottom: 5px;
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 8.5px 10px;
+      border-radius: 6px;
+      border: 1px solid #dbd6cc;
+      background: #faf9f6;
+      font-family: inherit;
+      font-size: 13px;
+      color: #1d2622;
+    }
+    .field textarea {
+      resize: vertical;
+      line-height: 1.45;
+      min-height: 84px;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: 2px solid #c69b4b;
+      border-color: #c69b4b;
+      background: #ffffff;
+    }
+    .field input:disabled {
+      opacity: 0.45;
+      background: #eeece6;
+      cursor: not-allowed;
+    }
+    .field-note {
+      font-size: 11px;
+      color: #7c837e;
+      margin-top: 4px;
+    }
+
+    /* Section Headings */
+    .group-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 34px 0 18px;
+      flex-wrap: wrap;
+    }
+    .group-pill {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 5px;
+      background: #16382c;
+      color: #f7f5ee;
+    }
+    .group-pill.alt { background: #3d3835; }
+    .group-pill.boutique { background: #432c40; }
+    .group-desc {
+      font-size: 13px;
+      color: #646a66;
+      font-weight: 600;
+    }
+
+    /* 3-Column Palette Grid (exact color-palettes.html design) */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    @media (max-width: 1020px) { .grid { grid-template-columns: 1fr; } }
+
+    .palette-card {
+      background: #ffffff;
+      border: 1px solid #e2ddd5;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(22, 34, 28, 0.05);
+    }
+    .palette-card.featured {
+      border: 2px solid #c69b4b;
+      box-shadow: 0 12px 30px rgba(22, 56, 44, 0.10);
+    }
+
+    .p-head {
+      padding: 18px 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .p-num {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+    .p-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 2px;
+    }
+    .p-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .p-vibe {
+      padding: 0 20px 14px;
+      font-size: 12.5px;
+      color: #5f6662;
+    }
+
+    /* Swatch Strip */
+    .swatch-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 0 20px 16px;
+      gap: 6px;
+    }
+    .sw { display: flex; flex-direction: column; gap: 4px; }
+    .sw-box {
+      height: 36px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .sw-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #555;
+      text-align: center;
+    }
+    .sw-role { font-size: 9px; color: #888; text-align: center; }
+
+    /* Live Mini Previews */
+    .preview-stage {
+      padding: 16px 20px 18px;
+      background: #f1eee9;
+      border-top: 1px solid #e7e2da;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .mini-logo-bar {
+      border-radius: 7px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .mini-logo-bar svg { width: 100%; max-width: 245px; height: auto; display: block; }
+
+    .mini-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mini-card {
+      aspect-ratio: 90 / 55;
+      border-radius: 5px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+    .mini-card svg { width: 100%; height: 100%; display: block; }
+
+    .p-actions {
+      padding: 12px 14px 15px;
+      background: #ffffff;
+      border-top: 1px solid #ece7df;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 6.5px 8px;
+      border-radius: 5px;
+      border: 1px solid #d8d2c9;
+      background: #faf9f6;
+      color: #242926;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .btn:hover { background: #ece8e0; }
+    .btn.primary { border: none; color: #ffffff; }
+    .btn.print-btn { border-color: #c69b4b; color: #7e5d1f; background: #fcf9f1; }
+    .btn.print-btn:hover { background: #f5edd9; }
+
+    /* A4 Letterhead Studio Section */
+    .letterhead-section {
+      margin-top: 42px;
+      background: #ffffff;
+      border: 1px solid #e2ddd5;
+      border-radius: 12px;
+      padding: 24px 26px 28px;
+      box-shadow: 0 8px 24px rgba(22, 34, 28, 0.05);
+    }
+    .lh-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #ece7df;
+      margin-bottom: 22px;
+    }
+    .lh-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .lh-controls select {
+      padding: 8px 11px;
+      border-radius: 6px;
+      border: 1px solid #dbd6cc;
+      background: #faf9f6;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #16382c;
+    }
+    .lh-stage {
+      background: #ebe7df;
+      border-radius: 10px;
+      padding: 28px 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .lh-sheet {
+      width: 100%;
+      max-width: 620px;
+      aspect-ratio: 210 / 297;
+      background: #ffffff;
+      box-shadow: 0 18px 42px rgba(22, 34, 28, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .lh-sheet svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Flexible Font Size Controls */
+    .size-control-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .size-control-row input[type="range"] {
+      flex: 1;
+      padding: 0;
+      accent-color: #16382c;
+      cursor: pointer;
+    }
+    .size-num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #faf9f6;
+      border: 1px solid #dbd6cc;
+      border-radius: 6px;
+      padding: 0 7px 0 4px;
+    }
+    .size-num-wrap input[type="number"] {
+      width: 50px;
+      border: none;
+      background: transparent;
+      padding: 6px 2px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: right;
+      color: #16382c;
+    }
+    .size-num-wrap input[type="number"]:focus { outline: none; }
+    .size-num-wrap span { font-size: 11.5px; font-weight: 700; color: #6c726e; }
+    .size-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .size-preset-btn {
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: 1px solid #dbd6cc;
+      background: #faf9f6;
+      color: #4f5753;
+      cursor: pointer;
+    }
+    .size-preset-btn.active {
+      background: #16382c;
+      color: #f7f5ee;
+      border-color: #16382c;
+    }
+
+    /* Brand Identity & Social Media Pack Studio */
+    .brandpack-section {
+      margin-top: 34px;
+      background: #ffffff;
+      border: 1px solid #e2ddd5;
+      border-radius: 12px;
+      padding: 24px 26px 28px;
+      box-shadow: 0 8px 24px rgba(22, 34, 28, 0.05);
+    }
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) { .bp-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .bp-grid { grid-template-columns: 1fr; } }
+
+    .bp-tile {
+      background: #f5f3ef;
+      border: 1px solid #e5e0d7;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .bp-tile-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #16382c;
+    }
+    .bp-tile-sub {
+      font-size: 10.5px;
+      color: #6c726e;
+    }
+    .bp-circle {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      border: 2px solid #ffffff;
+    }
+    .bp-circle svg, .bp-square svg, .bp-banner svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .bp-square {
+      width: 92px;
+      height: 92px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+    .bp-banner-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .bp-banner-row { grid-template-columns: 1fr; } }
+    .bp-banner-card {
+      background: #f5f3ef;
+      border: 1px solid #e5e0d7;
+      border-radius: 10px;
+      padding: 14px;
+      min-width: 0;
+    }
+    #bpEmailSig svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .bp-banner {
+      width: 100%;
+      aspect-ratio: 1640 / 624;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      margin-bottom: 8px;
+    }
+    .bp-manifest {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: #faf9f6;
+      border: 1px solid #e7e2d9;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #4f5753;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .bp-manifest { grid-template-columns: 1fr; } }
+    .bp-manifest strong { color: #16382c; display: block; margin-bottom: 3px; font-size: 11.5px; }
+
+    /* Top-Level Studio Navigation Tabs */
+    .main-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 11px 20px;
+      border-radius: 8px;
+      border: 1px solid #dbd6cc;
+      background: #ffffff;
+      color: #4f5753;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #f8f6f1; color: #16382c; }
+    .tab-btn.active {
+      background: #16382c;
+      color: #f7f5ee;
+      border-color: #16382c;
+      box-shadow: 0 6px 18px rgba(22, 56, 44, 0.16);
+    }
+    .tab-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(198, 155, 75, 0.2);
+      color: #9f7934;
+    }
+    .tab-btn.active .tab-badge {
+      background: rgba(226, 195, 126, 0.22);
+      color: #e2c37e;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Australian Tax Invoice Studio */
+    .inv-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) { .inv-layout { grid-template-columns: 1fr; } }
+
+    .inv-card {
+      background: #ffffff;
+      border: 1px solid #e2ddd5;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(22, 34, 28, 0.05);
+    }
+    .inv-section-h {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #9f7934;
+      margin: 18px 0 10px;
+      padding-top: 14px;
+      border-top: 1px solid #ece7df;
+    }
+    .inv-section-h:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+    .inv-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .inv-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .inv-grid-2, .inv-grid-3 { grid-template-columns: 1fr; } }
+
+    .inv-quick-add {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .inv-quick-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #6c726e;
+    }
+    .inv-chip {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 5px;
+      border: 1px solid #dbd6cc;
+      background: #faf9f6;
+      color: #16382c;
+      cursor: pointer;
+    }
+    .inv-chip:hover { background: #eae6dc; }
+
+    .inv-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+    }
+    .inv-items-table th {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #6c726e;
+      text-align: left;
+      padding: 6px 4px;
+      border-bottom: 1px solid #e5e0d7;
+    }
+    .inv-items-table td {
+      padding: 6px 3px;
+      vertical-align: middle;
+      border-bottom: 1px solid #f0ece5;
+    }
+    .inv-items-table input[type="text"],
+    .inv-items-table input[type="number"],
+    .inv-items-table select {
+      width: 100%;
+      padding: 6.5px 7px;
+      border-radius: 5px;
+      border: 1px solid #dbd6cc;
+      background: #faf9f6;
+      font-family: inherit;
+      font-size: 12px;
+      color: #1d2622;
+    }
+    .inv-items-table input[type="number"] { text-align: right; }
+    .inv-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid #e2d4d4;
+      background: #fdf6f6;
+      color: #9e3a3a;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .inv-del-btn:hover { background: #f8e4e4; }
+
+    .inv-totals-bar {
+      background: #f6f4ee;
+      border: 1px solid #e4dfd5;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .inv-total-big {
+      font-size: 18px;
+      font-weight: 800;
+      color: #16382c;
+    }
+    .inv-preview-sticky {
+      position: sticky;
+      top: 20px;
+    }
+    .inv-preview-stage {
+      background: #ebe7df;
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+    .inv-sheet {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 210 / 297;
+      background: #ffffff;
+      box-shadow: 0 18px 42px rgba(22, 34, 28, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .inv-sheet svg { width: 100%; height: 100%; display: block; }
+
+    .print-note {
+      margin-top: 28px;
+      background: #ffffff;
+      border: 1px solid #e2ddd5;
+      border-radius: 10px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: #4f5753;
+    }
+    .print-note strong { color: #16382c; }
+
+    /* Offscreen SVG for exact text measurement across all fonts */
+    #measureSvg {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      width: 1200px;
+      height: 240px;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Print Engine — supports BOTH 90×55mm+3mm Bleed Cards AND A4 (210×297mm) Letterhead */
+    #printMount { display: none; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { padding: 0; background: #ffffff; }
+      .wrap { display: none !important; }
+      #printMount { display: block !important; }
+      .p-sheet {
+        position: relative;
+        width: 108mm;
+        height: 73mm;
+        background: #ffffff;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+      }
+      .p-sheet:last-child { page-break-after: auto; break-after: auto; }
+      .p-bleed { position: absolute; left: 6mm; top: 6mm; width: 96mm; height: 61mm; overflow: hidden; }
+      .p-trim  { position: absolute; left: 3mm; top: 3mm; width: 90mm; height: 55mm; }
+      .p-trim svg { width: 90mm; height: 55mm; display: block; }
+      .crop { position: absolute; background: #1a1a1a; z-index: 20; }
+      .crop-h { height: 0.2mm; width: 4.5mm; }
+      .crop-v { width: 0.2mm; height: 4.5mm; }
+      .tl-h { left: 1mm; top: 9mm; }    .tl-v { left: 9mm; top: 1mm; }
+      .tr-h { right: 1mm; top: 9mm; }   .tr-v { right: 9mm; top: 1mm; }
+      .bl-h { left: 1mm; bottom: 9mm; } .bl-v { left: 9mm; bottom: 1mm; }
+      .br-h { right: 1mm; bottom: 9mm; }.br-v { right: 9mm; bottom: 1mm; }
+
+      .p-letterhead {
+        width: 210mm;
+        height: 297mm;
+        overflow: hidden;
+      }
+      .p-letterhead svg {
+        width: 210mm;
+        height: 297mm;
+        display: block;
+      }
+    }
+  </style>
+  <style id="dynamicPageRule">@page { size: 108mm 73mm; margin: 0; }</style>
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    #mgAdminAuthGate {
+      position: fixed; inset: 0; z-index: 99999; background: #FAF9F5;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      font-family: 'DM Sans', system-ui, sans-serif;
+    }
+    #mgAdminAuthGate .gate-box {
+      max-width: 420px; width: 100%; background: #FFFFFF;
+      border: 1px solid #D9E0DC; border-top: 4px solid #0F4C3A;
+      border-radius: 8px; padding: 28px; text-align: center;
+      box-shadow: 0 12px 32px rgba(9, 50, 38, 0.08);
+    }
+    #mgAdminAuthGate h2 { margin: 0 0 8px; color: #0F4C3A; font-size: 20px; }
+    #mgAdminAuthGate p { margin: 0 0 18px; color: #4A5E57; font-size: 14px; line-height: 1.5; }
+    #mgAdminAuthGate a {
+      display: inline-block; padding: 10px 18px; background: #0F4C3A; color: #FFFFFF;
+      text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 14px;
+    }
+    body.mg-auth-locked > *:not(#mgAdminAuthGate) { visibility: hidden !important; }
+  </style>
+</head>
+<body class="mg-auth-locked">
+  <div id="mgAdminAuthGate">
+    <div class="gate-box">
+      <h2>MG. Pack Admin</h2>
+      <p id="mgAuthGateMsg">Verifying administrator session…</p>
+      <a id="mgAuthGateLink" href="index.html" style="display:none;">Go to Admin Sign In →</a>
+    </div>
+  </div>
+  <script src="../assets/js/catalog.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script>
+    (async function () {
+      try {
+        const c = window.MGPACK_CONFIG;
+        const sb = window.supabase.createClient(c.supabaseUrl, c.supabaseKey);
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) throw new Error('Sign in via the MG. Pack Admin Console to access Branding & Invoice tools.');
+        const { data: adm } = await sb.from('mgpack_admins').select('email').eq('user_id', session.user.id).maybeSingle();
+        if (!adm) throw new Error('This account is not authorised as an MG. Pack administrator.');
+        document.body.classList.remove('mg-auth-locked');
+        document.getElementById('mgAdminAuthGate')?.remove();
+      } catch (e) {
+        const m = document.getElementById('mgAuthGateMsg');
+        const a = document.getElementById('mgAuthGateLink');
+        if (m) m.textContent = (e && e.message) || 'Administrator authentication required.';
+        if (a) a.style.display = 'inline-block';
+      }
+    })();
+  </script>
+  <svg id="measureSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <main class="wrap">
+    <header class="header">
+      <div>
+        <div class="eyebrow">MG. Pack · Brand Color Direction, Card, Letterhead &amp; AU Invoice Studio</div>
+        <h1>Green &amp; <span>Golden</span> + Curated Palette Options</h1>
+        <p class="sub">
+          Nine hospitality-grade palettes applied live to your isometric <strong>MG</strong> box logo, <strong>MG. Pack</strong> wordmark, 90 × 55 mm visiting card, A4 letterhead, social kit, and Australian GST Tax Invoice.
+        </p>
+      </div>
+      <div class="spec-pill">AU Standard · 90 × 55 mm · A4 Letterhead &amp; Tax Invoice</div>
+    </header>
+
+    <!-- TOP-LEVEL TAB SWITCHER -->
+    <nav class="main-tabs" role="tablist" aria-label="Studio Sections">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" id="tabBtnBrand" data-tab="tabBrand">
+        Brand Kit, Cards &amp; Letterhead
+        <span class="tab-badge">9 Themes</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tabBtnInvoice" data-tab="tabInvoice">
+        Tax Invoice Generator
+        <span class="tab-badge">AU / ATO GST</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: BRAND STUDIO (100% EXISTING FEATURES) -->
+    <div id="tabBrand" class="tab-panel active">
+
+    <!-- MANUAL LIVE CARD & LETTERHEAD EDITOR -->
+    <section class="editor-panel" aria-label="Edit Visiting Card and Letterhead Details">
+      <div class="editor-top">
+        <div>
+          <div class="editor-title">Edit Visiting Card &amp; Letterhead Details (Updates All Palettes Live)</div>
+          <div class="editor-hint">Customize Name, Designation, Mobile Numbers, Email, Address, Our Range items, and fonts — all SVG, PNG &amp; PDF exports use your exact choices.</div>
+        </div>
+        <label class="toggle-pill">
+          <input type="checkbox" id="usePerson" checked />
+          Show Name &amp; Designation
+        </label>
+      </div>
+
+      <div class="editor-grid">
+        <div class="field">
+          <label for="inName">Name</label>
+          <input id="inName" type="text" value="Ziaur Rahman, Mohammad" placeholder="e.g. Ziaur Rahman, Mohammad" />
+        </div>
+        <div class="field">
+          <label for="inDesig">Designation</label>
+          <input id="inDesig" type="text" value="Manager" placeholder="e.g. Manager" />
+        </div>
+        <div class="field">
+          <label for="inPhone1">Mobile Number 1</label>
+          <input id="inPhone1" type="text" value="+61 433 283 181" placeholder="+61 4XX XXX XXX" />
+        </div>
+        <div class="field">
+          <label for="inPhone2">Mobile Number 2 (Optional)</label>
+          <input id="inPhone2" type="text" value="" placeholder="Add second mobile number" />
+        </div>
+        <div class="field">
+          <label for="inEmail">Email</label>
+          <input id="inEmail" type="text" value="contact@mgpack.com.au" />
+        </div>
+        <div class="field">
+          <label for="inWeb">Website</label>
+          <input id="inWeb" type="text" value="mgpack.com.au" />
+        </div>
+        <div class="field">
+          <label for="inAddr1">Address Line 1</label>
+          <input id="inAddr1" type="text" value="Derrimut Rd" />
+        </div>
+        <div class="field">
+          <label for="inAddr2">Address Line 2</label>
+          <input id="inAddr2" type="text" value="Tarneit VIC 3029, Australia" />
+        </div>
+      </div>
+
+      <div class="editor-divider"></div>
+
+      <!-- OUR RANGE & FONT SELECTORS -->
+      <div class="editor-subgrid">
+        <div class="field">
+          <label for="inRangeItems">Our Range List (One Item Per Line)</label>
+          <textarea id="inRangeItems" rows="5">Plastic Containers
+Aluminum Foil &amp; Trays
+Food-Handling Gloves
+Cling Wrap
+Others..</textarea>
+          <div class="field-note">Supports 1–6 lines; updates both the Visiting Card and A4 Letterhead footer live.</div>
+        </div>
+
+        <div class="field">
+          <label for="inRangeTitle">Range Section Heading</label>
+          <input id="inRangeTitle" type="text" value="OUR RANGE" />
+          <div style="height:10px;"></div>
+          <label for="inLogoFont">Font for &ldquo;MG. Pack&rdquo; Name</label>
+          <select id="inLogoFont"></select>
+          <div style="height:10px;"></div>
+          <label for="inLogoSizeNum">&ldquo;MG. Pack&rdquo; Font Size (Any Size %)</label>
+          <div class="size-control-row">
+            <input id="inLogoSizeRange" type="range" min="50" max="160" step="1" value="115" aria-label="MG Pack Font Size Slider" />
+            <div class="size-num-wrap">
+              <input id="inLogoSizeNum" type="number" min="40" max="200" step="1" value="115" aria-label="MG Pack Font Size Percent" />
+              <span>%</span>
+            </div>
+          </div>
+          <div class="size-presets" id="logoSizePresets">
+            <button type="button" class="size-preset-btn" data-size="70">70%</button>
+            <button type="button" class="size-preset-btn" data-size="80">XS 80%</button>
+            <button type="button" class="size-preset-btn" data-size="90">S 90%</button>
+            <button type="button" class="size-preset-btn" data-size="100">M 100%</button>
+            <button type="button" class="size-preset-btn active" data-size="115">L 115%</button>
+            <button type="button" class="size-preset-btn" data-size="130">XL 130%</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inCardFont">Font for Business Card &amp; Letterhead Details</label>
+          <select id="inCardFont"></select>
+          <div class="field-note" style="margin-top:8px;">Applies to Name, Designation, Contact details, Our Range, and taglines across all 9 palettes &amp; letterhead.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROUP 1: GREEN & GOLDEN -->
+    <div class="group-title">
+      <span class="group-pill">Green &amp; Golden Collection</span>
+      <span class="group-desc">Three hospitality green shades paired with metallic-friendly gold accents</span>
+    </div>
+    <section class="grid" id="greenGrid"></section>
+
+    <!-- GROUP 2: EXECUTIVE & CULINARY -->
+    <div class="group-title">
+      <span class="group-pill alt">Executive &amp; Culinary Options</span>
+      <span class="group-desc">Dependable B2B navy, modern espresso charcoal, and fine-dining burgundy with gold</span>
+    </div>
+    <section class="grid" id="otherGrid"></section>
+
+    <!-- GROUP 3: SIGNATURE & BOUTIQUE -->
+    <div class="group-title">
+      <span class="group-pill boutique">Boutique &amp; Original Site Options</span>
+      <span class="group-desc">Deep coastal teal, matte obsidian black, and the original mgpack.com.au aubergine palette</span>
+    </div>
+    <section class="grid" id="boutiqueGrid"></section>
+
+    <!-- A4 LETTERHEAD LIVE STUDIO -->
+    <section class="letterhead-section" id="letterheadSection" aria-label="A4 Letterhead Preview and Export">
+      <div class="lh-top">
+        <div>
+          <div class="eyebrow" style="margin-bottom:4px;">Print-Ready A4 Stationery (210 × 297 mm · 300 DPI)</div>
+          <h2 style="font-size:22px;font-weight:800;letter-spacing:-0.03em;color:#16382c;">Company Letterhead</h2>
+          <p style="font-size:13px;color:#5f6662;margin-top:3px;">Automatically pulls your Name, Designation, Mobile Numbers, Email, Website, Address, Our Range, and selected Fonts.</p>
+        </div>
+        <div class="lh-controls">
+          <select id="lhPaletteSelect" aria-label="Select Letterhead Palette"></select>
+          <button class="btn primary" style="background:#16382c;" id="dlLhSvg" type="button">Letterhead SVG ↓</button>
+          <button class="btn" id="dlLhDocx" type="button">Word (.docx) ↓</button>
+          <button class="btn" id="dlLhPng" type="button">300 DPI PNG ↓</button>
+          <button class="btn print-btn" id="printLhPdf" type="button">Print A4 PDF</button>
+        </div>
+      </div>
+      <div class="lh-stage">
+        <div class="lh-sheet" id="lhPreviewMount"></div>
+      </div>
+    </section>
+
+    <!-- BRAND IDENTITY & SOCIAL MEDIA LOGO PACK -->
+    <section class="brandpack-section" id="brandPackSection" aria-label="Brand Identity and Social Media Logo Pack">
+      <div class="lh-top">
+        <div>
+          <div class="eyebrow" style="margin-bottom:4px;">Complete Downloadable Brand Kit (.ZIP)</div>
+          <h2 style="font-size:22px;font-weight:800;letter-spacing:-0.03em;color:#16382c;">Brand Identity &amp; Social Media Logo Pack</h2>
+          <p style="font-size:13px;color:#5f6662;margin-top:3px;">Includes high-resolution logos, Favicons (16–512 px), WhatsApp Profile, Instagram, Facebook, LinkedIn, YouTube, X, TikTok, Google Business, Print Stationery, Word Letterhead &amp; Brand Guidelines.</p>
+        </div>
+        <div class="lh-controls">
+          <select id="bpPaletteSelect" aria-label="Select Brand Pack Palette"></select>
+          <button class="btn primary" style="background:#16382c;padding:9px 14px;font-size:12px;" id="dlBrandPackZip" type="button">Download Brand Identity &amp; Logo Pack (.zip) ↓</button>
+          <button class="btn" id="dlBrandGuideHtml" type="button">Brand Guide HTML ↓</button>
+        </div>
+      </div>
+
+      <div class="bp-grid">
+        <div class="bp-tile">
+          <div class="bp-circle" id="bpWhatsappDark"></div>
+          <div class="bp-tile-title">WhatsApp Business Profile</div>
+          <div class="bp-tile-sub">800 × 800 px (Dark &amp; Light)</div>
+        </div>
+        <div class="bp-tile">
+          <div class="bp-circle" id="bpInstagram"></div>
+          <div class="bp-tile-title">Instagram / TikTok / X</div>
+          <div class="bp-tile-sub">1080 × 1080 &amp; 800 × 800 px</div>
+        </div>
+        <div class="bp-tile">
+          <div class="bp-square" id="bpFavicon"></div>
+          <div class="bp-tile-title">Favicon &amp; App Icons</div>
+          <div class="bp-tile-sub">SVG + 16, 32, 48, 180, 192, 512 px</div>
+        </div>
+        <div class="bp-tile">
+          <div class="bp-square" id="bpStacked"></div>
+          <div class="bp-tile-title">Stacked Logo &amp; LinkedIn</div>
+          <div class="bp-tile-sub">SVG + 2000 px &amp; 800 px PNG</div>
+        </div>
+      </div>
+
+      <div class="bp-banner-row">
+        <div class="bp-banner-card">
+          <div class="bp-banner" id="bpSocialCover"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="bp-tile-title">Facebook · LinkedIn · YouTube · X · Google Cover Banners</span>
+            <span class="bp-tile-sub">1640×624 · 1584×396 · 2560×1440 · 1500×500</span>
+          </div>
+        </div>
+        <div class="bp-banner-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="bp-tile-title" style="margin-bottom:6px;">Email Signature &amp; Brand Sheet</div>
+            <div style="border-radius:6px;overflow:hidden;border:1px solid #e2ddd5;margin-bottom:8px;" id="bpEmailSig"></div>
+          </div>
+          <div class="bp-tile-sub">Includes <code>MG-Pack-Brand-Identity-Guidelines.html</code> + <code>brand-tokens.json</code> with exact HEX, RGB, typography &amp; usage rules.</div>
+        </div>
+      </div>
+
+      <div class="bp-manifest">
+        <div>
+          <strong>01-Logos &amp; 02-Favicons (12 files)</strong>
+          Icon Color/White (SVG + 2000px PNG), Horizontal Light/Dark (SVG + 3000px PNG), Stacked, <code>favicon.svg</code>, 16/32/48/180/192/512px PNGs.
+        </div>
+        <div>
+          <strong>03-Social-Media (15 PNGs)</strong>
+          WhatsApp Dark &amp; Light (800²), Instagram (1080²), Facebook Profile &amp; Cover, LinkedIn Profile &amp; Banner, YouTube Profile &amp; Banner, X Profile &amp; Header, TikTok, Google Business &amp; Email Signature.
+        </div>
+        <div>
+          <strong>04-Stationery &amp; 05-Guidelines (6 files)</strong>
+          96×61mm Bleed Front/Back Card SVGs, A4 Letterhead SVG + editable Word <code>.docx</code>, full Brand Identity Guidelines HTML &amp; JSON tokens.
+        </div>
+      </div>
+    </section>
+
+    <div class="print-note">
+      <div>
+        <strong>Print-Ready Exports:</strong> Clicking <strong>Logo SVG ↓</strong> downloads <strong>two separate high-resolution vector files</strong> (1. Logo Mark only, 2. Logo + Name lockup). Card <strong>Front ↓</strong> &amp; <strong>Back ↓</strong> export at exact <strong>96 × 61 mm</strong> (90 × 55 mm + 3 mm bleed), and <strong>Print PDF</strong> includes crop marks.
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#9f7934;">300 DPI Vector · AU Standard</div>
+    </div>
+    </div><!-- /#tabBrand -->
+
+    <!-- TAB 2: AUSTRALIAN STANDARD TAX INVOICE GENERATOR -->
+    <div id="tabInvoice" class="tab-panel" aria-label="Australian Tax Invoice Generator">
+      <div class="inv-layout">
+        <!-- LEFT: INVOICE BUILDER FORM -->
+        <section class="inv-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <div class="eyebrow" style="margin-bottom:2px;">ATO Compliant · AUD &amp; 10% GST</div>
+              <h2 style="font-size:20px;font-weight:800;color:#16382c;letter-spacing:-0.03em;">Australian Tax Invoice Builder</h2>
+            </div>
+            <div class="field" style="min-width:210px;">
+              <label for="invPaletteSelect">Brand Theme</label>
+              <select id="invPaletteSelect"></select>
+            </div>
+          </div>
+
+          <div class="inv-section-h">1. Seller &amp; Invoice Details</div>
+          <div class="inv-grid-3">
+            <div class="field">
+              <label for="invDocType">Document Type</label>
+              <select id="invDocType">
+                <option value="TAX INVOICE" selected>TAX INVOICE</option>
+                <option value="INVOICE">INVOICE</option>
+                <option value="QUOTATION">QUOTATION</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="invAbn">Seller ABN (AU)</label>
+              <input id="invAbn" type="text" value="XX XXX XXX XXX" placeholder="e.g. 12 345 678 901" />
+            </div>
+            <div class="field">
+              <label for="invNumber">Invoice Number</label>
+              <input id="invNumber" type="text" value="INV-2026-0001" />
+            </div>
+            <div class="field">
+              <label for="invDate">Issue Date</label>
+              <input id="invDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="invDueDate">Due Date</label>
+              <input id="invDueDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="invPo">PO / Reference (Opt.)</label>
+              <input id="invPo" type="text" value="" placeholder="e.g. PO-1042" />
+            </div>
+          </div>
+
+          <div class="inv-section-h">2. Bill To (Customer Details)</div>
+          <div class="inv-grid-2">
+            <div class="field">
+              <label for="invCustName">Customer / Business Name</label>
+              <input id="invCustName" type="text" value="Melbourne Bistro Pty Ltd" />
+            </div>
+            <div class="field">
+              <label for="invCustAbn">Customer ABN (Required ≥ $1,000)</label>
+              <input id="invCustAbn" type="text" value="" placeholder="Optional ABN" />
+            </div>
+            <div class="field">
+              <label for="invCustContact">Contact Person / Phone / Email</label>
+              <input id="invCustContact" type="text" value="Accounts · accounts@melbournebistro.com.au" />
+            </div>
+            <div class="field">
+              <label for="invCustAddr">Billing / Delivery Address</label>
+              <input id="invCustAddr" type="text" value="120 Collins St, Melbourne VIC 3000" />
+            </div>
+          </div>
+
+          <div class="inv-section-h">3. Products, Qty, Unit Price &amp; GST (10% AU)</div>
+          <div class="inv-grid-2" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="invGstMode">GST Pricing Mode (ATO)</label>
+              <select id="invGstMode">
+                <option value="excl" selected>Prices Exclude GST (+10% GST added)</option>
+                <option value="incl">Prices Include GST (10% GST included)</option>
+                <option value="none">No GST (0% — Not GST Registered)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="invDelivery">Delivery / Freight (AUD $)</label>
+              <input id="invDelivery" type="number" min="0" step="0.01" value="0.00" />
+            </div>
+          </div>
+
+          <div class="inv-quick-add">
+            <span class="inv-quick-label">Quick Add:</span>
+            <button type="button" class="inv-chip" data-quick="Plastic Takeaway Containers 750ml (500/ctn)|Carton|48.00">+ Plastic Containers</button>
+            <button type="button" class="inv-chip" data-quick="Aluminum Foil Trays &amp; Rolls (200/ctn)|Carton|55.00">+ Foil &amp; Trays</button>
+            <button type="button" class="inv-chip" data-quick="Food-Handling Nitrile Gloves (1000/ctn)|Carton|42.00">+ Gloves</button>
+            <button type="button" class="inv-chip" data-quick="Commercial Kitchen Cling Wrap 45cm×600m|Roll|24.00">+ Cling Wrap</button>
+          </div>
+
+          <table class="inv-items-table">
+            <thead>
+              <tr>
+                <th style="width:40%;">Product / Description</th>
+                <th style="width:12%;text-align:right;">Qty</th>
+                <th style="width:15%;">Unit</th>
+                <th style="width:17%;text-align:right;">Price ($)</th>
+                <th style="width:9%;text-align:center;">GST</th>
+                <th style="width:7%;"></th>
+              </tr>
+            </thead>
+            <tbody id="invItemsBody"></tbody>
+          </table>
+
+          <button type="button" class="btn primary" style="background:#16382c;" id="invAddRowBtn">+ Add Product Line</button>
+
+          <div class="inv-totals-bar">
+            <div>
+              <span style="color:#6c726e;">Subtotal (Excl. GST):</span> <strong id="invSummarySub">$0.00</strong>
+              &nbsp;&nbsp;|&nbsp;&nbsp;
+              <span style="color:#6c726e;">GST (10%):</span> <strong id="invSummaryGst">$0.00</strong>
+            </div>
+            <div class="inv-total-big">Total AUD: <span id="invSummaryTot">$0.00</span></div>
+          </div>
+
+          <div class="inv-section-h">4. Australian EFT Payment Details &amp; Notes</div>
+          <div class="inv-grid-3">
+            <div class="field">
+              <label for="invBankName">Account Name</label>
+              <input id="invBankName" type="text" value="MG Pack Pty Ltd" />
+            </div>
+            <div class="field">
+              <label for="invBankBsb">BSB</label>
+              <input id="invBankBsb" type="text" value="063-000" placeholder="XXX-XXX" />
+            </div>
+            <div class="field">
+              <label for="invBankAcc">Account Number</label>
+              <input id="invBankAcc" type="text" value="1234 5678" placeholder="XXXX XXXX" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="invNotes">Payment Terms / Notes</label>
+            <input id="invNotes" type="text" value="Payment due within 14 days. Please quote the invoice number as your EFT reference. Thank you for your business." />
+          </div>
+        </section>
+
+        <!-- RIGHT: LIVE A4 INVOICE PREVIEW & PRINT EXPORTS -->
+        <section class="inv-card inv-preview-sticky">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div class="eyebrow" style="margin-bottom:2px;">Live A4 Preview (210 × 297 mm)</div>
+              <div style="font-size:15px;font-weight:800;color:#16382c;">Print-Ready Tax Invoice</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn primary" style="background:#16382c;" id="invPrintPdf">Print / Save A4 PDF</button>
+              <button type="button" class="btn" id="invDlSvg">SVG ↓</button>
+              <button type="button" class="btn" id="invDlPng">300 DPI PNG ↓</button>
+            </div>
+          </div>
+          <div class="inv-preview-stage">
+            <div class="inv-sheet" id="invPreviewMount"></div>
+          </div>
+        </section>
+      </div>
+    </div><!-- /#tabInvoice -->
+  </main>
+
+  <!-- Dynamic Print Mount -->
+  <div id="printMount"></div>
+
+  <script>
+    const GOOGLE_FONTS_IMPORT = "<![CDATA[@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Lato:wght@400;700;900&family=Lora:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap');]]>";
+
+    const FONT_OPTIONS = [
+      { id: 'official',     label: 'Segoe UI (Official Brand Font)',   stack: "'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif", mgWeight: 700, packWeight: 600, trackMg: -1.8, trackPack: -1.1, isVectorDefault: true },
+      { id: 'manrope',      label: 'Manrope (Modern Geometric)',       stack: "'Manrope', 'Segoe UI', -apple-system, sans-serif",          mgWeight: 700, packWeight: 500, trackMg: -1.8, trackPack: -1.4 },
+      { id: 'montserrat',   label: 'Montserrat (Clean Geometric)',     stack: "'Montserrat', 'Century Gothic', 'Segoe UI', sans-serif",    mgWeight: 600, packWeight: 500, trackMg: -1.5, trackPack: -1.0 },
+      { id: 'jakarta',      label: 'Plus Jakarta Sans (Warm Modern)',  stack: "'Plus Jakarta Sans', 'Segoe UI', sans-serif",               mgWeight: 700, packWeight: 500, trackMg: -1.8, trackPack: -1.2 },
+      { id: 'poppins',      label: 'Poppins (Geometric Friendly)',     stack: "'Poppins', 'Century Gothic', sans-serif",                   mgWeight: 600, packWeight: 500, trackMg: -1.4, trackPack: -1.0 },
+      { id: 'dmsans',       label: 'DM Sans (Editorial Minimal)',      stack: "'DM Sans', 'Segoe UI', sans-serif",                         mgWeight: 700, packWeight: 500, trackMg: -2.0, trackPack: -1.4 },
+      { id: 'outfit',       label: 'Outfit (Packaging Geometric)',     stack: "'Outfit', 'Century Gothic', sans-serif",                    mgWeight: 600, packWeight: 400, trackMg: -1.2, trackPack: -0.8 },
+      { id: 'inter',        label: 'Inter (Crisp Neutral Sans)',       stack: "'Inter', 'Segoe UI', Arial, sans-serif",                    mgWeight: 700, packWeight: 500, trackMg: -2.0, trackPack: -1.4 },
+      { id: 'lato',         label: 'Lato (Humanist Clean)',            stack: "'Lato', 'Gill Sans MT', 'Trebuchet MS', sans-serif",        mgWeight: 700, packWeight: 400, trackMg: -1.0, trackPack: -0.6 },
+      { id: 'playfair',     label: 'Playfair Display (Luxury Serif)',  stack: "'Playfair Display', 'Garamond', Georgia, serif",            mgWeight: 700, packWeight: 500, trackMg: -0.6, trackPack: -0.4 },
+      { id: 'lora',         label: 'Lora (Warm Hospitality Serif)',    stack: "'Lora', 'Palatino Linotype', Georgia, serif",               mgWeight: 700, packWeight: 500, trackMg: -0.5, trackPack: -0.3 }
+    ];
+
+    // Exact Pure-Vector Outlines of "MG" (Segoe UI Bold) & "Pack" (Segoe UI Semibold) at 100px em-size
+    // Guarantees 100% identical letterforms & G-dot alignment on UI, SVG, PNG, PDF, and Word .docx on every device
+    const OFFICIAL_MG_PATH = "M87.79 107.91 L72.22 107.91 L72.22 66.02 C72.22 61.49 72.41 56.49 72.8 51.03 L72.41 51.03 C71.6 55.32 70.87 58.41 70.21 60.3 L53.81 107.91 L40.92 107.91 L24.22 60.79 C23.76 59.52 23.03 56.27 22.02 51.03 L21.58 51.03 C22.01 57.93 22.22 63.98 22.22 69.19 L22.22 107.91 L8.01 107.91 L8.01 37.89 L31.1 37.89 L45.41 79.39 C46.55 82.71 47.38 86.05 47.9 89.4 L48.19 89.4 C49.07 85.53 50 82.16 50.98 79.3 L65.28 37.89 L87.79 37.89 Z M157.98 103.22 C151.15 107.16 142.65 109.13 132.49 109.13 C121.23 109.13 112.35 106.01 105.86 99.78 C99.36 93.55 96.12 84.96 96.12 74.02 C96.12 63.02 99.66 54.05 106.76 47.12 C113.86 40.19 123.3 36.72 135.08 36.72 C142.5 36.72 149.05 37.74 154.71 39.79 L154.71 54.59 C149.31 51.46 142.7 49.9 134.89 49.9 C128.34 49.9 123.01 52.03 118.89 56.27 C114.78 60.52 112.72 66.19 112.72 73.29 C112.72 80.49 114.57 86.05 118.26 89.99 C121.95 93.93 126.94 95.9 133.23 95.9 C137 95.9 140 95.36 142.21 94.29 L142.21 80.62 L128.2 80.62 L128.2 68.02 L157.98 68.02 Z";
+    const OFFICIAL_PACK_PATH = "M20.21 82.52 L20.21 107.91 L8.64 107.91 L8.64 37.89 L29.88 37.89 C37.92 37.89 44.16 39.76 48.58 43.51 C53.01 47.25 55.22 52.52 55.22 59.33 C55.22 66.13 52.91 71.7 48.29 76.03 C43.67 80.35 37.42 82.52 29.54 82.52 Z M20.21 47.46 L20.21 73.05 L27.73 73.05 C32.71 73.05 36.51 71.89 39.11 69.58 C41.72 67.27 43.02 64.01 43.02 59.81 C43.02 51.58 38.23 47.46 28.66 47.46 Z M102.4 107.91 L91.41 107.91 L91.41 100.1 L91.22 100.1 C87.77 106.09 82.71 109.08 76.03 109.08 C71.12 109.08 67.27 107.75 64.48 105.08 C61.7 102.41 60.31 98.88 60.31 94.48 C60.31 85.04 65.75 79.54 76.62 77.98 L91.46 75.88 C91.46 68.75 88.08 65.19 81.31 65.19 C75.35 65.19 69.98 67.24 65.19 71.34 L65.19 61.43 C70.47 58.3 76.55 56.74 83.45 56.74 C96.08 56.74 102.4 62.96 102.4 75.39 Z M91.46 83.35 L80.96 84.81 C77.71 85.24 75.26 86.03 73.62 87.18 C71.97 88.34 71.15 90.36 71.15 93.26 C71.15 95.38 71.91 97.11 73.42 98.46 C74.93 99.81 76.96 100.49 79.5 100.49 C82.95 100.49 85.81 99.28 88.07 96.85 C90.33 94.43 91.46 91.37 91.46 87.7 Z M150.21 105.62 C146.2 107.93 141.47 109.08 136 109.08 C128.58 109.08 122.59 106.76 118.03 102.12 C113.47 97.49 111.19 91.47 111.19 84.08 C111.19 75.85 113.64 69.23 118.54 64.23 C123.44 59.24 129.99 56.74 138.2 56.74 C142.75 56.74 146.77 57.54 150.26 59.13 L150.26 69.68 C146.77 67.07 143.06 65.77 139.12 65.77 C134.34 65.77 130.42 67.39 127.36 70.63 C124.3 73.87 122.77 78.11 122.77 83.35 C122.77 88.53 124.21 92.61 127.09 95.61 C129.97 98.6 133.83 100.1 138.69 100.1 C142.75 100.1 146.6 98.65 150.21 95.75 Z M205 107.91 L190.64 107.91 L171.21 83.89 L171.02 83.89 L171.02 107.91 L159.64 107.91 L159.64 33.89 L171.02 33.89 L171.02 80.81 L171.21 80.81 L189.57 57.91 L203.19 57.91 L182.54 82.03 Z";
+
+    const PALETTES = [
+      // GROUP 1: GREEN & GOLDEN (3)
+      {
+        group: 'green', featured: true, id: 'forest-gold', num: 'Option 01',
+        name: 'Forest & Burnished Gold', badge: 'Recommended',
+        vibe: 'Eco-luxury hospitality. Deep botanical green with rich burnished gold — timeless, sustainable, and crisp for food packaging.',
+        primary: '#16382C', primaryLight: '#214A3B', primaryDark: '#102A21',
+        accent: '#C69B4B', accentText: '#AD843A', accentLight: '#E2C37E',
+        paper: '#F7F5EE', tint: '#E4EAE3', quiet: '#5E6F68', itemText: '#233F34',
+        ruleDark: '#2D5244', ruleLight: '#DCD9CE'
+      },
+      {
+        group: 'green', featured: false, id: 'emerald-champagne', num: 'Option 02',
+        name: 'Emerald & Champagne Gold', badge: 'Fresh Prestige',
+        vibe: 'Vibrant, clean commercial kitchen freshness balanced with bright champagne gold and crisp alabaster surfaces.',
+        primary: '#0F4C3A', primaryLight: '#175E49', primaryDark: '#0A3A2B',
+        accent: '#C9A23F', accentText: '#A88329', accentLight: '#EAD286',
+        paper: '#FAF9F5', tint: '#E4EFEA', quiet: '#566E66', itemText: '#1C483B',
+        ruleDark: '#256651', ruleLight: '#DBE2DD'
+      },
+      {
+        group: 'green', featured: false, id: 'olive-brass', num: 'Option 03',
+        name: 'Deep Olive & Antique Brass', badge: 'Artisan Culinary',
+        vibe: 'Warm organic bistro & deli feel. Pairs effortlessly with kraft takeaway boxes, uncoated paper stock, and brass foil.',
+        primary: '#2F3B28', primaryLight: '#3D4B34', primaryDark: '#232C1D',
+        accent: '#B98D46', accentText: '#9D7533', accentLight: '#DFC28C',
+        paper: '#F8F5EC', tint: '#EAE6D9', quiet: '#676C5C', itemText: '#3A4633',
+        ruleDark: '#4B5942', ruleLight: '#DFD9CA'
+      },
+
+      // GROUP 2: EXECUTIVE & CULINARY (3)
+      {
+        group: 'other', featured: false, id: 'navy-gold', num: 'Option 04',
+        name: 'Midnight Navy & Warm Gold', badge: 'Executive B2B',
+        vibe: 'High-trust commercial wholesale authority. Sharp contrast, ultra-legible contact hierarchy, classic gold detail.',
+        primary: '#17273D', primaryLight: '#223652', primaryDark: '#101C2D',
+        accent: '#C89B4F', accentText: '#AA8039', accentLight: '#E4C68B',
+        paper: '#F8F7F4', tint: '#E3E8EE', quiet: '#5D6B7B', itemText: '#25374E',
+        ruleDark: '#2E435F', ruleLight: '#DADEE3'
+      },
+      {
+        group: 'other', featured: false, id: 'espresso-copper', num: 'Option 05',
+        name: 'Espresso Charcoal & Copper Gold', badge: 'Modern Kitchen',
+        vibe: 'Contemporary chef-led aesthetic. Matte charcoal-black presence with warm copper-gold accents inspired by kitchenware.',
+        primary: '#24201E', primaryLight: '#322D2A', primaryDark: '#191615',
+        accent: '#C4834D', accentText: '#A96C3A', accentLight: '#E2B68E',
+        paper: '#F7F5F2', tint: '#ECE4DE', quiet: '#6E6662', itemText: '#36302D',
+        ruleDark: '#443D39', ruleLight: '#DFD9D2'
+      },
+      {
+        group: 'other', featured: false, id: 'burgundy-gold', num: 'Option 06',
+        name: 'Fine-Dining Burgundy & Gold', badge: 'Elevated Wine',
+        vibe: 'Rich hospitality wine-burgundy paired with luminous champagne gold for upscale dining & catering suppliers.',
+        primary: '#4A1E2D', primaryLight: '#5C283A', primaryDark: '#381521',
+        accent: '#C79F59', accentText: '#A8823E', accentLight: '#E3C78F',
+        paper: '#F9F6F2', tint: '#EDE0E3', quiet: '#756268', itemText: '#542A38',
+        ruleDark: '#6B3B4B', ruleLight: '#E1D7D9'
+      },
+
+      // GROUP 3: BOUTIQUE & ORIGINAL SITE (3)
+      {
+        group: 'boutique', featured: false, id: 'teal-gold', num: 'Option 07',
+        name: 'Deep Teal & Brushed Gold', badge: 'Coastal Modern',
+        vibe: 'Refined deep teal-green with brushed gold — fresh, distinctive, and memorable across hospitality venues.',
+        primary: '#113C42', primaryLight: '#1B4E56', primaryDark: '#0B2B30',
+        accent: '#C89E4C', accentText: '#A98135', accentLight: '#E3C685',
+        paper: '#F7F8F6', tint: '#E2ECEC', quiet: '#596F72', itemText: '#1F4B51',
+        ruleDark: '#275960', ruleLight: '#D8E1E1'
+      },
+      {
+        group: 'boutique', featured: false, id: 'obsidian-gold', num: 'Option 08',
+        name: 'Matte Obsidian & Satin Gold', badge: 'Luxury Minimal',
+        vibe: 'Ultra-clean matte black stock paired with warm satin gold and crisp ivory — bold, timeless, unmistakable.',
+        primary: '#18191B', primaryLight: '#26282C', primaryDark: '#101113',
+        accent: '#C9A24B', accentText: '#A78232', accentLight: '#E4C782',
+        paper: '#F8F7F4', tint: '#EAE8E3', quiet: '#646669', itemText: '#2A2C2F',
+        ruleDark: '#36383C', ruleLight: '#DFDDD8'
+      },
+      {
+        group: 'boutique', featured: false, id: 'site-original', num: 'Option 09',
+        name: 'Original Aubergine & Copper', badge: 'mgpack.com.au',
+        vibe: 'Matches mgpack.com.au’s live website palette directly — deep aubergine, warm copper, and paper white.',
+        primary: '#432C40', primaryLight: '#52374F', primaryDark: '#342131',
+        accent: '#AE7959', accentText: '#9D6A4B', accentLight: '#D9B6A0',
+        paper: '#F8F6F3', tint: '#E8D9DC', quiet: '#756B71', itemText: '#4F394C',
+        ruleDark: '#63485F', ruleLight: '#E2D8DC'
+      }
+    ];
+
+    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    // Exact Vectorized Isometric MG Box Logo
+    // Native visual bounds: x: 31..382 (width = 351), y: 33..412 (height = 379, vertical center = 222.5)
+    const LOGO_X0 = 31, LOGO_W = 351, LOGO_Y_CENTER = 222.5;
+    function buildMgBoxLogoPaths(topColor, bodyColor) {
+      return `
+        <path d="M206.5 33 L372 117 L299.5 154 L134 70 Z" fill="${topColor}"/>
+        <path d="M114 80 L279.5 164 L206.5 202 L41 117 Z" fill="${topColor}"/>
+        <path d="M382 130 L382 169 L264 229 Q248 237 248 256 L248 334 L214 351 L214 252 C214 224 228 206 258 191 L382 130 Z" fill="${bodyColor}"/>
+        <path d="M31 130 L82 156 C103 167 115 180 119 196 C128 188 145 188 164 198 C186 210 199 225 199 250 L199 375 L336 305 Q349 298 349 283 L349 262 L283 296 L283 258 L382 207 L382 284 C382 311 369 327 346 339 L206.5 412 L165 390 L165 250 C165 234 156 223 144 217 C136 213 131 218 131 232 L131 372 L98 355 L98 214 C98 198 89 187 77 181 C69 177 64 182 64 196 L64 336 L31 319 Z" fill="${bodyColor}"/>
+      `;
+    }
+
+    // Place the MG Box Logo so its visual left edge = targetX and visual vertical center = targetCenterY
+    function placeLogoMark(targetX, targetCenterY, scale, topColor, bodyColor) {
+      const tx = +(targetX - LOGO_X0 * scale).toFixed(2);
+      const ty = +(targetCenterY - LOGO_Y_CENTER * scale).toFixed(2);
+      return `<g transform="translate(${tx}, ${ty}) scale(${scale})">${buildMgBoxLogoPaths(topColor, bodyColor)}</g>`;
+    }
+
+    function measureTextWidth(text, fontFamily, fontWeight, fontSize, letterSpacing) {
+      const svg = document.getElementById('measureSvg');
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('font-family', fontFamily);
+      t.setAttribute('font-weight', String(fontWeight));
+      t.setAttribute('font-size', String(fontSize));
+      t.setAttribute('letter-spacing', String(letterSpacing));
+      t.textContent = text;
+      svg.appendChild(t);
+      const w = t.getComputedTextLength();
+      svg.removeChild(t);
+      return w;
+    }
+
+    function getFontById(id) {
+      return FONT_OPTIONS.find(f => f.id === id) || FONT_OPTIONS[0];
+    }
+
+    // Build "MG. Pack" wordmark:
+    // - For Official Brand Font ('official'): renders exact pure-vector Bezier paths (100% identical across UI, SVG, PNG, PDF & Word!)
+    // - For any other selected font: measures exact width dynamically & aligns dot onto bottom-right of 'G'
+    function buildWordmarkSvg(x, baselineY, fontSize, textColor, dotColor, logoFont) {
+      if (logoFont.isVectorDefault) {
+        const s = +(fontSize / 100).toFixed(4);
+        // Native MG starts at x=8.01, baseline y=107.91; shift so visual left=x and baseline=baselineY
+        const tx = +(x - 8.01 * s).toFixed(2);
+        const ty = +(baselineY - 107.91 * s).toFixed(2);
+        const totalWidth = +(387.0 * s).toFixed(2);
+        const visualCenterY = +(baselineY - fontSize * 0.356).toFixed(2);
+        const markup = `
+        <g transform="translate(${tx}, ${ty}) scale(${s})">
+          <path d="${OFFICIAL_MG_PATH}" fill="${textColor}"/>
+          <rect x="151.5" y="92.8" width="15.8" height="15.8" rx="0.8" fill="${dotColor}"/>
+          <g transform="translate(190, 0)"><path d="${OFFICIAL_PACK_PATH}" fill="${textColor}"/></g>
+        </g>`;
+        return { markup, totalWidth, visualCenterY };
+      }
+
+      const trackMg = (logoFont.trackMg * (fontSize / 72)).toFixed(2);
+      const trackPack = (logoFont.trackPack * (fontSize / 72)).toFixed(2);
+      const mgWidth = measureTextWidth('MG', logoFont.stack, logoFont.mgWeight, fontSize, trackMg);
+      const dotSize = +(fontSize * 0.158).toFixed(2);
+      // Overlap bottom-right edge of 'G' cleanly (matching official reference image)
+      const dotX = +(x + mgWidth - dotSize * 0.42).toFixed(2);
+      const dotY = +(baselineY - dotSize + fontSize * 0.008).toFixed(2);
+      const packX = +(dotX + dotSize + fontSize * 0.28).toFixed(2);
+      const packWidth = measureTextWidth('Pack', logoFont.stack, logoFont.packWeight, fontSize, trackPack);
+      const totalWidth = +(packX + packWidth - x).toFixed(2);
+      const visualCenterY = +(baselineY - fontSize * 0.356).toFixed(2);
+
+      const markup = `
+        <text x="${x}" y="${baselineY}" font-family="${logoFont.stack}" font-weight="${logoFont.mgWeight}" font-size="${fontSize}" letter-spacing="${trackMg}" fill="${textColor}">MG</text>
+        <rect x="${dotX}" y="${dotY}" width="${dotSize}" height="${dotSize}" rx="0.6" fill="${dotColor}"/>
+        <text x="${packX}" y="${baselineY}" font-family="${logoFont.stack}" font-weight="${logoFont.packWeight}" font-size="${fontSize}" letter-spacing="${trackPack}" fill="${textColor}">Pack</text>
+      `;
+      return { markup, totalWidth, visualCenterY };
+    }
+
+    function getDetails() {
+      const rangeRaw = document.getElementById('inRangeItems').value || '';
+      const rangeItems = rangeRaw
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 6);
+
+      return {
+        usePerson: document.getElementById('usePerson').checked,
+        name:   document.getElementById('inName').value.trim(),
+        desig:  document.getElementById('inDesig').value.trim(),
+        phone1: document.getElementById('inPhone1').value.trim(),
+        phone2: document.getElementById('inPhone2').value.trim(),
+        email:  document.getElementById('inEmail').value.trim(),
+        web:    document.getElementById('inWeb').value.trim(),
+        addr1:  document.getElementById('inAddr1').value.trim(),
+        addr2:  document.getElementById('inAddr2').value.trim(),
+        rangeTitle: document.getElementById('inRangeTitle').value.trim() || 'OUR RANGE',
+        rangeItems: rangeItems.length ? rangeItems : ['Plastic Containers'],
+        logoFont: getFontById(document.getElementById('inLogoFont').value),
+        logoSizeScale: Math.max(0.4, Math.min(2.0, (parseFloat(document.getElementById('inLogoSizeNum').value) || 115) / 100)),
+        cardFont: getFontById(document.getElementById('inCardFont').value)
+      };
+    }
+
+    // A. STANDALONE LOGO MARK ONLY (High-Res 300 DPI Print-Ready Vector, Transparent Background)
+    function buildLogoMarkOnlySvg(p, reversed = false) {
+      const topC = reversed ? p.accentLight : p.accent;
+      const bodyC = reversed ? p.paper : p.primary;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 374 404" width="3000" height="3240" shape-rendering="geometricPrecision">
+  <title>MG. Pack — Company Logo Mark Only (${esc(p.name)})</title>
+  ${buildMgBoxLogoPaths(topC, bodyC)}
+</svg>`;
+    }
+
+    // Apple Design Standard lockup geometry with +20% larger company logo icon:
+    //   - Prominent symbol presence: boxH = 2.064 * capH (+20% over 1.72 * capH)
+    //   - Generous Apple optical clear-space: gap = 0.26 * fontSize
+    //   - Optical vertical alignment centered cleanly with MG. Pack cap height
+    function computeRefLockup(fontSize) {
+      const capH = fontSize * 0.725;
+      const scale = +((2.064 * capH) / 379).toFixed(4);
+      const logoVisualW = +(LOGO_W * scale).toFixed(2);
+      const gap = +(fontSize * 0.26).toFixed(2);
+      return { scale, logoVisualW, gap, centerOffsetFromBaseline: +(fontSize * 0.345).toFixed(2) };
+    }
+
+    // B. LOGO + NAME LOCKUP (20% Larger Icon + Apple Clear-Space Alignment, 300 DPI Print-Ready Vector)
+    function buildPrimaryLogoSvg(p, d, forDownload = false, darkMode = false) {
+      const baseFontSize = 74;
+      const fontSize = +(baseFontSize * d.logoSizeScale).toFixed(1);
+      const ref = computeRefLockup(baseFontSize);
+      const logoX = 28;
+      const logoCenterY = 86;
+      const baselineY = +(logoCenterY + fontSize * 0.345).toFixed(2);
+      const textX = +(logoX + ref.logoVisualW + ref.gap).toFixed(2);
+      const textColor = darkMode ? p.paper : p.primary;
+      const dotColor  = darkMode ? p.accentLight : p.accent;
+      const subColor  = darkMode ? p.accentLight : p.quiet;
+      const wm = buildWordmarkSvg(textX, baselineY, fontSize, textColor, dotColor, d.logoFont);
+
+      const styleBlock = forDownload ? `<defs><style>${GOOGLE_FONTS_IMPORT}</style></defs>` : '';
+      const bgRect = darkMode
+        ? `<rect width="660" height="178" fill="${p.primary}"/>`
+        : (forDownload ? '' : `<rect width="660" height="178" fill="${p.paper}"/>`);
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 178" width="3960" height="1068" shape-rendering="geometricPrecision">
+  ${styleBlock}
+  ${bgRect}
+  ${placeLogoMark(logoX, logoCenterY, ref.scale, dotColor, textColor)}
+  ${wm.markup}
+  <text x="${+(textX + 2).toFixed(2)}" y="${Math.max(138, Math.round(baselineY + 32))}" font-family="${d.cardFont.stack}" font-weight="700" font-size="11.2" letter-spacing="3.2" fill="${subColor}">RESTAURANT PACKAGING &amp; KITCHEN SUPPLIES</text>
+</svg>`;
+    }
+
+    // C. FRONT CARD (Apple-aligned Logo + MG. Pack centered dead-centre on the card!)
+    function buildFrontCardSvg(p, d, withBleed = false) {
+      const web = esc(d.web || 'mgpack.com.au');
+      const clipId = `fc_${p.id}_${withBleed ? 'b' : 't'}`;
+
+      const centerY = 248;
+      const baseFontSize = 84;
+      const fontSize = +(baseFontSize * d.logoSizeScale).toFixed(1);
+      const ref = computeRefLockup(baseFontSize);
+      const textBaselineY = +(centerY + fontSize * 0.345).toFixed(2);
+      const logoCenterY = centerY;
+      const wmMeasure = buildWordmarkSvg(0, textBaselineY, fontSize, p.paper, p.accentLight, d.logoFont);
+      const totalVisualW = ref.logoVisualW + ref.gap + wmMeasure.totalWidth;
+      const lockupLeftX = +((900 - totalVisualW) / 2).toFixed(2);
+      const textStartX = +(lockupLeftX + ref.logoVisualW + ref.gap).toFixed(2);
+      const wmPositioned = buildWordmarkSvg(textStartX, textBaselineY, fontSize, p.paper, p.accentLight, d.logoFont);
+
+      const innerContent = `
+    <rect width="900" height="550" fill="${p.primary}"/>
+    <path d="M580 -40 L940 -40 L940 340 L760 175 L580 340 Z" fill="${p.primaryLight}" opacity="0.55"/>
+    <path d="M640 550 L900 320 L900 550 Z" fill="${p.primaryDark}" opacity="0.72"/>
+
+    <!-- Centered & Reference-Aligned Company Logo + MG. Pack -->
+    ${placeLogoMark(lockupLeftX, logoCenterY, ref.scale, p.accentLight, p.paper)}
+    ${wmPositioned.markup}
+
+    <line x1="72" y1="446" x2="828" y2="446" stroke="${p.ruleDark}" stroke-width="1.2"/>
+    <text x="72" y="488" font-family="${d.cardFont.stack}" font-weight="500" font-size="19" letter-spacing="-0.2">
+      <tspan fill="${p.paper}">Good food. </tspan>
+      <tspan fill="${p.accentLight}">Great packaging.</tspan>
+    </text>
+    <text x="828" y="488" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="600" font-size="16" letter-spacing="1.2" fill="${p.accentLight}">${web}</text>`;
+
+      if (withBleed) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 960 610" width="96mm" height="61mm" shape-rendering="geometricPrecision">
+  <defs><style>${GOOGLE_FONTS_IMPORT}</style></defs>
+  <rect x="-30" y="-30" width="960" height="610" fill="${p.primary}"/>
+  <g>${innerContent}</g>
+</svg>`;
+      }
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" width="90mm" height="55mm" shape-rendering="geometricPrecision">
+  <defs><clipPath id="${clipId}"><rect width="900" height="550"/></clipPath></defs>
+  <g clip-path="url(#${clipId})">${innerContent}</g>
+</svg>`;
+    }
+
+    // D. BACK CARD (Aligned header logo + MG. Pack, Name & Designation, Bare Contact Icons, Editable Our Range)
+    function buildBackCardSvg(p, d, withBleed = false) {
+      const name  = esc(d.name || 'Your Name');
+      const desig = esc(d.desig);
+      const phone1 = esc(d.phone1);
+      const phone2 = esc(d.phone2);
+      const email = esc(d.email);
+      const web   = esc(d.web || 'mgpack.com.au');
+      const addr1 = esc(d.addr1);
+      const addr2 = esc(d.addr2);
+      const rangeTitle = esc(d.rangeTitle);
+
+      // Header lockup using Apple clear-space alignment (+20% icon) + selectable MG. Pack font size
+      const hdrBaseSize = 33;
+      const hdrFontSize = +(hdrBaseSize * d.logoSizeScale).toFixed(1);
+      const hdrRef = computeRefLockup(hdrBaseSize);
+      const hdrScale = hdrRef.scale;
+      const hdrCenterY = 74;
+      const hdrBaselineY = +(hdrCenterY + hdrFontSize * 0.345).toFixed(2);
+      const wm = buildWordmarkSvg(+(68 + hdrRef.logoVisualW + hdrRef.gap).toFixed(2), hdrBaselineY, hdrFontSize, p.primary, p.accent, d.logoFont);
+
+      const headingBlock = d.usePerson
+        ? `<text x="68" y="182" font-family="${d.cardFont.stack}" font-weight="800" font-size="28" letter-spacing="-0.6" fill="${p.primary}">${name}</text>
+           <text x="68" y="210" font-family="${d.cardFont.stack}" font-weight="600" font-size="15" letter-spacing="0.2" fill="${p.accentText}">${desig}</text>`
+        : `<text x="68" y="184" font-family="${d.cardFont.stack}" font-weight="800" font-size="25" letter-spacing="-0.5" fill="${p.primary}">Sales &amp; Kitchen Supply</text>
+           <text x="68" y="210" font-family="${d.cardFont.stack}" font-weight="500" font-size="14.5" fill="${p.quiet}">Everyday hospitality essentials</text>`;
+
+      const phoneBlock = phone2
+        ? `<text x="38" y="5" font-weight="600" font-size="15.5" fill="${p.primary}">${phone1}</text>
+           <text x="38" y="27" font-weight="500" font-size="15" fill="${p.primary}">${phone2}</text>`
+        : `<text x="38" y="16" font-weight="600" font-size="16" fill="${p.primary}">${phone1}</text>`;
+
+      const yEmail = phone2 ? 58 : 42;
+      const yWeb   = phone2 ? 100 : 84;
+      const yAddr  = phone2 ? 142 : 126;
+
+      const count = d.rangeItems.length;
+      const itemStep = count <= 4 ? 36 : (count === 5 ? 30 : 25.5);
+      const itemSize = count <= 4 ? 15.5 : (count === 5 ? 14.8 : 13.8);
+      const rangeItemsMarkup = d.rangeItems
+        .map((item, idx) => `<text x="0" y="${+(idx * itemStep).toFixed(1)}">${esc(item)}</text>`)
+        .join('\n    ');
+
+      const innerContent = `
+  <rect width="900" height="550" fill="${p.paper}"/>
+
+  <!-- Aligned Compact Header Logo + MG. Pack -->
+  ${placeLogoMark(68, hdrCenterY, hdrScale, p.accent, p.primary)}
+  ${wm.markup}
+  <text x="832" y="80" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="600" font-size="12" letter-spacing="1.8" fill="${p.quiet}">RESTAURANT PACKAGING &amp; SUPPLIES</text>
+  <line x1="68" y1="120" x2="832" y2="120" stroke="${p.ruleLight}" stroke-width="1.1"/>
+
+  ${headingBlock}
+
+  <!-- Contact List with Clean Bare Thin-Stroke Icons -->
+  <g transform="translate(68, 266)" font-family="${d.cardFont.stack}">
+    <g transform="translate(0, 0)">
+      <path d="M4.2 2.5 C4.2 2.5 6.4 2.5 7 3.8 L8.3 6.7 C8.7 7.6 8.3 8.5 7.5 9 L6.4 9.8 C7.4 11.9 9.1 13.6 11.2 14.6 L12 13.5 C12.5 12.7 13.4 12.3 14.3 12.7 L17.2 14 C18.5 14.6 18.5 16.8 18.5 16.8 C18.5 18.2 17.4 19.3 16 19.3 C8.7 19.3 1.7 12.3 1.7 5 C1.7 3.6 2.8 2.5 4.2 2.5 Z" fill="none" stroke="${p.accentText}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+      ${phoneBlock}
+    </g>
+
+    <g transform="translate(0, ${yEmail})">
+      <rect x="1.5" y="3.5" width="17.5" height="13" rx="2" fill="none" stroke="${p.accentText}" stroke-width="1.75"/>
+      <path d="M2.2 4.8 L10.25 11.2 L18.3 4.8" fill="none" stroke="${p.accentText}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="38" y="15.5" font-weight="500" font-size="16" fill="${p.primary}">${email}</text>
+    </g>
+
+    <g transform="translate(0, ${yWeb})">
+      <circle cx="10.25" cy="10.25" r="8.5" fill="none" stroke="${p.accentText}" stroke-width="1.7"/>
+      <ellipse cx="10.25" cy="10.25" rx="3.9" ry="8.5" fill="none" stroke="${p.accentText}" stroke-width="1.5"/>
+      <line x1="1.75" y1="10.25" x2="18.75" y2="10.25" stroke="${p.accentText}" stroke-width="1.5"/>
+      <text x="38" y="15.5" font-weight="500" font-size="16" fill="${p.primary}">${web}</text>
+    </g>
+
+    <g transform="translate(0, ${yAddr})">
+      <path d="M10.25 19.2 C10.25 19.2 16.8 13.4 16.8 8.2 C16.8 4.6 13.9 1.7 10.25 1.7 C6.6 1.7 3.7 4.6 3.7 8.2 C3.7 13.4 10.25 19.2 10.25 19.2 Z" fill="none" stroke="${p.accentText}" stroke-width="1.75" stroke-linejoin="round"/>
+      <circle cx="10.25" cy="8.2" r="2.3" fill="${p.accentText}"/>
+      <text x="38" y="12" font-weight="500" font-size="15.5" fill="${p.primary}">${addr1}</text>
+      <text x="38" y="34" font-weight="500" font-size="14.5" fill="${p.quiet}">${addr2}</text>
+    </g>
+  </g>
+
+  <line x1="564" y1="162" x2="564" y2="466" stroke="${p.ruleLight}" stroke-width="1.1"/>
+
+  <text x="602" y="180" font-family="${d.cardFont.stack}" font-weight="700" font-size="11.5" letter-spacing="2.6" fill="${p.accentText}">${rangeTitle}</text>
+  <g transform="translate(602, 224)" font-family="${d.cardFont.stack}" font-weight="600" font-size="${itemSize}" fill="${p.itemText}">
+    ${rangeItemsMarkup}
+  </g>
+  <line x1="602" y1="386" x2="642" y2="386" stroke="${p.accent}" stroke-width="1.5"/>
+  <text x="602" y="422" font-family="${d.cardFont.stack}" font-weight="500" font-size="13.5" fill="${p.quiet}">The essentials behind</text>
+  <text x="602" y="444" font-family="${d.cardFont.stack}" font-weight="500" font-size="13.5" fill="${p.quiet}">every great service.</text>`;
+
+      if (withBleed) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 960 610" width="96mm" height="61mm" shape-rendering="geometricPrecision">
+  <defs><style>${GOOGLE_FONTS_IMPORT}</style></defs>
+  <rect x="-30" y="-30" width="960" height="610" fill="${p.paper}"/>
+  <g>${innerContent}</g>
+</svg>`;
+      }
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" width="90mm" height="55mm" shape-rendering="geometricPrecision">
+  ${innerContent}
+</svg>`;
+    }
+
+    // E. PRINT-READY A4 LETTERHEAD (210 × 297 mm, 300 DPI Vector, synced to all editable fields)
+    function buildLetterheadSvg(p, d, forDownload = false) {
+      const name   = esc(d.name || 'Your Name');
+      const desig  = esc(d.desig);
+      const phone1 = esc(d.phone1);
+      const phone2 = esc(d.phone2);
+      const email  = esc(d.email);
+      const web    = esc(d.web || 'mgpack.com.au');
+      const addr1  = esc(d.addr1);
+      const addr2  = esc(d.addr2);
+      const fullAddr = [addr1, addr2].filter(Boolean).join(', ');
+      const phonesInline = [phone1, phone2].filter(Boolean).join('  ·  ');
+      const rangeInline = d.rangeItems.map(esc).join('   ·   ');
+
+      // Header aligned logo + MG. Pack (+20% icon) + selectable font size (A4 width 2100, margins 170)
+      const lhBaseSize = 114;
+      const lhFontSize = +(lhBaseSize * d.logoSizeScale).toFixed(1);
+      const lhRef = computeRefLockup(lhBaseSize);
+      const lhScale = lhRef.scale;
+      const lhCenterY = 230;
+      const lhBaselineY = +(lhCenterY + lhFontSize * 0.345).toFixed(2);
+      const lhTextX = +(170 + lhRef.logoVisualW + lhRef.gap).toFixed(2);
+      const wm = buildWordmarkSvg(lhTextX, lhBaselineY, lhFontSize, p.primary, p.accent, d.logoFont);
+
+      const senderLine = d.usePerson
+        ? `<text x="1930" y="182" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="800" font-size="34" fill="${p.primary}">${name}</text>
+           <text x="1930" y="218" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="600" font-size="23" fill="${p.accentText}">${desig}</text>`
+        : `<text x="1930" y="196" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="700" font-size="26" letter-spacing="1.5" fill="${p.primary}">HOSPITALITY PACKAGING</text>
+           <text x="1930" y="226" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="500" font-size="21" fill="${p.quiet}">Trade &amp; Kitchen Supplies</text>`;
+
+      const styleBlock = forDownload ? `<defs><style>${GOOGLE_FONTS_IMPORT}</style></defs>` : '';
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 2970" width="210mm" height="297mm" shape-rendering="geometricPrecision">
+  ${styleBlock}
+  <!-- Clean A4 White Stock -->
+  <rect width="2100" height="2970" fill="#FFFFFF"/>
+
+  <!-- Subtle Top Edge Brand Bar -->
+  <rect x="0" y="0" width="1440" height="26" fill="${p.primary}"/>
+  <rect x="1440" y="0" width="660" height="26" fill="${p.accent}"/>
+
+  <!-- Header Left: Aligned Logo Mark + MG. Pack + Descriptor -->
+  ${placeLogoMark(170, lhCenterY, lhScale, p.accent, p.primary)}
+  ${wm.markup}
+  <text x="${+(lhTextX + 3).toFixed(1)}" y="302" font-family="${d.cardFont.stack}" font-weight="700" font-size="19.5" letter-spacing="5" fill="${p.quiet}">RESTAURANT PACKAGING &amp; KITCHEN SUPPLIES</text>
+
+  <!-- Header Right: Live Editable Contact Details -->
+  ${senderLine}
+  <text x="1930" y="264" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="600" font-size="24" fill="${p.primary}">${phonesInline}</text>
+  <text x="1930" y="298" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="500" font-size="23" fill="${p.quiet}">${email}   ·   ${web}</text>
+
+  <!-- Header Divider Rule -->
+  <line x1="170" y1="376" x2="1930" y2="376" stroke="${p.ruleLight}" stroke-width="2.5"/>
+  <rect x="170" y="373" width="160" height="6" rx="3" fill="${p.accent}"/>
+
+  <!-- Whisper-Subtle Centered Stationery Watermark (3.5% opacity, print-safe) -->
+  <g opacity="0.035">
+    ${placeLogoMark(640, 1520, 2.34, p.accent, p.primary)}
+  </g>
+
+  <!-- Footer Band -->
+  <rect x="0" y="2670" width="2100" height="276" fill="${p.paper}"/>
+  <line x1="170" y1="2670" x2="1930" y2="2670" stroke="${p.ruleLight}" stroke-width="2"/>
+
+  <!-- Footer Row 1: Editable Our Range Strip -->
+  <text x="1050" y="2742" text-anchor="middle" font-family="${d.cardFont.stack}" font-weight="700" font-size="21" letter-spacing="2.8" fill="${p.accentText}">${esc(d.rangeTitle)}</text>
+  <text x="1050" y="2786" text-anchor="middle" font-family="${d.cardFont.stack}" font-weight="600" font-size="24" fill="${p.itemText}">${rangeInline}</text>
+
+  <!-- Footer Row 2: Editable Address + Tagline -->
+  <line x1="170" y1="2824" x2="1930" y2="2824" stroke="${p.ruleLight}" stroke-width="1.5"/>
+  <text x="170" y="2880" font-family="${d.cardFont.stack}" font-weight="500" font-size="23" fill="${p.primary}">${fullAddr}</text>
+  <text x="1930" y="2880" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="600" font-size="23">
+    <tspan fill="${p.primary}">Good food. </tspan>
+    <tspan fill="${p.accentText}">Great packaging.</tspan>
+  </text>
+
+  <!-- Bottom Edge Brand Bar -->
+  <rect x="0" y="2946" width="1440" height="24" fill="${p.primary}"/>
+  <rect x="1440" y="2946" width="660" height="24" fill="${p.accent}"/>
+</svg>`;
+    }
+
+    function downloadSvg(content, filename) {
+      const blob = new Blob([content], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // Download BOTH Logo Mark Only AND Logo + Name Lockup separately on clicking Logo SVG
+    function downloadLogoPair(p) {
+      const d = getDetails();
+      downloadSvg(buildLogoMarkOnlySvg(p), `mgpack-logo-only-${p.id}-300dpi.svg`);
+      setTimeout(() => {
+        downloadSvg(buildPrimaryLogoSvg(p, d, true), `mgpack-logo-and-name-${p.id}-300dpi.svg`);
+      }, 220);
+    }
+
+    // High-Res 300 DPI PNG Export (A4 = 2480 × 3508 px)
+    function downloadSvgAsPng(svgMarkup, widthPx, heightPx, filename) {
+      const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = widthPx;
+        canvas.height = heightPx;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, widthPx, heightPx);
+        ctx.drawImage(img, 0, 0, widthPx, heightPx);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(pngBlob => {
+          const pngUrl = URL.createObjectURL(pngBlob);
+          const a = document.createElement('a');
+          a.href = pngUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+        }, 'image/png', 1.0);
+      };
+      img.src = url;
+    }
+
+    // Minimal standards-compliant ZIP (STORE method 0) builder for native .docx Word export
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        c ^= bytes[i];
+        for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1));
+      }
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildZipBlob(entries) {
+      const enc = new TextEncoder();
+      const parts = [];
+      const central = [];
+      let offset = 0;
+
+      entries.forEach(({ name, data }) => {
+        const nameBytes = enc.encode(name);
+        const content = data instanceof Uint8Array ? data : enc.encode(data);
+        const crc = crc32(content);
+        const size = content.length;
+
+        const lfh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lfh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x5421, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        lfh.set(nameBytes, 30);
+
+        parts.push(lfh, content);
+
+        const cdh = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(cdh.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x5421, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        cdh.set(nameBytes, 46);
+        central.push(cdh);
+
+        offset += lfh.length + content.length;
+      });
+
+      const cdSize = central.reduce((s, a) => s + a.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...parts, ...central, eocd], {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
+    }
+
+    // Inline WOFF2 Google Font embedder so canvas PNG & Word .docx exports render the exact chosen Google Font (e.g. DM Sans)
+    const embeddedFontCache = {};
+    async function getInlineFontStyle(fontIds) {
+      const unique = [...new Set(fontIds.filter(id => id && id !== 'official'))];
+      if (!unique.length) return '';
+      const key = unique.sort().join(',');
+      if (key in embeddedFontCache) return embeddedFontCache[key];
+      const familyMap = {
+        dmsans: 'DM+Sans:wght@400;500;600;700',
+        manrope: 'Manrope:wght@400;500;600;700;800',
+        montserrat: 'Montserrat:wght@400;500;600;700;800',
+        jakarta: 'Plus+Jakarta+Sans:wght@400;500;600;700;800',
+        poppins: 'Poppins:wght@400;500;600;700;800',
+        outfit: 'Outfit:wght@400;500;600;700;800',
+        inter: 'Inter:wght@400;500;600;700;800',
+        lato: 'Lato:wght@400;700;900',
+        playfair: 'Playfair+Display:wght@500;600;700;800',
+        lora: 'Lora:wght@500;600;700'
+      };
+      const params = unique.map(id => familyMap[id]).filter(Boolean).map(q => 'family=' + q).join('&');
+      if (!params) return '';
+      try {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return '';
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), 1800);
+        const res = await fetch('https://fonts.googleapis.com/css2?' + params + '&display=swap', { signal: ac.signal });
+        clearTimeout(timer);
+        if (!res.ok) return '';
+        let css = await res.text();
+        const urls = [...new Set([...css.matchAll(/url\((https:\/\/[^)]+\.woff2)\)/g)].map(m => m[1]))];
+        await Promise.all(urls.map(async u => {
+          try {
+            const ac2 = new AbortController();
+            const t2 = setTimeout(() => ac2.abort(), 1800);
+            const fr = await fetch(u, { signal: ac2.signal });
+            clearTimeout(t2);
+            if (!fr.ok) return;
+            const buf = new Uint8Array(await fr.arrayBuffer());
+            let bin = '';
+            for (let i = 0; i < buf.length; i += 8192) {
+              bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+            }
+            css = css.split(u).join('data:font/woff2;base64,' + btoa(bin));
+          } catch (_) {}
+        }));
+        const wrapped = `<defs><style><![CDATA[${css}]]></style></defs>`;
+        embeddedFontCache[key] = wrapped;
+        return wrapped;
+      } catch (_) {
+        embeddedFontCache[key] = '';
+        return '';
+      }
+    }
+
+    async function renderSvgToPngBytes(svgMarkup, widthPx, heightPx, bgColor = null, fontIds = []) {
+      let markup = svgMarkup;
+      if (fontIds && fontIds.length) {
+        const inlineFonts = await getInlineFontStyle(fontIds);
+        if (inlineFonts) {
+          markup = markup.replace(/(<svg[^>]*>)/, '$1' + inlineFonts);
+        }
+      }
+      return new Promise((resolve, reject) => {
+        const blob = new Blob([markup], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = widthPx;
+          canvas.height = heightPx;
+          const ctx = canvas.getContext('2d');
+          if (bgColor) {
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, widthPx, heightPx);
+          } else {
+            ctx.clearRect(0, 0, widthPx, heightPx);
+          }
+          ctx.drawImage(img, 0, 0, widthPx, heightPx);
+          URL.revokeObjectURL(url);
+          try {
+            const dataUrl = canvas.toDataURL('image/png');
+            const b64 = dataUrl.split(',')[1];
+            const bin = atob(b64);
+            const out = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+            resolve(out);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      });
+    }
+
+    // F. BRAND IDENTITY & SOCIAL MEDIA SVG GENERATORS
+    function buildFaviconSvg(p) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" shape-rendering="geometricPrecision">
+  <rect width="512" height="512" rx="108" fill="${p.primary}"/>
+  ${placeLogoMark(92, 256, 0.935, p.accentLight, p.paper)}
+</svg>`;
+    }
+
+    function buildSocialAvatarSvg(p, d, mode = 'dark', includeWordmark = false) {
+      const bg = mode === 'dark' ? p.primary : p.paper;
+      const topC = mode === 'dark' ? p.accentLight : p.accent;
+      const bodyC = mode === 'dark' ? p.paper : p.primary;
+      const dotC = mode === 'dark' ? p.accentLight : p.accent;
+      const textC = mode === 'dark' ? p.paper : p.primary;
+
+      if (!includeWordmark) {
+        // Circle-safe centered iconic mark (WhatsApp / Instagram / TikTok / X)
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" shape-rendering="geometricPrecision">
+  <rect width="800" height="800" fill="${bg}"/>
+  <circle cx="400" cy="400" r="356" fill="none" stroke="${topC}" stroke-opacity="0.22" stroke-width="6"/>
+  ${placeLogoMark(200, 400, 1.14, topC, bodyC)}
+</svg>`;
+      }
+
+      // Stacked Logo + MG. Pack (circle-safe for WhatsApp Business, LinkedIn, Stickers)
+      const wmSize = +(106 * d.logoSizeScale).toFixed(1);
+      const wmMeasure = buildWordmarkSvg(0, 0, wmSize, textC, dotC, d.logoFont);
+      const wmX = +((800 - wmMeasure.totalWidth) / 2).toFixed(2);
+      const wm = buildWordmarkSvg(wmX, 616, wmSize, textC, dotC, d.logoFont);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" shape-rendering="geometricPrecision">
+  <rect width="800" height="800" fill="${bg}"/>
+  ${placeLogoMark(242, 310, 0.90, topC, bodyC)}
+  ${wm.markup}
+  <text x="400" y="672" text-anchor="middle" font-family="${d.cardFont.stack}" font-weight="700" font-size="18" letter-spacing="5.5" fill="${mode === 'dark' ? p.accentLight : p.quiet}">RESTAURANT PACKAGING</text>
+</svg>`;
+    }
+
+    function buildStackedLogoSvg(p, d, forDownload = false) {
+      const wmSize = +(92 * d.logoSizeScale).toFixed(1);
+      const wmMeasure = buildWordmarkSvg(0, 0, wmSize, p.primary, p.accent, d.logoFont);
+      const wmX = +((800 - wmMeasure.totalWidth) / 2).toFixed(2);
+      const wm = buildWordmarkSvg(wmX, 588, wmSize, p.primary, p.accent, d.logoFont);
+      const styleBlock = forDownload ? `<defs><style>${GOOGLE_FONTS_IMPORT}</style></defs>` : '';
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="2000" height="2000" shape-rendering="geometricPrecision">
+  ${styleBlock}
+  <rect width="800" height="800" fill="${p.paper}"/>
+  ${placeLogoMark(232, 286, 0.955, p.accent, p.primary)}
+  ${wm.markup}
+  <line x1="330" y1="628" x2="470" y2="628" stroke="${p.accent}" stroke-width="4" stroke-linecap="round"/>
+  <text x="400" y="676" text-anchor="middle" font-family="${d.cardFont.stack}" font-weight="700" font-size="18" letter-spacing="5" fill="${p.quiet}">RESTAURANT PACKAGING &amp; KITCHEN SUPPLIES</text>
+</svg>`;
+    }
+
+    function buildSocialBannerSvg(p, d, width, height) {
+      const web = esc(d.web || 'mgpack.com.au');
+      const phone = esc(d.phone1 || '+61 433 283 181');
+      const clipId = `bn_${p.id}_${width}_${height}`;
+      // Compute proportional lockup inside banner safe-zone
+      const baseFs = Math.round(Math.min(width * 0.068, height * 0.22));
+      const fontSize = +(baseFs * d.logoSizeScale).toFixed(1);
+      const ref = computeRefLockup(baseFs);
+      const centerY = Math.round(height * 0.44);
+      const textBaseY = +(centerY + fontSize * 0.345).toFixed(2);
+      const wmMeasure = buildWordmarkSvg(0, textBaseY, fontSize, p.paper, p.accentLight, d.logoFont);
+      const totalW = ref.logoVisualW + ref.gap + wmMeasure.totalWidth;
+      const startX = +((width - totalW) / 2).toFixed(2);
+      const wm = buildWordmarkSvg(+(startX + ref.logoVisualW + ref.gap).toFixed(2), textBaseY, fontSize, p.paper, p.accentLight, d.logoFont);
+      const tagSize = Math.max(16, Math.round(height * 0.046));
+      const subSize = Math.max(13, Math.round(height * 0.032));
+      const tagY = Math.round(height * 0.74);
+      const subY = Math.round(height * 0.85);
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" shape-rendering="geometricPrecision">
+  <defs><clipPath id="${clipId}"><rect width="${width}" height="${height}"/></clipPath></defs>
+  <g clip-path="url(#${clipId})">
+    <rect width="${width}" height="${height}" fill="${p.primary}"/>
+    <path d="M${Math.round(width*0.64)} ${-Math.round(height*0.1)} L${Math.round(width*1.04)} ${-Math.round(height*0.1)} L${Math.round(width*1.04)} ${Math.round(height*0.65)} L${Math.round(width*0.84)} ${Math.round(height*0.32)} L${Math.round(width*0.64)} ${Math.round(height*0.65)} Z" fill="${p.primaryLight}" opacity="0.52"/>
+    <path d="M${Math.round(width*0.70)} ${height} L${width} ${Math.round(height*0.56)} L${width} ${height} Z" fill="${p.primaryDark}" opacity="0.72"/>
+    ${placeLogoMark(startX, centerY, ref.scale, p.accentLight, p.paper)}
+    ${wm.markup}
+    <text x="${Math.round(width/2)}" y="${tagY}" text-anchor="middle" font-family="${d.cardFont.stack}" font-weight="600" font-size="${tagSize}">
+      <tspan fill="${p.paper}">Good food. </tspan>
+      <tspan fill="${p.accentLight}">Great packaging.</tspan>
+    </text>
+    <text x="${Math.round(width/2)}" y="${subY}" text-anchor="middle" font-family="${d.cardFont.stack}" font-weight="600" font-size="${subSize}" letter-spacing="2.2" fill="${p.accentLight}">${web}   ·   ${phone}</text>
+  </g>
+</svg>`;
+    }
+
+    function buildEmailSignatureSvg(p, d) {
+      const name = esc(d.usePerson ? (d.name || 'Your Name') : 'MG. Pack Sales Team');
+      const role = esc(d.usePerson ? d.desig : 'Restaurant Packaging & Kitchen Supplies');
+      const phones = esc([d.phone1, d.phone2].filter(Boolean).join(' · '));
+      const email = esc(d.email);
+      const web = esc(d.web || 'mgpack.com.au');
+      const baseFs = 30;
+      const fs = +(baseFs * d.logoSizeScale).toFixed(1);
+      const ref = computeRefLockup(baseFs);
+      const wm = buildWordmarkSvg(+(24 + ref.logoVisualW + ref.gap).toFixed(2), +(58 + fs * 0.345).toFixed(2), fs, p.primary, p.accent, d.logoFont);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 160" width="1200" height="320" shape-rendering="geometricPrecision">
+  <rect width="600" height="160" fill="${p.paper}"/>
+  <rect width="6" height="160" fill="${p.primary}"/>
+  <rect x="6" width="3" height="160" fill="${p.accent}"/>
+  ${placeLogoMark(24, 58, ref.scale, p.accent, p.primary)}
+  ${wm.markup}
+  <text x="26" y="132" font-family="${d.cardFont.stack}" font-weight="700" font-size="9.5" letter-spacing="2.2" fill="${p.quiet}">GOOD FOOD. GREAT PACKAGING.</text>
+  <line x1="274" y1="24" x2="274" y2="136" stroke="${p.ruleLight}" stroke-width="1.2"/>
+  <text x="296" y="48" font-family="${d.cardFont.stack}" font-weight="800" font-size="18" fill="${p.primary}">${name}</text>
+  <text x="296" y="68" font-family="${d.cardFont.stack}" font-weight="600" font-size="12" fill="${p.accentText}">${role}</text>
+  <text x="296" y="96" font-family="${d.cardFont.stack}" font-weight="600" font-size="12.5" fill="${p.primary}">${phones}</text>
+  <text x="296" y="116" font-family="${d.cardFont.stack}" font-weight="500" font-size="12" fill="${p.quiet}">${email} · ${web}</text>
+  <text x="296" y="135" font-family="${d.cardFont.stack}" font-weight="500" font-size="11" fill="${p.quiet}">${esc([d.addr1, d.addr2].filter(Boolean).join(', '))}</text>
+</svg>`;
+    }
+
+    function hexToRgbString(hex) {
+      const h = hex.replace('#', '');
+      const n = parseInt(h, 16);
+      return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
+    }
+
+    function buildBrandGuidelinesHtml(p, d) {
+      const swatches = [
+        { name: 'Primary Brand', hex: p.primary, role: 'Primary surfaces, headings, dark backgrounds' },
+        { name: 'Gold / Brand Accent', hex: p.accent, role: 'Logo top flaps, G-dot, contact icons, rules' },
+        { name: 'Light Foil Accent', hex: p.accentLight, role: 'Accents and taglines on dark backgrounds' },
+        { name: 'Warm Paper', hex: p.paper, role: 'Primary light background, reversed logo body' },
+        { name: 'Secondary Surface', hex: p.tint, role: 'Badges, highlights, soft surfaces' },
+        { name: 'Muted Body', hex: p.quiet, role: 'Descriptors, captions, secondary metadata' }
+      ];
+      const logoLight = buildPrimaryLogoSvg(p, d, false, false);
+      const logoDark  = buildPrimaryLogoSvg(p, d, false, true);
+      const iconOnly  = buildLogoMarkOnlySvg(p, false);
+      return `<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8"/>
+<title>MG. Pack — Brand Identity Guidelines (${esc(p.name)})</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Lato:wght@400;700;900&family=Lora:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:${d.cardFont.stack};background:${p.paper};color:${p.primary};padding:48px 28px 72px;line-height:1.5;}
+  .wrap{max-width:980px;margin:0 auto;}
+  header{background:${p.primary};color:${p.paper};padding:44px 40px;border-radius:12px;margin-bottom:32px;}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:${p.accentLight};margin-bottom:10px;}
+  h1{font-size:36px;font-weight:800;letter-spacing:-0.03em;margin-bottom:8px;}
+  section{background:#fff;border:1px solid ${p.ruleLight};border-radius:12px;padding:28px 30px;margin-bottom:24px;}
+  h2{font-size:19px;font-weight:800;margin-bottom:14px;color:${p.primary};}
+  .logos{display:grid;grid-template-columns:1.2fr 1.2fr 0.6fr;gap:16px;}
+  .lbox{border-radius:8px;padding:18px;display:flex;align-items:center;justify-content:center;border:1px solid ${p.ruleLight};}
+  .lbox svg{max-width:100%;height:auto;max-height:120px;}
+  .swgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .sw{border:1px solid ${p.ruleLight};border-radius:8px;overflow:hidden;}
+  .sw-c{height:64px;}
+  .sw-i{padding:10px 12px;font-size:12px;}
+  .mono{font-family:ui-monospace,monospace;font-size:11px;color:${p.quiet};}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid ${p.ruleLight};}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:${p.accentText};}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="eyebrow">MG. Pack · Official Brand Identity Guidelines</div>
+    <h1>Good food. <span style="color:${p.accentLight};">Great packaging.</span></h1>
+    <p style="opacity:0.86;max-width:640px;">Palette: ${esc(p.name)} · Logo Font: ${esc(d.logoFont.label)} (${Math.round(d.logoSizeScale*100)}%) · Body Font: ${esc(d.cardFont.label)}</p>
+  </header>
+
+  <section>
+    <h2>01 · Logo System &amp; Clear Space</h2>
+    <div class="logos">
+      <div class="lbox" style="background:${p.paper};">${logoLight}</div>
+      <div class="lbox" style="background:${p.primary};">${logoDark}</div>
+      <div class="lbox" style="background:#fff;">${iconOnly}</div>
+    </div>
+    <p style="font-size:13px;color:${p.quiet};margin-top:14px;">Keep minimum clear-space equal to at least 26% of the wordmark height around the isometric MG box mark. Never stretch, skew, or recolor the logo outside the approved palette.</p>
+  </section>
+
+  <section>
+    <h2>02 · Color Palette (${esc(p.name)})</h2>
+    <div class="swgrid">
+      ${swatches.map(s => `<div class="sw"><div class="sw-c" style="background:${s.hex};"></div><div class="sw-i"><strong>${s.name}</strong><div class="mono">${s.hex} · ${hexToRgbString(s.hex)}</div><div style="color:${p.quiet};font-size:11px;margin-top:3px;">${s.role}</div></div></div>`).join('')}
+    </div>
+  </section>
+
+  <section>
+    <h2>03 · Typography &amp; Brand Details</h2>
+    <table>
+      <tr><th>Element</th><th>Specification</th></tr>
+      <tr><td>Brand Wordmark Font</td><td>${esc(d.logoFont.label)} — Scale ${Math.round(d.logoSizeScale*100)}%</td></tr>
+      <tr><td>Card, Letterhead &amp; Body Font</td><td>${esc(d.cardFont.label)}</td></tr>
+      <tr><td>Core Product Range</td><td>${esc(d.rangeItems.join(' · '))}</td></tr>
+      <tr><td>Contact</td><td>${esc([d.phone1, d.phone2].filter(Boolean).join(' / '))} · ${esc(d.email)} · ${esc(d.web)}</td></tr>
+      <tr><td>Address</td><td>${esc([d.addr1, d.addr2].filter(Boolean).join(', '))}</td></tr>
+    </table>
+  </section>
+</main>
+</body>
+</html>`;
+    }
+
+    async function buildBrandIdentityZipBlob(p, d, onProgress) {
+      const fontIds = [d.logoFont.id, d.cardFont.id];
+      const entries = [];
+      const totalSteps = 22;
+      let step = 0;
+      const tick = label => { step++; if (onProgress) onProgress(step, totalSteps, label); };
+
+      // 01-Logos (SVGs + 300 DPI PNGs)
+      const iconColorSvg = buildLogoMarkOnlySvg(p, false);
+      const iconWhiteSvg = buildLogoMarkOnlySvg(p, true);
+      const horizLightSvg = buildPrimaryLogoSvg(p, d, true, false);
+      const horizDarkSvg  = buildPrimaryLogoSvg(p, d, true, true);
+      const stackedSvg    = buildStackedLogoSvg(p, d, true);
+
+      entries.push(
+        { name: '01-Logos/mgpack-logo-icon-color.svg', data: iconColorSvg },
+        { name: '01-Logos/mgpack-logo-icon-reversed.svg', data: iconWhiteSvg },
+        { name: '01-Logos/mgpack-logo-horizontal-light.svg', data: horizLightSvg },
+        { name: '01-Logos/mgpack-logo-horizontal-dark.svg', data: horizDarkSvg },
+        { name: '01-Logos/mgpack-logo-stacked.svg', data: stackedSvg }
+      );
+      tick('Logos PNG');
+      entries.push({ name: '01-Logos/mgpack-logo-icon-color-2000px.png', data: await renderSvgToPngBytes(iconColorSvg, 1852, 2000, null) });
+      tick('Reversed Icon PNG');
+      entries.push({ name: '01-Logos/mgpack-logo-icon-reversed-2000px.png', data: await renderSvgToPngBytes(iconWhiteSvg, 1852, 2000, null) });
+      tick('Horizontal Light PNG');
+      entries.push({ name: '01-Logos/mgpack-logo-horizontal-light-3000px.png', data: await renderSvgToPngBytes(horizLightSvg, 3000, 809, null, fontIds) });
+      tick('Horizontal Dark PNG');
+      entries.push({ name: '01-Logos/mgpack-logo-horizontal-dark-3000px.png', data: await renderSvgToPngBytes(horizDarkSvg, 3000, 809, p.primary, fontIds) });
+      tick('Stacked Logo PNG');
+      entries.push({ name: '01-Logos/mgpack-logo-stacked-2000px.png', data: await renderSvgToPngBytes(stackedSvg, 2000, 2000, p.paper, fontIds) });
+
+      // 02-Favicons-and-App-Icons
+      const favSvg = buildFaviconSvg(p);
+      entries.push({ name: '02-Favicons-and-App-Icons/favicon.svg', data: favSvg });
+      for (const [fname, sz] of [
+        ['favicon-16x16.png', 16],
+        ['favicon-32x32.png', 32],
+        ['favicon-48x48.png', 48],
+        ['apple-touch-icon-180x180.png', 180],
+        ['android-chrome-192x192.png', 192],
+        ['android-chrome-512x512.png', 512]
+      ]) {
+        tick(fname);
+        entries.push({ name: '02-Favicons-and-App-Icons/' + fname, data: await renderSvgToPngBytes(favSvg, sz, sz, null) });
+      }
+
+      // 03-Social-Media (WhatsApp, Instagram, Facebook, LinkedIn, YouTube, X, TikTok, Google Business, Email Signature)
+      const waDarkSvg   = buildSocialAvatarSvg(p, d, 'dark', true);
+      const waLightSvg  = buildSocialAvatarSvg(p, d, 'light', true);
+      const iconAvDark  = buildSocialAvatarSvg(p, d, 'dark', false);
+      const fbCoverSvg  = buildSocialBannerSvg(p, d, 1640, 624);
+      const liBannerSvg = buildSocialBannerSvg(p, d, 1584, 396);
+      const ytBannerSvg = buildSocialBannerSvg(p, d, 2560, 1440);
+      const xHeaderSvg  = buildSocialBannerSvg(p, d, 1500, 500);
+      const gbCoverSvg  = buildSocialBannerSvg(p, d, 1024, 576);
+      const emailSigSvg = buildEmailSignatureSvg(p, d);
+
+      tick('WhatsApp Profiles');
+      const waDarkPng  = await renderSvgToPngBytes(waDarkSvg, 800, 800, p.primary, fontIds);
+      const waLightPng = await renderSvgToPngBytes(waLightSvg, 800, 800, p.paper, fontIds);
+      entries.push(
+        { name: '03-Social-Media/whatsapp-profile-dark-800x800.png', data: waDarkPng },
+        { name: '03-Social-Media/whatsapp-profile-light-800x800.png', data: waLightPng }
+      );
+
+      tick('Instagram & Facebook Profiles');
+      const igPng = await renderSvgToPngBytes(iconAvDark, 1080, 1080, p.primary);
+      entries.push(
+        { name: '03-Social-Media/instagram-profile-1080x1080.png', data: igPng },
+        { name: '03-Social-Media/facebook-profile-1080x1080.png', data: igPng }
+      );
+
+      tick('LinkedIn, YouTube, X, TikTok, Google Profiles');
+      const av800 = await renderSvgToPngBytes(iconAvDark, 800, 800, p.primary);
+      const gb720 = await renderSvgToPngBytes(waLightSvg, 720, 720, p.paper, fontIds);
+      entries.push(
+        { name: '03-Social-Media/linkedin-profile-800x800.png', data: waDarkPng },
+        { name: '03-Social-Media/youtube-profile-800x800.png', data: av800 },
+        { name: '03-Social-Media/x-twitter-profile-800x800.png', data: av800 },
+        { name: '03-Social-Media/tiktok-profile-800x800.png', data: av800 },
+        { name: '03-Social-Media/google-business-logo-720x720.png', data: gb720 }
+      );
+
+      tick('Facebook Cover');
+      entries.push({ name: '03-Social-Media/facebook-cover-1640x624.png', data: await renderSvgToPngBytes(fbCoverSvg, 1640, 624, p.primary, fontIds) });
+      tick('LinkedIn Banner');
+      entries.push({ name: '03-Social-Media/linkedin-banner-1584x396.png', data: await renderSvgToPngBytes(liBannerSvg, 1584, 396, p.primary, fontIds) });
+      tick('YouTube Banner');
+      entries.push({ name: '03-Social-Media/youtube-banner-2560x1440.png', data: await renderSvgToPngBytes(ytBannerSvg, 2560, 1440, p.primary, fontIds) });
+      tick('X Header');
+      entries.push({ name: '03-Social-Media/x-twitter-header-1500x500.png', data: await renderSvgToPngBytes(xHeaderSvg, 1500, 500, p.primary, fontIds) });
+      tick('Google Cover');
+      entries.push({ name: '03-Social-Media/google-business-cover-1024x576.png', data: await renderSvgToPngBytes(gbCoverSvg, 1024, 576, p.primary, fontIds) });
+      tick('Email Signature');
+      entries.push({ name: '03-Social-Media/email-signature-1200x320.png', data: await renderSvgToPngBytes(emailSigSvg, 1200, 320, p.paper, fontIds) });
+
+      // 04-Print-Stationery
+      tick('Print Stationery & Word Letterhead');
+      const docxBlob = await buildLetterheadDocxBlob(p, d);
+      const docxBytes = new Uint8Array(await docxBlob.arrayBuffer());
+      entries.push(
+        { name: '04-Print-Stationery/mgpack-card-front-96x61mm-bleed.svg', data: buildFrontCardSvg(p, d, true) },
+        { name: '04-Print-Stationery/mgpack-card-back-96x61mm-bleed.svg', data: buildBackCardSvg(p, d, true) },
+        { name: '04-Print-Stationery/mgpack-letterhead-a4-300dpi.svg', data: buildLetterheadSvg(p, d, true) },
+        { name: '04-Print-Stationery/mgpack-letterhead-a4.docx', data: docxBytes }
+      );
+
+      // 05-Brand-Guidelines
+      tick('Brand Identity Guidelines');
+      const tokensJson = JSON.stringify({
+        brand: 'MG. Pack',
+        tagline: 'Good food. Great packaging.',
+        palette: { id: p.id, name: p.name, primary: p.primary, accent: p.accent, accentLight: p.accentLight, paper: p.paper, surface: p.tint, muted: p.quiet },
+        typography: { logoFont: d.logoFont.label, logoSizePercent: Math.round(d.logoSizeScale * 100), detailsFont: d.cardFont.label },
+        ourRange: d.rangeItems,
+        contact: { phone1: d.phone1, phone2: d.phone2, email: d.email, website: d.web, address: [d.addr1, d.addr2].filter(Boolean).join(', ') }
+      }, null, 2);
+      entries.push(
+        { name: '05-Brand-Guidelines/MG-Pack-Brand-Identity-Guidelines.html', data: buildBrandGuidelinesHtml(p, d) },
+        { name: '05-Brand-Guidelines/brand-tokens.json', data: tokensJson }
+      );
+
+      const zipBlob = buildZipBlob(entries);
+      return new Blob([zipBlob], { type: 'application/zip' });
+    }
+
+    async function buildLetterheadDocxBlob(p, d) {
+      const hex = c => c.replace('#', '').toUpperCase();
+      const cPrimary = hex(p.primary);
+      const cAccent  = hex(p.accent);
+      const cAccentT = hex(p.accentText);
+      const cQuiet   = hex(p.quiet);
+      const cPaper   = hex(p.paper);
+      const cRule    = hex(p.ruleLight);
+      const cardFontName = d.cardFont.stack.split(',')[0].replace(/['"]/g, '').trim() || 'Calibri';
+
+      // Render crisp 300 DPI transparent PNG of the aligned Logo + MG. Pack lockup for Word header (with inline font!)
+      const logoLockupSvg = buildPrimaryLogoSvg(p, d, true);
+      const headerLogoPng = await renderSvgToPngBytes(logoLockupSvg, 1980, 534, null, [d.logoFont.id, d.cardFont.id]);
+
+      const phonesInline = esc([d.phone1, d.phone2].filter(Boolean).join('  ·  '));
+      const emailWeb = esc([d.email, d.web || 'mgpack.com.au'].filter(Boolean).join('  ·  '));
+      const fullAddr = esc([d.addr1, d.addr2].filter(Boolean).join(', '));
+      const rangeInline = esc(d.rangeItems.join('   ·   '));
+      const rangeTitle = esc(d.rangeTitle);
+
+      const senderRows = d.usePerson
+        ? `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="20"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:b/><w:color w:val="${cPrimary}"/><w:sz w:val="22"/></w:rPr><w:t>${esc(d.name || 'Your Name')}</w:t></w:r></w:p>
+           <w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="40"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:b/><w:color w:val="${cAccentT}"/><w:sz w:val="17"/></w:rPr><w:t>${esc(d.desig)}</w:t></w:r></w:p>`
+        : `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="20"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:b/><w:color w:val="${cPrimary}"/><w:sz w:val="19"/></w:rPr><w:t>HOSPITALITY PACKAGING</w:t></w:r></w:p>`;
+
+      // Image size in Word EMU: 90mm wide × 24.27mm tall (exact 660:178 aspect ratio)
+      const cx = 3240000, cy = 873818;
+
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="png" ContentType="image/png"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>
+  <Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>
+</Types>`;
+
+      const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rIdHeader1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>
+  <Relationship Id="rIdFooter1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>
+</Relationships>`;
+
+      const hdrRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>
+</Relationships>`;
+
+      const headerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+  <w:tbl>
+    <w:tblPr>
+      <w:tblW w:w="9978" w:type="dxa"/>
+      <w:tblBorders>
+        <w:top w:val="single" w:sz="18" w:space="0" w:color="${cPrimary}"/>
+        <w:bottom w:val="single" w:sz="8" w:space="0" w:color="${cAccent}"/>
+        <w:left w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/>
+      </w:tblBorders>
+      <w:tblCellMar><w:top w:w="140" w:type="dxa"/><w:bottom w:w="140" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>
+    </w:tblPr>
+    <w:tblGrid><w:gridCol w:w="5400"/><w:gridCol w:w="4578"/></w:tblGrid>
+    <w:tr>
+      <w:tc>
+        <w:tcPr><w:tcW w:w="5400" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>
+        <w:p>
+          <w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>
+          <w:r>
+            <w:drawing>
+              <wp:inline distT="0" distB="0" distL="0" distR="0">
+                <wp:extent cx="${cx}" cy="${cy}"/>
+                <wp:docPr id="1" name="MG Pack Logo"/>
+                <a:graphic>
+                  <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                    <pic:pic>
+                      <pic:nvPicPr><pic:cNvPr id="0" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr>
+                      <pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+                      <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
+                    </pic:pic>
+                  </a:graphicData>
+                </a:graphic>
+              </wp:inline>
+            </w:drawing>
+          </w:r>
+        </w:p>
+      </w:tc>
+      <w:tc>
+        <w:tcPr><w:tcW w:w="4578" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>
+        ${senderRows}
+        <w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="20"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:b/><w:color w:val="${cPrimary}"/><w:sz w:val="18"/></w:rPr><w:t>${phonesInline}</w:t></w:r></w:p>
+        <w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:color w:val="${cQuiet}"/><w:sz w:val="17"/></w:rPr><w:t>${emailWeb}</w:t></w:r></w:p>
+      </w:tc>
+    </w:tr>
+  </w:tbl>
+  <w:p><w:pPr><w:spacing w:before="0" w:after="80"/></w:pPr></w:p>
+</w:hdr>`;
+
+      const footerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:tbl>
+    <w:tblPr>
+      <w:tblW w:w="9978" w:type="dxa"/>
+      <w:shd w:val="clear" w:color="auto" w:fill="${cPaper}"/>
+      <w:tblBorders>
+        <w:top w:val="single" w:sz="6" w:space="0" w:color="${cRule}"/>
+        <w:bottom w:val="single" w:sz="18" w:space="0" w:color="${cPrimary}"/>
+        <w:left w:val="none"/><w:right w:val="none"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="${cRule}"/><w:insideV w:val="none"/>
+      </w:tblBorders>
+      <w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar>
+    </w:tblPr>
+    <w:tblGrid><w:gridCol w:w="6200"/><w:gridCol w:w="3778"/></w:tblGrid>
+    <w:tr>
+      <w:tc>
+        <w:tcPr><w:gridSpan w:val="2"/></w:tcPr>
+        <w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="30"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:b/><w:color w:val="${cAccentT}"/><w:sz w:val="16"/></w:rPr><w:t>${rangeTitle}</w:t></w:r></w:p>
+        <w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:color w:val="${cPrimary}"/><w:sz w:val="18"/></w:rPr><w:t>${rangeInline}</w:t></w:r></w:p>
+      </w:tc>
+    </w:tr>
+    <w:tr>
+      <w:tc>
+        <w:tcPr><w:tcW w:w="6200" w:type="dxa"/></w:tcPr>
+        <w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:color w:val="${cPrimary}"/><w:sz w:val="17"/></w:rPr><w:t>${fullAddr}</w:t></w:r></w:p>
+      </w:tc>
+      <w:tc>
+        <w:tcPr><w:tcW w:w="3778" w:type="dxa"/></w:tcPr>
+        <w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:b/><w:color w:val="${cPrimary}"/><w:sz w:val="17"/></w:rPr><w:t xml:space="preserve">Good food. </w:t></w:r><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:b/><w:color w:val="${cAccentT}"/><w:sz w:val="17"/></w:rPr><w:t>Great packaging.</w:t></w:r></w:p>
+      </w:tc>
+    </w:tr>
+  </w:tbl>
+</w:ftr>`;
+
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+    <w:p><w:pPr><w:spacing w:before="120" w:after="160"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:color w:val="${cQuiet}"/><w:sz w:val="21"/></w:rPr><w:t>Date: ____________________</w:t></w:r></w:p>
+    <w:p><w:pPr><w:spacing w:after="160"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:color w:val="${cPrimary}"/><w:sz w:val="21"/></w:rPr><w:t>To,</w:t></w:r></w:p>
+    <w:p><w:pPr><w:spacing w:after="240"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${cardFontName}" w:hAnsi="${cardFontName}"/><w:color w:val="${cQuiet}"/><w:sz w:val="21"/></w:rPr><w:t>[Start typing your letter, quotation, or correspondence here]</w:t></w:r></w:p>
+    <w:sectPr>
+      <w:headerReference w:type="default" r:id="rIdHeader1"/>
+      <w:footerReference w:type="default" r:id="rIdFooter1"/>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="1800" w:right="964" w:bottom="1650" w:left="964" w:header="480" w:footer="480" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+      return buildZipBlob([
+        { name: '[Content_Types].xml', data: contentTypes },
+        { name: '_rels/.rels', data: rootRels },
+        { name: 'word/_rels/document.xml.rels', data: docRels },
+        { name: 'word/_rels/header1.xml.rels', data: hdrRels },
+        { name: 'word/header1.xml', data: headerXml },
+        { name: 'word/footer1.xml', data: footerXml },
+        { name: 'word/document.xml', data: documentXml },
+        { name: 'word/media/logo.png', data: headerLogoPng }
+      ]);
+    }
+
+    async function downloadLetterheadDocx(p) {
+      const blob = await buildLetterheadDocxBlob(p, getDetails());
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mgpack-letterhead-a4-${p.id}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function printPaletteCards(p) {
+      const d = getDetails();
+      const frontSvg = buildFrontCardSvg(p, d, false);
+      const backSvg  = buildBackCardSvg(p, d, false);
+      document.getElementById('dynamicPageRule').textContent = '@page { size: 108mm 73mm; margin: 0; }';
+      const crops = `
+        <span class="crop crop-h tl-h"></span><span class="crop crop-v tl-v"></span>
+        <span class="crop crop-h tr-h"></span><span class="crop crop-v tr-v"></span>
+        <span class="crop crop-h bl-h"></span><span class="crop crop-v bl-v"></span>
+        <span class="crop crop-h br-h"></span><span class="crop crop-v br-v"></span>`;
+      document.getElementById('printMount').innerHTML = `
+        <section class="p-sheet">${crops}<div class="p-bleed" style="background:${p.primary}"><div class="p-trim">${frontSvg}</div></div></section>
+        <section class="p-sheet">${crops}<div class="p-bleed" style="background:${p.paper}"><div class="p-trim">${backSvg}</div></div></section>`;
+      window.print();
+    }
+
+    function printLetterhead(p) {
+      const d = getDetails();
+      document.getElementById('dynamicPageRule').textContent = '@page { size: 210mm 297mm; margin: 0; }';
+      document.getElementById('printMount').innerHTML = `
+        <section class="p-letterhead">${buildLetterheadSvg(p, d, false)}</section>`;
+      window.print();
+    }
+
+    const cardSlots = [];
+
+    function initSelectors() {
+      const logoSel = document.getElementById('inLogoFont');
+      const cardSel = document.getElementById('inCardFont');
+      FONT_OPTIONS.forEach(f => {
+        const o1 = document.createElement('option');
+        o1.value = f.id; o1.textContent = f.label;
+        logoSel.appendChild(o1);
+        const o2 = document.createElement('option');
+        o2.value = f.id; o2.textContent = f.label;
+        cardSel.appendChild(o2);
+      });
+      logoSel.value = 'dmsans';
+      cardSel.value = 'dmsans';
+
+      const lhSel = document.getElementById('lhPaletteSelect');
+      const bpSel = document.getElementById('bpPaletteSelect');
+      const invSel = document.getElementById('invPaletteSelect');
+      PALETTES.forEach(p => {
+        const o1 = document.createElement('option');
+        o1.value = p.id; o1.textContent = `${p.num} · ${p.name}`;
+        lhSel.appendChild(o1);
+        const o2 = document.createElement('option');
+        o2.value = p.id; o2.textContent = `${p.num} · ${p.name}`;
+        bpSel.appendChild(o2);
+        const o3 = document.createElement('option');
+        o3.value = p.id; o3.textContent = `${p.num} · ${p.name}`;
+        invSel.appendChild(o3);
+      });
+      lhSel.value = PALETTES[0].id;
+      bpSel.value = PALETTES[0].id;
+      invSel.value = PALETTES[0].id;
+    }
+
+    function getActiveLetterheadPalette() {
+      const id = document.getElementById('lhPaletteSelect').value;
+      return PALETTES.find(p => p.id === id) || PALETTES[0];
+    }
+
+    function getActiveBrandPackPalette() {
+      const id = document.getElementById('bpPaletteSelect').value;
+      return PALETTES.find(p => p.id === id) || PALETTES[0];
+    }
+
+    function getActiveInvoicePalette() {
+      const id = document.getElementById('invPaletteSelect').value;
+      return PALETTES.find(p => p.id === id) || PALETTES[0];
+    }
+
+    function initGrids() {
+      const grids = {
+        green: document.getElementById('greenGrid'),
+        other: document.getElementById('otherGrid'),
+        boutique: document.getElementById('boutiqueGrid')
+      };
+
+      PALETTES.forEach(p => {
+        const el = document.createElement('article');
+        el.className = 'palette-card' + (p.featured ? ' featured' : '');
+
+        const swatches = [
+          { hex: p.primary, role: 'Primary' },
+          { hex: p.accent, role: 'Gold/Accent' },
+          { hex: p.accentLight, role: 'Light Foil' },
+          { hex: p.paper, role: 'Paper' },
+          { hex: p.tint, role: 'Surface' }
+        ];
+
+        el.innerHTML = `
+          <div class="p-head">
+            <div>
+              <div class="p-num" style="color:${p.accentText}">${p.num}</div>
+              <div class="p-name" style="color:${p.primary}">${p.name}</div>
+            </div>
+            <span class="p-tag" style="background:${p.tint};color:${p.primary}">${p.badge}</span>
+          </div>
+          <p class="p-vibe">${p.vibe}</p>
+          <div class="swatch-strip">
+            ${swatches.map(s => `
+              <div class="sw">
+                <div class="sw-box" style="background:${s.hex}"></div>
+                <div class="sw-hex">${s.hex}</div>
+                <div class="sw-role">${s.role}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="preview-stage">
+            <div class="mini-logo-bar" style="background:${p.paper}" data-slot="logo"></div>
+            <div class="mini-cards">
+              <div class="mini-card" data-slot="front"></div>
+              <div class="mini-card" data-slot="back"></div>
+            </div>
+          </div>
+          <div class="p-actions">
+            <button class="btn primary" style="background:${p.primary}" data-dl="logo" title="Downloads Logo Mark only AND Logo + Name lockup separately">Logo SVG ↓</button>
+            <button class="btn" data-dl="front" title="Print-ready 96×61mm (with 3mm bleed)">Front ↓</button>
+            <button class="btn" data-dl="back" title="Print-ready 96×61mm (with 3mm bleed)">Back ↓</button>
+            <button class="btn print-btn" data-dl="print">Print PDF</button>
+            <button class="btn" data-dl="lh">Letterhead</button>
+          </div>
+        `;
+
+        el.querySelector('[data-dl="logo"]').addEventListener('click', () => downloadLogoPair(p));
+        el.querySelector('[data-dl="front"]').addEventListener('click', () => downloadSvg(buildFrontCardSvg(p, getDetails(), true), `mgpack-card-front-${p.id}-96x61mm-bleed.svg`));
+        el.querySelector('[data-dl="back"]').addEventListener('click', () => downloadSvg(buildBackCardSvg(p, getDetails(), true), `mgpack-card-back-${p.id}-96x61mm-bleed.svg`));
+        el.querySelector('[data-dl="print"]').addEventListener('click', () => printPaletteCards(p));
+        el.querySelector('[data-dl="lh"]').addEventListener('click', () => {
+          document.getElementById('lhPaletteSelect').value = p.id;
+          updateLetterhead();
+          document.getElementById('letterheadSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        grids[p.group].appendChild(el);
+        cardSlots.push({
+          palette: p,
+          logoEl: el.querySelector('[data-slot="logo"]'),
+          frontEl: el.querySelector('[data-slot="front"]'),
+          backEl: el.querySelector('[data-slot="back"]')
+        });
+      });
+    }
+
+    function updateLetterhead() {
+      const p = getActiveLetterheadPalette();
+      const d = getDetails();
+      document.getElementById('lhPreviewMount').innerHTML = buildLetterheadSvg(p, d, false);
+    }
+
+    function updateBrandPackPreview() {
+      const p = getActiveBrandPackPalette();
+      const d = getDetails();
+      document.getElementById('bpWhatsappDark').innerHTML = buildSocialAvatarSvg(p, d, 'dark', true);
+      document.getElementById('bpInstagram').innerHTML    = buildSocialAvatarSvg(p, d, 'dark', false);
+      document.getElementById('bpFavicon').innerHTML      = buildFaviconSvg(p);
+      document.getElementById('bpStacked').innerHTML      = buildStackedLogoSvg(p, d, false);
+      document.getElementById('bpSocialCover').innerHTML  = buildSocialBannerSvg(p, d, 1640, 624);
+      document.getElementById('bpEmailSig').innerHTML     = buildEmailSignatureSvg(p, d);
+    }
+
+    function syncSizePresets(val) {
+      document.querySelectorAll('#logoSizePresets .size-preset-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.size) === Math.round(val));
+      });
+    }
+
+    // =========================================================================
+    // AUSTRALIAN STANDARD TAX INVOICE ENGINE (ATO COMPLIANT · AUD · 10% GST)
+    // =========================================================================
+    let invItems = [
+      { desc: '750ml Rectangular Takeaway Containers (500/ctn)', qty: 5, unit: 'Carton', price: 48.00, gst: true },
+      { desc: 'Heavy-Duty Aluminum Foil & Trays (200/ctn)', qty: 3, unit: 'Carton', price: 55.00, gst: true },
+      { desc: 'Food-Handling Nitrile Gloves — Large (1000/ctn)', qty: 2, unit: 'Carton', price: 42.00, gst: true }
+    ];
+
+    function initInvoiceDates() {
+      const today = new Date();
+      const due = new Date(today.getTime() + 14 * 86400000);
+      const iso = dt => dt.toISOString().slice(0, 10);
+      const elD = document.getElementById('invDate');
+      const elDue = document.getElementById('invDueDate');
+      if (!elD.value) elD.value = iso(today);
+      if (!elDue.value) elDue.value = iso(due);
+    }
+
+    function formatAuDate(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || '';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatAud(n) {
+      const val = Number(n) || 0;
+      return '$' + val.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function computeInvoiceTotals() {
+      const gstMode = document.getElementById('invGstMode').value; // excl | incl | none
+      const deliveryInput = Math.max(0, parseFloat(document.getElementById('invDelivery').value) || 0);
+
+      let subtotalExcl = 0;
+      let totalGst = 0;
+      const rows = invItems.map((it, idx) => {
+        const qty = Math.max(0, Number(it.qty) || 0);
+        const unitPrice = Math.max(0, Number(it.price) || 0);
+        const rawLine = +(qty * unitPrice).toFixed(2);
+        const taxable = gstMode !== 'none' && !!it.gst;
+
+        let lineExcl = rawLine;
+        let lineGst = 0;
+        let lineTotal = rawLine;
+
+        if (gstMode === 'excl' && taxable) {
+          lineGst = +(rawLine * 0.10).toFixed(2);
+          lineTotal = +(lineExcl + lineGst).toFixed(2);
+        } else if (gstMode === 'incl' && taxable) {
+          lineTotal = rawLine;
+          lineExcl = +(rawLine / 1.1).toFixed(2);
+          lineGst = +(lineTotal - lineExcl).toFixed(2);
+        }
+        subtotalExcl += lineExcl;
+        totalGst += lineGst;
+        return { ...it, idx: idx + 1, qty, unitPrice, taxable, lineExcl, lineGst, lineTotal, displayAmount: gstMode === 'incl' ? lineTotal : lineExcl };
+      });
+
+      // Delivery / freight GST handling per ATO rules
+      let deliveryExcl = deliveryInput;
+      let deliveryGst = 0;
+      if (deliveryInput > 0) {
+        if (gstMode === 'excl') {
+          deliveryGst = +(deliveryInput * 0.10).toFixed(2);
+        } else if (gstMode === 'incl') {
+          deliveryExcl = +(deliveryInput / 1.1).toFixed(2);
+          deliveryGst = +(deliveryInput - deliveryExcl).toFixed(2);
+        }
+      }
+
+      const finalSubExcl = +(subtotalExcl + deliveryExcl).toFixed(2);
+      const finalGst = +(totalGst + deliveryGst).toFixed(2);
+      const grandTotal = +(finalSubExcl + finalGst).toFixed(2);
+      return { rows, gstMode, deliveryInput, deliveryExcl, deliveryGst, subtotalExcl: +subtotalExcl.toFixed(2), finalSubExcl, finalGst, grandTotal };
+    }
+
+    function renderInvoiceItemsTable() {
+      const tbody = document.getElementById('invItemsBody');
+      tbody.innerHTML = '';
+      invItems.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input type="text" data-k="desc" value="${esc(item.desc)}" placeholder="Product description" /></td>
+          <td><input type="number" data-k="qty" min="0" step="1" value="${item.qty}" /></td>
+          <td>
+            <select data-k="unit">
+              ${['Carton','Box','Pack','Roll','Tray','Sleeve','Each','Kg'].map(u => `<option value="${u}"${item.unit === u ? ' selected' : ''}>${u}</option>`).join('')}
+            </select>
+          </td>
+          <td><input type="number" data-k="price" min="0" step="0.01" value="${Number(item.price).toFixed(2)}" /></td>
+          <td style="text-align:center;"><input type="checkbox" data-k="gst"${item.gst ? ' checked' : ''} style="width:15px;height:15px;accent-color:#16382c;cursor:pointer;" title="10% Australian GST" /></td>
+          <td style="text-align:center;"><button type="button" class="inv-del-btn" title="Remove row">×</button></td>
+        `;
+        tr.querySelectorAll('input, select').forEach(inp => {
+          const ev = inp.type === 'checkbox' || inp.tagName === 'SELECT' ? 'change' : 'input';
+          inp.addEventListener(ev, () => {
+            const k = inp.dataset.k;
+            if (k === 'gst') invItems[i].gst = inp.checked;
+            else if (k === 'qty' || k === 'price') invItems[i][k] = parseFloat(inp.value) || 0;
+            else invItems[i][k] = inp.value;
+            updateInvoicePreview();
+          });
+        });
+        tr.querySelector('.inv-del-btn').addEventListener('click', () => {
+          invItems.splice(i, 1);
+          renderInvoiceItemsTable();
+          updateInvoicePreview();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function wrapSvgText(str, maxChars) {
+      const words = String(str || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = '';
+      words.forEach(w => {
+        if ((cur + ' ' + w).trim().length <= maxChars) cur = (cur + ' ' + w).trim();
+        else { if (cur) lines.push(cur); cur = w; }
+      });
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [''];
+    }
+
+    function buildInvoiceSvg(p, d, forDownload = false) {
+      const calc = computeInvoiceTotals();
+      const docType   = esc(document.getElementById('invDocType').value || 'TAX INVOICE');
+      const sellerAbn = esc(document.getElementById('invAbn').value.trim());
+      const invNum    = esc(document.getElementById('invNumber').value.trim() || 'INV-2026-0001');
+      const issueDate = esc(formatAuDate(document.getElementById('invDate').value));
+      const dueDate   = esc(formatAuDate(document.getElementById('invDueDate').value));
+      const poRef     = esc(document.getElementById('invPo').value.trim());
+
+      const custName    = esc(document.getElementById('invCustName').value.trim() || 'Customer Name');
+      const custAbn     = esc(document.getElementById('invCustAbn').value.trim());
+      const custContact = esc(document.getElementById('invCustContact').value.trim());
+      const custAddr    = esc(document.getElementById('invCustAddr').value.trim());
+
+      const bankName = esc(document.getElementById('invBankName').value.trim());
+      const bankBsb  = esc(document.getElementById('invBankBsb').value.trim());
+      const bankAcc  = esc(document.getElementById('invBankAcc').value.trim());
+      const notes    = document.getElementById('invNotes').value.trim();
+
+      const sellerPhones = esc([d.phone1, d.phone2].filter(Boolean).join('  ·  '));
+      const sellerAddr   = esc([d.addr1, d.addr2].filter(Boolean).join(', '));
+      const sellerEmail  = esc(d.email);
+      const sellerWeb    = esc(d.web || 'mgpack.com.au');
+
+      // Aligned Company Logo + MG. Pack (same +20% icon & chosen Logo Font / Size!)
+      const invBaseSize = 104;
+      const invFontSize = +(invBaseSize * d.logoSizeScale).toFixed(1);
+      const invRef = computeRefLockup(invBaseSize);
+      const logoCenterY = 198;
+      const logoBaseY = +(logoCenterY + invFontSize * 0.345).toFixed(2);
+      const logoTextX = +(140 + invRef.logoVisualW + invRef.gap).toFixed(2);
+      const wm = buildWordmarkSvg(logoTextX, logoBaseY, invFontSize, p.primary, p.accent, d.logoFont);
+
+      // Build table rows cleanly (supports up to 14 rows nicely on single A4 page)
+      const tableTopY = 780;
+      const headerH = 68;
+      const rowH = calc.rows.length > 8 ? 72 : 88;
+      let curY = tableTopY + headerH;
+      const rowsMarkup = calc.rows.slice(0, 14).map((r, idx) => {
+        const y0 = curY;
+        curY += rowH;
+        const stripe = idx % 2 === 1 ? `<rect x="140" y="${y0}" width="1820" height="${rowH}" fill="${p.paper}"/>` : '';
+        const descLines = wrapSvgText(r.desc, 48).slice(0, 2);
+        const descY = descLines.length > 1 ? y0 + Math.round(rowH * 0.42) : y0 + Math.round(rowH * 0.58);
+        const descMarkup = descLines.map((ln, li) =>
+          `<text x="218" y="${descY + li * 28}" font-weight="${li === 0 ? 600 : 400}" font-size="${li === 0 ? 23 : 20}" fill="${p.primary}">${esc(ln)}</text>`
+        ).join('');
+        const midY = y0 + Math.round(rowH * 0.58);
+        const gstLabel = calc.gstMode === 'none' ? 'N/A' : (r.taxable ? '10%' : 'Free');
+        return `
+          ${stripe}
+          <text x="166" y="${midY}" font-weight="600" font-size="22" fill="${p.quiet}">${r.idx}</text>
+          ${descMarkup}
+          <text x="1165" y="${midY}" text-anchor="end" font-weight="600" font-size="23" fill="${p.primary}">${r.qty}</text>
+          <text x="1205" y="${midY}" font-weight="500" font-size="21" fill="${p.quiet}">${esc(r.unit)}</text>
+          <text x="1505" y="${midY}" text-anchor="end" font-weight="500" font-size="23" fill="${p.primary}">${formatAud(r.unitPrice)}</text>
+          <text x="1660" y="${midY}" text-anchor="middle" font-weight="600" font-size="21" fill="${r.taxable && calc.gstMode !== 'none' ? p.accentText : p.quiet}">${gstLabel}</text>
+          <text x="1932" y="${midY}" text-anchor="end" font-weight="700" font-size="23" fill="${p.primary}">${formatAud(r.displayAmount)}</text>
+          <line x1="140" y1="${y0 + rowH}" x2="1960" y2="${y0 + rowH}" stroke="${p.ruleLight}" stroke-width="1.4"/>`;
+      }).join('');
+
+      const totalsY = Math.max(curY + 42, 1680);
+      const gstNoteText = calc.gstMode === 'incl'
+        ? 'Total price includes 10% Australian GST'
+        : (calc.gstMode === 'excl' ? '10% Australian GST applied to taxable items' : 'No GST applicable (0%)');
+
+      const deliveryRow = calc.deliveryInput > 0
+        ? `<text x="1310" y="${totalsY + 86}" font-weight="500" font-size="23" fill="${p.quiet}">Delivery / Freight (Excl. GST)</text>
+           <text x="1932" y="${totalsY + 86}" text-anchor="end" font-weight="600" font-size="23" fill="${p.primary}">${formatAud(calc.deliveryExcl)}</text>`
+        : '';
+      const gstRowY = calc.deliveryInput > 0 ? totalsY + 134 : totalsY + 88;
+      const grandBoxY = gstRowY + 34;
+
+      const noteLines = wrapSvgText(notes, 64).slice(0, 3);
+      const notesMarkup = noteLines.map((ln, i) =>
+        `<text x="140" y="${grandBoxY + 250 + i * 32}" font-weight="500" font-size="21" fill="${p.quiet}">${esc(ln)}</text>`
+      ).join('');
+
+      const styleBlock = forDownload ? `<defs><style>${GOOGLE_FONTS_IMPORT}</style></defs>` : '';
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 2970" width="210mm" height="297mm" shape-rendering="geometricPrecision">
+  ${styleBlock}
+  <rect width="2100" height="2970" fill="#FFFFFF"/>
+
+  <!-- Top Brand Accent Bar -->
+  <rect x="0" y="0" width="1440" height="26" fill="${p.primary}"/>
+  <rect x="1440" y="0" width="660" height="26" fill="${p.accent}"/>
+
+  <!-- HEADER LEFT: Logo + MG. Pack + Seller ABN & Address -->
+  ${placeLogoMark(140, logoCenterY, invRef.scale, p.accent, p.primary)}
+  ${wm.markup}
+  <text x="${+(logoTextX + 2).toFixed(1)}" y="264" font-family="${d.cardFont.stack}" font-weight="700" font-size="18" letter-spacing="4.4" fill="${p.quiet}">RESTAURANT PACKAGING &amp; KITCHEN SUPPLIES</text>
+
+  <g font-family="${d.cardFont.stack}" font-size="21" fill="${p.quiet}">
+    ${sellerAbn ? `<text x="140" y="340" font-weight="700" fill="${p.primary}">ABN: ${sellerAbn}</text>` : ''}
+    <text x="140" y="372">${sellerAddr}</text>
+    <text x="140" y="404">${sellerPhones}   ·   ${sellerEmail}   ·   ${sellerWeb}</text>
+  </g>
+
+  <!-- HEADER RIGHT: TAX INVOICE Title & Metadata Box -->
+  <text x="1960" y="176" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="800" font-size="62" letter-spacing="-1" fill="${p.primary}">${docType}</text>
+  <rect x="1790" y="196" width="170" height="6" rx="3" fill="${p.accent}"/>
+
+  <g font-family="${d.cardFont.stack}" font-size="22">
+    <text x="1555" y="256" font-weight="700" fill="${p.quiet}">Invoice No:</text>
+    <text x="1960" y="256" text-anchor="end" font-weight="800" fill="${p.primary}">${invNum}</text>
+
+    <text x="1555" y="294" font-weight="700" fill="${p.quiet}">Issue Date:</text>
+    <text x="1960" y="294" text-anchor="end" font-weight="600" fill="${p.primary}">${issueDate}</text>
+
+    <text x="1555" y="332" font-weight="700" fill="${p.quiet}">Due Date:</text>
+    <text x="1960" y="332" text-anchor="end" font-weight="700" fill="${p.accentText}">${dueDate}</text>
+
+    ${poRef ? `<text x="1555" y="370" font-weight="700" fill="${p.quiet}">PO / Ref:</text><text x="1960" y="370" text-anchor="end" font-weight="600" fill="${p.primary}">${poRef}</text>` : ''}
+  </g>
+
+  <line x1="140" y1="454" x2="1960" y2="454" stroke="${p.ruleLight}" stroke-width="2"/>
+
+  <!-- BILL TO & SUMMARY STRIP -->
+  <rect x="140" y="490" width="1140" height="236" rx="14" fill="${p.paper}" stroke="${p.ruleLight}" stroke-width="1.5"/>
+  <g font-family="${d.cardFont.stack}">
+    <text x="180" y="538" font-weight="800" font-size="18" letter-spacing="3" fill="${p.accentText}">BILL TO</text>
+    <text x="180" y="582" font-weight="800" font-size="30" fill="${p.primary}">${custName}</text>
+    ${custAbn ? `<text x="180" y="618" font-weight="700" font-size="21" fill="${p.accentText}">ABN: ${custAbn}</text>` : ''}
+    <text x="180" y="${custAbn ? 654 : 624}" font-weight="500" font-size="22" fill="${p.primary}">${custAddr}</text>
+    <text x="180" y="${custAbn ? 690 : 660}" font-weight="500" font-size="21" fill="${p.quiet}">${custContact}</text>
+  </g>
+
+  <!-- Amount Due Callout Card -->
+  <rect x="1320" y="490" width="640" height="236" rx="14" fill="${p.primary}"/>
+  <g font-family="${d.cardFont.stack}">
+    <text x="1364" y="544" font-weight="700" font-size="18" letter-spacing="3" fill="${p.accentLight}">AMOUNT DUE (AUD)</text>
+    <text x="1364" y="628" font-weight="800" font-size="64" fill="${p.paper}">${formatAud(calc.grandTotal)}</text>
+    <text x="1364" y="676" font-weight="600" font-size="20" fill="${p.accentLight}">Due by ${dueDate} · Currency: AUD</text>
+  </g>
+
+  <!-- LINE ITEMS TABLE HEADER -->
+  <rect x="140" y="${tableTopY}" width="1820" height="${headerH}" rx="8" fill="${p.primary}"/>
+  <g font-family="${d.cardFont.stack}" font-weight="700" font-size="19" letter-spacing="1.6" fill="${p.paper}">
+    <text x="166" y="${tableTopY + 42}">#</text>
+    <text x="218" y="${tableTopY + 42}">PRODUCT / DESCRIPTION</text>
+    <text x="1165" y="${tableTopY + 42}" text-anchor="end">QTY</text>
+    <text x="1205" y="${tableTopY + 42}">UNIT</text>
+    <text x="1505" y="${tableTopY + 42}" text-anchor="end">UNIT PRICE</text>
+    <text x="1660" y="${tableTopY + 42}" text-anchor="middle">GST</text>
+    <text x="1932" y="${tableTopY + 42}" text-anchor="end">AMOUNT (AUD)</text>
+  </g>
+
+  <!-- LINE ITEMS ROWS -->
+  <g font-family="${d.cardFont.stack}">
+    ${rowsMarkup}
+  </g>
+
+  <!-- PAYMENT DETAILS (LEFT) & TOTALS (RIGHT) -->
+  <g font-family="${d.cardFont.stack}">
+    <!-- Left: EFT Payment Details -->
+    <rect x="140" y="${totalsY - 12}" width="1080" height="274" rx="12" fill="${p.paper}" stroke="${p.ruleLight}" stroke-width="1.5"/>
+    <text x="178" y="${totalsY + 34}" font-weight="800" font-size="18" letter-spacing="2.8" fill="${p.accentText}">PAYMENT DETAILS (AUSTRALIAN EFT)</text>
+    <line x1="178" y1="${totalsY + 54}" x2="1180" y2="${totalsY + 54}" stroke="${p.ruleLight}" stroke-width="1.4"/>
+
+    <text x="178" y="${totalsY + 98}" font-weight="700" font-size="22" fill="${p.quiet}">Account Name:</text>
+    <text x="430" y="${totalsY + 98}" font-weight="700" font-size="22" fill="${p.primary}">${bankName}</text>
+
+    <text x="178" y="${totalsY + 138}" font-weight="700" font-size="22" fill="${p.quiet}">BSB:</text>
+    <text x="430" y="${totalsY + 138}" font-weight="700" font-size="22" fill="${p.primary}">${bankBsb}</text>
+
+    <text x="178" y="${totalsY + 178}" font-weight="700" font-size="22" fill="${p.quiet}">Account Number:</text>
+    <text x="430" y="${totalsY + 178}" font-weight="700" font-size="22" fill="${p.primary}">${bankAcc}</text>
+
+    <text x="178" y="${totalsY + 218}" font-weight="700" font-size="22" fill="${p.quiet}">Reference:</text>
+    <text x="430" y="${totalsY + 218}" font-weight="800" font-size="22" fill="${p.accentText}">${invNum}</text>
+
+    <!-- Right: ATO GST Summary -->
+    <text x="1310" y="${totalsY + 38}" font-weight="500" font-size="23" fill="${p.quiet}">Subtotal (Excl. GST)</text>
+    <text x="1932" y="${totalsY + 38}" text-anchor="end" font-weight="600" font-size="23" fill="${p.primary}">${formatAud(calc.subtotalExcl)}</text>
+    ${deliveryRow}
+    <text x="1310" y="${gstRowY}" font-weight="500" font-size="23" fill="${p.quiet}">GST (${calc.gstMode === 'none' ? '0%' : '10%'})</text>
+    <text x="1932" y="${gstRowY}" text-anchor="end" font-weight="600" font-size="23" fill="${p.primary}">${formatAud(calc.finalGst)}</text>
+
+    <rect x="1290" y="${grandBoxY}" width="670" height="92" rx="10" fill="${p.primary}"/>
+    <text x="1326" y="${grandBoxY + 56}" font-weight="800" font-size="26" fill="${p.accentLight}">TOTAL (AUD)</text>
+    <text x="1926" y="${grandBoxY + 58}" text-anchor="end" font-weight="800" font-size="38" fill="${p.paper}">${formatAud(calc.grandTotal)}</text>
+
+    <text x="1960" y="${grandBoxY + 128}" text-anchor="end" font-weight="600" font-size="19" fill="${p.quiet}">${gstNoteText}</text>
+
+    <!-- Notes -->
+    <text x="140" y="${grandBoxY + 212}" font-weight="800" font-size="18" letter-spacing="2.4" fill="${p.accentText}">TERMS &amp; NOTES</text>
+    ${notesMarkup}
+  </g>
+
+  <!-- FOOTER BAR -->
+  <rect x="0" y="2790" width="2100" height="156" fill="${p.paper}"/>
+  <line x1="140" y1="2790" x2="1960" y2="2790" stroke="${p.ruleLight}" stroke-width="1.8"/>
+  <text x="140" y="2868" font-family="${d.cardFont.stack}" font-weight="600" font-size="22" fill="${p.primary}">MG. Pack · ${sellerAddr}</text>
+  <text x="1960" y="2868" text-anchor="end" font-family="${d.cardFont.stack}" font-weight="600" font-size="22">
+    <tspan fill="${p.primary}">Good food. </tspan>
+    <tspan fill="${p.accentText}">Great packaging.</tspan>
+  </text>
+
+  <rect x="0" y="2946" width="1440" height="24" fill="${p.primary}"/>
+  <rect x="1440" y="2946" width="660" height="24" fill="${p.accent}"/>
+</svg>`;
+    }
+
+    function updateInvoicePreview() {
+      const p = getActiveInvoicePalette();
+      const d = getDetails();
+      const calc = computeInvoiceTotals();
+      document.getElementById('invSummarySub').textContent = formatAud(calc.finalSubExcl);
+      document.getElementById('invSummaryGst').textContent = formatAud(calc.finalGst);
+      document.getElementById('invSummaryTot').textContent = formatAud(calc.grandTotal);
+      document.getElementById('invPreviewMount').innerHTML = buildInvoiceSvg(p, d, false);
+    }
+
+    function printInvoicePdf(p) {
+      const d = getDetails();
+      document.getElementById('dynamicPageRule').textContent = '@page { size: 210mm 297mm; margin: 0; }';
+      document.getElementById('printMount').innerHTML = `
+        <section class="p-letterhead">${buildInvoiceSvg(p, d, false)}</section>`;
+      window.print();
+    }
+
+    function updateAll() {
+      const d = getDetails();
+      document.getElementById('inName').disabled = !d.usePerson;
+      document.getElementById('inDesig').disabled = !d.usePerson;
+
+      cardSlots.forEach(({ palette, logoEl, frontEl, backEl }) => {
+        logoEl.innerHTML  = buildPrimaryLogoSvg(palette, d, false);
+        frontEl.innerHTML = buildFrontCardSvg(palette, d, false);
+        backEl.innerHTML  = buildBackCardSvg(palette, d, false);
+      });
+      updateLetterhead();
+      updateBrandPackPreview();
+      updateInvoicePreview();
+    }
+
+    initSelectors();
+    initInvoiceDates();
+    initGrids();
+    renderInvoiceItemsTable();
+    updateAll();
+
+    // Tab Navigation Switching
+    document.querySelectorAll('.main-tabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.tab;
+        document.querySelectorAll('.main-tabs .tab-btn').forEach(b => {
+          const isAct = b === btn;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-selected', String(isAct));
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('active', panel.id === targetId);
+        });
+        if (targetId === 'tabInvoice') updateInvoicePreview();
+      });
+    });
+
+    // Invoice Form Events
+    [
+      'invPaletteSelect','invDocType','invAbn','invNumber','invDate','invDueDate','invPo',
+      'invCustName','invCustAbn','invCustContact','invCustAddr',
+      'invGstMode','invDelivery','invBankName','invBankBsb','invBankAcc','invNotes'
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', updateInvoicePreview);
+      el.addEventListener('change', updateInvoicePreview);
+    });
+
+    document.getElementById('invAddRowBtn').addEventListener('click', () => {
+      invItems.push({ desc: '', qty: 1, unit: 'Carton', price: 0.00, gst: true });
+      renderInvoiceItemsTable();
+      updateInvoicePreview();
+    });
+
+    document.querySelectorAll('.inv-chip[data-quick]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const [desc, unit, price] = chip.dataset.quick.split('|');
+        invItems.push({ desc, qty: 1, unit, price: parseFloat(price) || 0, gst: true });
+        renderInvoiceItemsTable();
+        updateInvoicePreview();
+      });
+    });
+
+    document.getElementById('invPrintPdf').addEventListener('click', () => {
+      printInvoicePdf(getActiveInvoicePalette());
+    });
+    document.getElementById('invDlSvg').addEventListener('click', () => {
+      const p = getActiveInvoicePalette();
+      const num = (document.getElementById('invNumber').value.trim() || 'INV').replace(/[^a-zA-Z0-9_-]/g, '');
+      downloadSvg(buildInvoiceSvg(p, getDetails(), true), `mgpack-tax-invoice-${num}-${p.id}.svg`);
+    });
+    document.getElementById('invDlPng').addEventListener('click', async () => {
+      const p = getActiveInvoicePalette();
+      const d = getDetails();
+      const num = (document.getElementById('invNumber').value.trim() || 'INV').replace(/[^a-zA-Z0-9_-]/g, '');
+      const bytes = await renderSvgToPngBytes(buildInvoiceSvg(p, d, true), 2480, 3508, '#FFFFFF', [d.logoFont.id, d.cardFont.id]);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = `mgpack-tax-invoice-${num}-${p.id}-300dpi.png`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => updateAll());
+    }
+
+    const sizeRange = document.getElementById('inLogoSizeRange');
+    const sizeNum   = document.getElementById('inLogoSizeNum');
+    sizeRange.addEventListener('input', () => {
+      sizeNum.value = sizeRange.value;
+      syncSizePresets(Number(sizeRange.value));
+      updateAll();
+    });
+    sizeNum.addEventListener('input', () => {
+      const v = Math.max(40, Math.min(200, Number(sizeNum.value) || 115));
+      sizeRange.value = Math.max(50, Math.min(160, v));
+      syncSizePresets(v);
+      updateAll();
+    });
+    document.querySelectorAll('#logoSizePresets .size-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = Number(btn.dataset.size);
+        sizeNum.value = v;
+        sizeRange.value = Math.max(50, Math.min(160, v));
+        syncSizePresets(v);
+        updateAll();
+      });
+    });
+
+    [
+      'usePerson','inName','inDesig','inPhone1','inPhone2',
+      'inEmail','inWeb','inAddr1','inAddr2',
+      'inRangeTitle','inRangeItems','inLogoFont','inCardFont'
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', updateAll);
+      el.addEventListener('change', updateAll);
+    });
+
+    document.getElementById('lhPaletteSelect').addEventListener('change', updateLetterhead);
+    document.getElementById('bpPaletteSelect').addEventListener('change', updateBrandPackPreview);
+    document.getElementById('dlLhSvg').addEventListener('click', () => {
+      const p = getActiveLetterheadPalette();
+      downloadSvg(buildLetterheadSvg(p, getDetails(), true), `mgpack-letterhead-a4-${p.id}-300dpi.svg`);
+    });
+    document.getElementById('dlLhDocx').addEventListener('click', () => {
+      downloadLetterheadDocx(getActiveLetterheadPalette());
+    });
+    document.getElementById('dlLhPng').addEventListener('click', async () => {
+      const p = getActiveLetterheadPalette();
+      const d = getDetails();
+      const bytes = await renderSvgToPngBytes(buildLetterheadSvg(p, d, true), 2480, 3508, '#FFFFFF', [d.logoFont.id, d.cardFont.id]);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = `mgpack-letterhead-a4-${p.id}-300dpi.png`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    document.getElementById('printLhPdf').addEventListener('click', () => {
+      printLetterhead(getActiveLetterheadPalette());
+    });
+    document.getElementById('dlBrandGuideHtml').addEventListener('click', () => {
+      const p = getActiveBrandPackPalette();
+      const blob = new Blob([buildBrandGuidelinesHtml(p, getDetails())], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `MG-Pack-Brand-Identity-Guidelines-${p.id}.html`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    document.getElementById('dlBrandPackZip').addEventListener('click', async () => {
+      const btn = document.getElementById('dlBrandPackZip');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      try {
+        const p = getActiveBrandPackPalette();
+        const blob = await buildBrandIdentityZipBlob(p, getDetails(), (cur, tot) => {
+          btn.textContent = `Building Pack (${cur}/${tot})...`;
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `MG-Pack-Brand-Identity-Logo-Pack-${p.id}.zip`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    });
+  </script>
+</body>
+</html>

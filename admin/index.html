@@ -129,6 +129,7 @@
         <button type="button" class="admin-tab" data-tab="ai">✨ Nano Banana AI</button>
         <button type="button" class="admin-tab" data-tab="settings">Address &amp; Phone</button>
         <button type="button" class="admin-tab" data-tab="enquiries">Quotes &amp; Enquiries (<span id="countEnquiries">0</span>)</button>
+        <button type="button" class="admin-tab" data-tab="branding">Branding</button>
         <button type="button" class="admin-tab" data-tab="account">Security</button>
       </div>
 
@@ -336,6 +337,23 @@
             <thead><tr><th>Date &amp; Source</th><th>Customer &amp; Business</th><th>Categories</th><th>Quote Items &amp; Notes</th><th>Actions</th></tr></thead>
             <tbody id="adminEnquiriesTbody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- TAB: BRANDING (MERGED MG_BRANDING STUDIO: PALETTES, VISITING CARDS, LETTERHEAD, LOGO PACK & TAX INVOICE) -->
+      <div class="admin-panel" id="panel-branding">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+          <div>
+            <h2 style="font-size:18px; margin-bottom:2px;">MG. Pack Branding Studio &amp; Tax Invoice Generator</h2>
+            <p style="font-size:13px; color:var(--quiet);">Color palettes, print-ready visiting cards, A4 letterhead (.docx/SVG/PNG), brand identity logo pack (ZIP), and Australian Tax Invoice builder.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnReloadBranding">↻ Reload Studio</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnExpandBranding">⤢ Expand Height</button>
+          </div>
+        </div>
+        <div id="brandingFrameWrap" style="border:1px solid var(--rule); border-radius:8px; overflow:hidden; background:var(--white); box-shadow:0 6px 20px rgba(9,50,38,0.06);">
+          <iframe id="brandingStudioFrame" title="MG. Pack Branding, Visiting Cards, Letterhead &amp; Tax Invoice Studio" src="about:blank" style="width:100%; height:calc(100vh - 180px); min-height:760px; border:0; display:block;"></iframe>
         </div>
       </div>
 
