@@ -219,15 +219,38 @@
   });
 
   $('adminLogoutBtn')?.addEventListener('click', async () => {
+    const bf = $('brandingStudioFrame');
+    if (bf) { bf.src = 'about:blank'; delete bf.dataset.loaded; }
     await sb.auth.signOut();
     await checkSession();
   });
 
   // ---------- TABS & MODALS ----------
+  function ensureBrandingStudioLoaded() {
+    const bf = $('brandingStudioFrame');
+    if (bf && !bf.dataset.loaded) {
+      bf.src = 'branding-studio.html';
+      bf.dataset.loaded = '1';
+    }
+  }
   function switchTab(tabName) {
     document.querySelectorAll('.admin-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.tab === tabName));
     document.querySelectorAll('.admin-panel').forEach((p) => p.classList.toggle('is-active', p.id === `panel-${tabName}`));
+    if (tabName === 'branding') ensureBrandingStudioLoaded();
   }
+  $('btnReloadBranding')?.addEventListener('click', () => {
+    const bf = $('brandingStudioFrame');
+    if (bf) { bf.src = 'branding-studio.html?t=' + Date.now(); bf.dataset.loaded = '1'; }
+  });
+  $('btnExpandBranding')?.addEventListener('click', () => {
+    const bf = $('brandingStudioFrame');
+    const btn = $('btnExpandBranding');
+    if (!bf || !btn) return;
+    const expanded = bf.dataset.expanded === '1';
+    bf.style.height = expanded ? 'calc(100vh - 180px)' : '1400px';
+    bf.dataset.expanded = expanded ? '0' : '1';
+    btn.textContent = expanded ? '⤢ Expand Height' : '⤡ Standard Height';
+  });
   document.querySelectorAll('.admin-tab').forEach((tab) => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
   $('btnOpenNanoBanana')?.addEventListener('click', () => switchTab('ai'));
   $('btnHeroToAi')?.addEventListener('click', () => switchTab('ai'));
