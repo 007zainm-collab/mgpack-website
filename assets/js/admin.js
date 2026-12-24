@@ -168,6 +168,8 @@
       window.__MGPACK_ADMIN_VERIFIED__ = false;
       const bf = $('brandingStudioFrame');
       if (bf) { bf.src = 'about:blank'; delete bf.dataset.loaded; }
+      const pf = $('procurementModuleFrame');
+      if (pf) { pf.src = 'about:blank'; delete pf.dataset.loaded; }
       $('adminLoginSection').style.display = 'block';
       $('adminDashboard').style.display = 'none';
       $('adminLogoutBtn').style.display = 'none';
@@ -189,6 +191,7 @@
     $('adminLogoutBtn').style.display = 'inline-flex';
     $('adminUserEmail').textContent = session.user.email;
     ensureBrandingStudioLoaded();
+    ensureProcurementModuleLoaded();
     await loadAllData();
   }
 
@@ -230,6 +233,10 @@
     if (bf) { bf.src = 'about:blank'; delete bf.dataset.loaded; }
     const lb = $('brandingLoadingBanner');
     if (lb) lb.style.display = 'flex';
+    const pf = $('procurementModuleFrame');
+    if (pf) { pf.src = 'about:blank'; delete pf.dataset.loaded; }
+    const plb = $('procurementLoadingBanner');
+    if (plb) plb.style.display = 'flex';
     await sb.auth.signOut();
     await checkSession();
   });
@@ -248,6 +255,19 @@
       bf.dataset.loaded = '1';
     }
   }
+  function ensureProcurementModuleLoaded(forceReload) {
+    const pf = $('procurementModuleFrame');
+    const lb = $('procurementLoadingBanner');
+    if (!pf || !window.__MGPACK_ADMIN_VERIFIED__) return;
+    if (forceReload || !pf.dataset.loaded || pf.getAttribute('src') === 'about:blank') {
+      if (lb) lb.style.display = 'flex';
+      pf.onload = () => {
+        if (pf.getAttribute('src') !== 'about:blank' && lb) lb.style.display = 'none';
+      };
+      pf.src = 'procurement-module.html?v=20261224d' + (forceReload ? '&t=' + Date.now() : '');
+      pf.dataset.loaded = '1';
+    }
+  }
   function switchTab(tabName) {
     document.querySelectorAll('.admin-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.tab === tabName));
     document.querySelectorAll('.admin-panel').forEach((p) => p.classList.toggle('is-active', p.id === `panel-${tabName}`));
@@ -255,7 +275,20 @@
       ensureBrandingStudioLoaded(false);
       setTimeout(() => { try { $('brandingStudioFrame')?.contentWindow?.postMessage({ type: 'mgpack:reflow' }, '*'); } catch (_) {} }, 120);
     }
+    if (tabName === 'procurement') {
+      ensureProcurementModuleLoaded(false);
+    }
   }
+  $('btnReloadProcurement')?.addEventListener('click', () => ensureProcurementModuleLoaded(true));
+  $('btnExpandProcurement')?.addEventListener('click', () => {
+    const pf = $('procurementModuleFrame');
+    const btn = $('btnExpandProcurement');
+    if (!pf || !btn) return;
+    const expanded = pf.dataset.expanded === '1';
+    pf.style.height = expanded ? 'calc(100vh - 180px)' : '1500px';
+    pf.dataset.expanded = expanded ? '0' : '1';
+    btn.textContent = expanded ? '⤢ Expand Height' : '⤡ Standard Height';
+  });
   $('btnReloadBranding')?.addEventListener('click', () => ensureBrandingStudioLoaded(true));
   $('btnExpandBranding')?.addEventListener('click', () => {
     const bf = $('brandingStudioFrame');
