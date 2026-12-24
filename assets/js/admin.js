@@ -165,6 +165,9 @@
     }
     const { data: { session } } = await sb.auth.getSession();
     if (!session) {
+      window.__MGPACK_ADMIN_VERIFIED__ = false;
+      const bf = $('brandingStudioFrame');
+      if (bf) { bf.src = 'about:blank'; delete bf.dataset.loaded; }
       $('adminLoginSection').style.display = 'block';
       $('adminDashboard').style.display = 'none';
       $('adminLogoutBtn').style.display = 'none';
@@ -173,16 +176,19 @@
     }
     const { data: adminRow, error } = await sb.from('mgpack_admins').select('email').eq('user_id', session.user.id).maybeSingle();
     if (error || !adminRow) {
+      window.__MGPACK_ADMIN_VERIFIED__ = false;
       await sb.auth.signOut();
       setStatus('loginStatus', 'err', 'This account is not authorised as an MG. Pack administrator.');
       return;
     }
+    window.__MGPACK_ADMIN_VERIFIED__ = true;
     await clearLockoutAsAdmin(session.user.email);
     $('adminLoginSection').style.display = 'none';
     $('adminRecoverySection').style.display = 'none';
     $('adminDashboard').style.display = 'block';
     $('adminLogoutBtn').style.display = 'inline-flex';
     $('adminUserEmail').textContent = session.user.email;
+    ensureBrandingStudioLoaded();
     await loadAllData();
   }
 
@@ -219,29 +225,35 @@
   });
 
   $('adminLogoutBtn')?.addEventListener('click', async () => {
+    window.__MGPACK_ADMIN_VERIFIED__ = false;
     const bf = $('brandingStudioFrame');
     if (bf) { bf.src = 'about:blank'; delete bf.dataset.loaded; }
+    const lb = $('brandingLoadingBanner');
+    if (lb) lb.style.display = 'flex';
     await sb.auth.signOut();
     await checkSession();
   });
 
   // ---------- TABS & MODALS ----------
-  function ensureBrandingStudioLoaded() {
+  function ensureBrandingStudioLoaded(forceReload) {
     const bf = $('brandingStudioFrame');
-    if (bf && !bf.dataset.loaded) {
-      bf.src = 'branding-studio.html';
+    const lb = $('brandingLoadingBanner');
+    if (!bf || !window.__MGPACK_ADMIN_VERIFIED__) return;
+    if (forceReload || !bf.dataset.loaded || bf.getAttribute('src') === 'about:blank') {
+      if (lb) lb.style.display = 'flex';
+      bf.onload = () => {
+        if (bf.getAttribute('src') !== 'about:blank' && lb) lb.style.display = 'none';
+      };
+      bf.src = 'branding-studio.html?v=20261224b' + (forceReload ? '&t=' + Date.now() : '');
       bf.dataset.loaded = '1';
     }
   }
   function switchTab(tabName) {
     document.querySelectorAll('.admin-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.tab === tabName));
     document.querySelectorAll('.admin-panel').forEach((p) => p.classList.toggle('is-active', p.id === `panel-${tabName}`));
-    if (tabName === 'branding') ensureBrandingStudioLoaded();
+    if (tabName === 'branding') ensureBrandingStudioLoaded(false);
   }
-  $('btnReloadBranding')?.addEventListener('click', () => {
-    const bf = $('brandingStudioFrame');
-    if (bf) { bf.src = 'branding-studio.html?t=' + Date.now(); bf.dataset.loaded = '1'; }
-  });
+  $('btnReloadBranding')?.addEventListener('click', () => ensureBrandingStudioLoaded(true));
   $('btnExpandBranding')?.addEventListener('click', () => {
     const bf = $('brandingStudioFrame');
     const btn = $('btnExpandBranding');
