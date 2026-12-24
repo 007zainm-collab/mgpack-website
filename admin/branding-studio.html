@@ -1409,17 +1409,41 @@ Others..</textarea>
       return `<g transform="translate(${tx}, ${ty}) scale(${scale})">${buildMgBoxLogoPaths(topColor, bodyColor)}</g>`;
     }
 
+    const _measureCanvas = document.createElement('canvas');
+    const _measureCtx = _measureCanvas.getContext('2d');
+
     function measureTextWidth(text, fontFamily, fontWeight, fontSize, letterSpacing) {
-      const svg = document.getElementById('measureSvg');
-      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      t.setAttribute('font-family', fontFamily);
-      t.setAttribute('font-weight', String(fontWeight));
-      t.setAttribute('font-size', String(fontSize));
-      t.setAttribute('letter-spacing', String(letterSpacing));
-      t.textContent = text;
-      svg.appendChild(t);
-      const w = t.getComputedTextLength();
-      svg.removeChild(t);
+      let w = 0;
+      const ls = parseFloat(letterSpacing) || 0;
+      // 1. Try native SVG text length only if the document is visibly laid out
+      try {
+        const svg = document.getElementById('measureSvg');
+        if (svg && document.documentElement.clientWidth > 0) {
+          const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('font-family', fontFamily);
+          t.setAttribute('font-weight', String(fontWeight));
+          t.setAttribute('font-size', String(fontSize));
+          t.setAttribute('letter-spacing', String(letterSpacing));
+          t.textContent = text;
+          svg.appendChild(t);
+          w = t.getComputedTextLength();
+          svg.removeChild(t);
+        }
+      } catch (_) { w = 0; }
+      // 2. Canvas 2D fallback (works reliably even inside display:none iframes/tabs!)
+      if (!w || w < fontSize * 0.4) {
+        try {
+          if (_measureCtx) {
+            _measureCtx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+            w = _measureCtx.measureText(text).width + ls * Math.max(0, text.length - 1);
+          }
+        } catch (_) { w = 0; }
+      }
+      // 3. Geometric safety floor so "MG", dot, and "Pack" can never collide
+      const minRatio = text === 'MG' ? 1.54 : (text === 'Pack' ? 2.15 : text.length * 0.56);
+      if (!w || w < fontSize * minRatio * 0.72) {
+        w = fontSize * minRatio;
+      }
       return w;
     }
 
@@ -3109,6 +3133,12 @@ Others..</textarea>
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => updateAll());
     }
+    window.addEventListener('message', (e) => {
+      if (e && e.data && e.data.type === 'mgpack:reflow') updateAll();
+    });
+    window.addEventListener('resize', () => {
+      if (document.documentElement.clientWidth > 0) updateAll();
+    });
 
     const sizeRange = document.getElementById('inLogoSizeRange');
     const sizeNum   = document.getElementById('inLogoSizeNum');
