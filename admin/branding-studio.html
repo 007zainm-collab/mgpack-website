@@ -840,10 +840,20 @@
       <a id="mgAuthGateLink" href="index.html" style="display:none;">Go to Admin Sign In →</a>
     </div>
   </div>
-  <script src="../assets/js/catalog.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/catalog.js?v=20261224b"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script>
     (async function () {
+      function unlock() {
+        document.body.classList.remove('mg-auth-locked');
+        document.getElementById('mgAdminAuthGate')?.remove();
+      }
+      try {
+        if (window.parent && window.parent !== window && window.parent.__MGPACK_ADMIN_VERIFIED__ === true) {
+          unlock();
+          return;
+        }
+      } catch (_) {}
       try {
         const c = window.MGPACK_CONFIG;
         const sb = window.supabase.createClient(c.supabaseUrl, c.supabaseKey);
@@ -851,8 +861,7 @@
         if (!session) throw new Error('Sign in via the MG. Pack Admin Console to access Branding & Invoice tools.');
         const { data: adm } = await sb.from('mgpack_admins').select('email').eq('user_id', session.user.id).maybeSingle();
         if (!adm) throw new Error('This account is not authorised as an MG. Pack administrator.');
-        document.body.classList.remove('mg-auth-locked');
-        document.getElementById('mgAdminAuthGate')?.remove();
+        unlock();
       } catch (e) {
         const m = document.getElementById('mgAuthGateMsg');
         const a = document.getElementById('mgAuthGateLink');

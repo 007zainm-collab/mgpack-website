@@ -352,8 +352,9 @@
             <button type="button" class="btn btn-outline btn-sm" id="btnExpandBranding">⤢ Expand Height</button>
           </div>
         </div>
-        <div id="brandingFrameWrap" style="border:1px solid var(--rule); border-radius:8px; overflow:hidden; background:var(--white); box-shadow:0 6px 20px rgba(9,50,38,0.06);">
-          <iframe id="brandingStudioFrame" title="MG. Pack Branding, Visiting Cards, Letterhead &amp; Tax Invoice Studio" src="about:blank" style="width:100%; height:calc(100vh - 180px); min-height:760px; border:0; display:block;"></iframe>
+        <div id="brandingFrameWrap" style="position:relative; border:1px solid var(--rule); border-radius:8px; overflow:hidden; background:var(--white); box-shadow:0 6px 20px rgba(9,50,38,0.06);">
+          <div id="brandingLoadingBanner" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#FAF9F5; color:var(--emerald); font-weight:700; font-size:14px; z-index:2;">Loading MG. Pack Branding Studio…</div>
+          <iframe id="brandingStudioFrame" title="MG. Pack Branding, Visiting Cards, Letterhead &amp; Tax Invoice Studio" src="about:blank" style="width:100%; height:calc(100vh - 180px); min-height:780px; border:0; display:block;"></iframe>
         </div>
       </div>
 
@@ -582,7 +583,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-  <script src="../assets/js/catalog.js"></script>
-  <script src="../assets/js/admin.js"></script>
+  <script src="../assets/js/catalog.js?v=20261224b"></script>
+  <script src="../assets/js/admin.js?v=20261224b"></script>
 </body>
 </html>
