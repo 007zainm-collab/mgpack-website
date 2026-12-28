@@ -26,7 +26,16 @@
   const STATIC_BLOG_SLUGS = new Set([
     'choosing-takeaway-container-sizes-melbourne-restaurants',
     'nitrile-vs-vinyl-food-handling-gloves-australia',
-    'commercial-foil-and-cling-wrap-kitchen-efficiency'
+    'commercial-foil-and-cling-wrap-kitchen-efficiency',
+    'victoria-single-use-plastics-ban-melbourne-takeaway-packaging-guide',
+    'preventing-delivery-spills-uber-eats-doordash-packaging-melbourne',
+    'aluminium-foil-trays-vs-plastic-containers-hot-food-heat-retention',
+    'gastronorm-foil-trays-catering-portion-guide-melbourne',
+    'reducing-restaurant-packaging-costs-carton-vs-pallet-buying-australia',
+    'fsanz-food-contact-packaging-compliance-checklist-melbourne-kitchens',
+    'commercial-cling-wrap-width-guide-33cm-vs-45cm-kitchens',
+    'heavy-duty-aluminium-foil-gauge-guide-roasting-grilling-restaurants',
+    'restaurant-packaging-par-levels-weekly-inventory-checklist-melbourne'
   ]);
 
   const ROOT = document.documentElement.getAttribute('data-root') || '';
@@ -101,9 +110,10 @@
   }
 
   function mapDbCategory(r) {
+    const warmMap = (window.MGPACK_USE_WARM_MEDIA && window.MGPACK_WARM_THEME_MEDIA && window.MGPACK_WARM_THEME_MEDIA.categories) || {};
     return {
       id: r.id, slug: r.slug, name: r.name, tag: r.tag || 'Commercial Range',
-      image: r.image_url || 'assets/images/hero-emerald-packaging.jpg',
+      image: warmMap[r.slug] || r.image_url || 'assets/images/warm-hero-maison.jpg',
       shortDesc: r.short_desc || '', heroSubtitle: r.hero_subtitle || r.short_desc || ''
     };
   }
@@ -116,9 +126,10 @@
   }
 
   function mapDbProduct(r) {
+    const warmMap = (window.MGPACK_USE_WARM_MEDIA && window.MGPACK_WARM_THEME_MEDIA && window.MGPACK_WARM_THEME_MEDIA.categories) || {};
     return {
       id: r.id, sku: r.sku, name: r.name, category: r.category_slug, categoryName: r.category_name,
-      subGroup: r.sub_group || '', image: r.image_url || 'assets/images/hero-emerald-packaging.jpg',
+      subGroup: r.sub_group || '', image: warmMap[r.category_slug] || r.image_url || 'assets/images/warm-hero-maison.jpg',
       sizeCapacity: r.size_capacity || r.dimensions || '',
       recommendedUsage: r.recommended_usage || r.summary || '',
       dimensions: r.dimensions || r.size_capacity || '', material: r.material || '',
@@ -130,26 +141,79 @@
     };
   }
 
-  // ---------- 2. RENDER DYNAMIC CATEGORIES EVERYWHERE (HOME RAIL, MEGA MENU, FOOTER, CHECKBOXES, CAT PAGES) ----------
+  function categoryIconSvg(slug) {
+    if (slug === 'plastic-containers') {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="8" width="18" height="11" rx="2"/><path d="M2 8h20M7 4h10l1 4H6l1-4z"/></svg>';
+    }
+    if (slug === 'aluminum-foil-trays') {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 10h18l-2 9H5l-2-9z"/><path d="M2 7h20v3H2z"/></svg>';
+    }
+    if (slug === 'food-handling-gloves') {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10V5a2 2 0 0 0-4 0v9a6 6 0 0 0 12 0v-3"/></svg>';
+    }
+    if (slug === 'cling-wrap') {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><ellipse cx="7" cy="12" rx="3" ry="6"/><path d="M7 6h10a3 6 0 0 1 0 12H7"/></svg>';
+    }
+    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>';
+  }
+
+  // ---------- 2. RENDER DYNAMIC CATEGORIES EVERYWHERE (HOME RAIL, CAT BAR, MEGA MENU, FOOTER, CHECKBOXES, CAT PAGES) ----------
   function renderDynamicCategories() {
-    // A. Homepage Horizontal Scrolling Category Rail
+    // A0. TPP Products Hover Dropdown (live-synced from Admin Categories!)
+    document.querySelectorAll('[data-products-dropdown]').forEach((menu) => {
+      menu.innerHTML = categories.map((c) =>
+        `<a class="tpp-drop-link" href="${categoryHref(c.slug)}">${categoryIconSvg(c.slug)}<span>${esc(c.name)}</span></a>`
+      ).join('') + `<a class="tpp-drop-link tpp-drop-all" href="${ROOT}products/index.html"><span>View All Products</span><span>→</span></a>`;
+    });
+
+    // A0b. Legacy Tier-2 Sage-Mint Category Navigation Bar (if present)
+    document.querySelectorAll('[data-category-bar]').forEach((bar) => {
+      const currentPath = window.location.pathname;
+      bar.innerHTML = categories.map((c) => {
+        const href = categoryHref(c.slug);
+        const isActive = currentPath.includes(c.slug);
+        return `<a class="tpp-cat-link ${isActive ? 'is-active' : ''}" href="${href}">${categoryIconSvg(c.slug)}<span>${esc(c.name)}</span></a>`;
+      }).join('') + `<a class="tpp-cat-link ${currentPath.endsWith('/products/') || currentPath.endsWith('/products/index.html') ? 'is-active' : ''}" href="${ROOT}products/index.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>All Products</span></a>`;
+    });
+
+    // A. Homepage Category Grid (Luxury Maison Cards when .lux-collection-grid, TPP Circular Tiles when .tpp-cat-grid, else legacy .cat-card)
     const homeRail = document.getElementById('homeCatRail');
     if (homeRail) {
-      homeRail.innerHTML = categories.map((c) => `
-        <a class="cat-card" href="${categoryHref(c.slug)}">
-          <div class="cat-card-media"><img src="${resolveAsset(c.image)}" alt="${esc(c.name)}" loading="lazy"/></div>
-          <div class="cat-card-body">
+      if (homeRail.classList.contains('lux-collection-grid')) {
+        homeRail.innerHTML = categories.map((c, idx) => `
+          <a class="lux-col-card" href="${categoryHref(c.slug)}">
+            <div class="lux-col-media">
+              <img src="${resolveAsset(c.image)}" alt="${esc(c.name)}" loading="lazy"/>
+            </div>
+            <div class="lux-col-body">
+              <div class="lux-col-meta"><span class="lux-col-index">${String(idx + 1).padStart(2, '0')} ·</span><span class="lux-col-tag">${esc(c.tag || 'Signature Collection')}</span></div>
+              <h3>${esc(c.name)}</h3>
+              <p>${esc(c.shortDesc)}</p>
+              <span class="lux-col-link">Explore Collection <span aria-hidden="true">→</span></span>
+            </div>
+          </a>`).join('');
+      } else if (homeRail.classList.contains('tpp-cat-grid')) {
+        homeRail.innerHTML = categories.map((c) => `
+          <a class="tpp-cat-tile" href="${categoryHref(c.slug)}">
+            <span class="tpp-cat-circle"><img src="${resolveAsset(c.image)}" alt="${esc(c.name)}" loading="lazy"/></span>
             <h3>${esc(c.name)}</h3>
-            <p>${esc(c.shortDesc)}</p>
-            <div class="cat-card-foot"><span>${esc(c.tag || 'Commercial Range')}</span><span>Browse →</span></div>
-          </div>
-        </a>`).join('');
+          </a>`).join('');
+      } else {
+        homeRail.innerHTML = categories.map((c) => `
+          <a class="cat-card" href="${categoryHref(c.slug)}">
+            <div class="cat-card-media"><img src="${resolveAsset(c.image)}" alt="${esc(c.name)}" loading="lazy"/></div>
+            <div class="cat-card-body">
+              <h3>${esc(c.name)}</h3>
+              <p>${esc(c.shortDesc)}</p>
+              <div class="cat-card-foot"><span>${esc(c.tag || 'Commercial Range')}</span><span>Browse →</span></div>
+            </div>
+          </a>`).join('');
+      }
     }
 
-    // B. Footer Product Range Column + Mobile Drawer Categories (live from Admin Categories!)
+    // B. Footer Products Column (product categories directly) + Mobile Accordion Categories
     document.querySelectorAll('[data-footer-categories]').forEach((ul) => {
-      ul.innerHTML = `<li><a href="${ROOT}products/index.html">All Packaging Supplies</a></li>` +
-        categories.map((c) => `<li><a href="${categoryHref(c.slug)}">${esc(c.name)}</a></li>`).join('');
+      ul.innerHTML = categories.map((c) => `<li><a href="${categoryHref(c.slug)}">${esc(c.name)}</a></li>`).join('');
     });
     document.querySelectorAll('[data-mobile-categories]').forEach((wrap) => {
       wrap.innerHTML = categories.map((c) => `<li><a href="${categoryHref(c.slug)}">${esc(c.name)}</a></li>`).join('');
@@ -353,8 +417,20 @@
     if (f1) f1.style.display = isStep2 ? 'none' : 'flex';
     s2.style.display = isStep2 ? 'flex' : 'none';
   }
-  function openQuoteDrawer() { setDrawerStep(1); document.getElementById('quoteDrawerBackdrop')?.classList.add('is-open'); document.getElementById('quoteDrawer')?.classList.add('is-open'); document.body.style.overflow = 'hidden'; }
-  function closeQuoteDrawer() { document.getElementById('quoteDrawerBackdrop')?.classList.remove('is-open'); document.getElementById('quoteDrawer')?.classList.remove('is-open'); document.body.style.overflow = ''; setDrawerStep(1); }
+  function openQuoteDrawer() {
+    setDrawerStep(1);
+    const drawer = document.getElementById('quoteDrawer');
+    document.getElementById('quoteDrawerBackdrop')?.classList.add('is-open');
+    if (drawer) { drawer.inert = false; drawer.removeAttribute('aria-hidden'); drawer.classList.add('is-open'); }
+    document.body.style.overflow = 'hidden';
+  }
+  function closeQuoteDrawer() {
+    const drawer = document.getElementById('quoteDrawer');
+    document.getElementById('quoteDrawerBackdrop')?.classList.remove('is-open');
+    if (drawer) { drawer.classList.remove('is-open'); drawer.inert = true; drawer.setAttribute('aria-hidden', 'true'); }
+    document.body.style.overflow = '';
+    setDrawerStep(1);
+  }
 
   // ---------- 4. SKU CARDS, POPULAR LINES SCROLL RAIL & LIVE SPEC TABLES ----------
   function renderSkuCard(prod) {
@@ -638,7 +714,7 @@
         blogListGrid.innerHTML = list.length ? list.map(renderBlogCard).join('') : `<p style="color:var(--quiet);">No published articles yet.</p>`;
       }
       if (catBar) {
-        catBar.innerHTML = cats.map((c) => `<button type="button" class="btn btn-sm ${c === 'all' ? 'btn-primary' : 'btn-outline'}" data-blog-cat="${esc(c)}">${c === 'all' ? 'All Articles' : esc(c)}</button>`).join('');
+        catBar.innerHTML = cats.map((c) => `<button type="button" class="btn btn-sm ${c === 'all' ? 'btn-primary' : 'btn-outline'}" data-blog-cat="${esc(c)}">${c === 'all' ? 'All Blogs' : esc(c)}</button>`).join('');
         catBar.querySelectorAll('[data-blog-cat]').forEach((b) => {
           b.addEventListener('click', () => {
             selectedCat = b.getAttribute('data-blog-cat');
@@ -676,7 +752,7 @@
             <a class="btn btn-primary btn-sm" href="../request-a-quote.html">Request a Quote →</a>
           </div>
         </article>
-        ${others.length ? `<div style="margin-top:52px; padding-top:36px; border-top:1px solid var(--rule);"><h2 style="font-size:22px; margin-bottom:18px;">More from MG. Pack</h2><div class="blog-grid">${others.map(renderBlogCard).join('')}</div></div>` : ''}`;
+        ${others.length ? `<div style="margin-top:52px; padding-top:36px; border-top:1px solid var(--rule);"><h2 style="font-size:24px; margin-bottom:18px;">More from MG. Pack Blogs</h2><div class="blog-grid">${others.map(renderBlogCard).join('')}</div></div>` : ''}`;
     }
   }
 
@@ -703,7 +779,8 @@
     renderAllProductGrids();
     renderDynamicFaqs();
     renderBlogViews();
-    if (Array.isArray(heroRows) && heroRows.length) mountHeroSlider(heroRows);
+    const useWarmHero = window.MGPACK_USE_WARM_MEDIA && window.MGPACK_WARM_THEME_MEDIA && Array.isArray(window.MGPACK_WARM_THEME_MEDIA.hero);
+    if (!useWarmHero && Array.isArray(heroRows) && heroRows.length) mountHeroSlider(heroRows);
   }
 
   // ---------- 10. PREDICTIVE SEARCH, MEGA MENU & HERO CAROUSEL ----------
@@ -779,10 +856,40 @@
       });
     });
     document.addEventListener('click', (e) => { if (!e.target.closest('.nav-item[data-has-menu]')) navItems.forEach((n) => n.classList.remove('is-open')); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { navItems.forEach((n) => n.classList.remove('is-open')); closeQuoteDrawer(); document.getElementById('mobileDrawer')?.classList.remove('is-open'); } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        navItems.forEach((n) => n.classList.remove('is-open'));
+        closeQuoteDrawer();
+        document.getElementById('mobileDrawer')?.classList.remove('is-open');
+        document.getElementById('headerSearchBar')?.classList.remove('is-open');
+      }
+    });
+    const searchBar = document.getElementById('headerSearchBar');
+    document.getElementById('toggleSearchBarBtn')?.addEventListener('click', () => {
+      if (!searchBar) return;
+      const open = searchBar.classList.toggle('is-open');
+      document.getElementById('toggleSearchBarBtn')?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) setTimeout(() => document.getElementById('headerSearchInput')?.focus(), 40);
+    });
+    document.getElementById('closeSearchBarBtn')?.addEventListener('click', () => {
+      searchBar?.classList.remove('is-open');
+      document.getElementById('toggleSearchBarBtn')?.setAttribute('aria-expanded', 'false');
+    });
     bindMegaMenuCats();
-    document.getElementById('openMobileMenu')?.addEventListener('click', () => document.getElementById('mobileDrawer')?.classList.add('is-open'));
-    document.getElementById('closeMobileMenu')?.addEventListener('click', () => document.getElementById('mobileDrawer')?.classList.remove('is-open'));
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const mobileProdToggle = document.getElementById('mobileProductsToggle');
+    const mobileProdPanel = document.getElementById('mobileProductsPanel');
+    mobileProdToggle?.addEventListener('click', () => {
+      if (!mobileProdPanel) return;
+      const open = mobileProdPanel.classList.toggle('is-open');
+      mobileProdToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.getElementById('openMobileMenu')?.addEventListener('click', () => mobileDrawer?.classList.add('is-open'));
+    document.getElementById('closeMobileMenu')?.addEventListener('click', () => {
+      mobileDrawer?.classList.remove('is-open');
+      if (mobileProdPanel) mobileProdPanel.classList.remove('is-open');
+      if (mobileProdToggle) mobileProdToggle.setAttribute('aria-expanded', 'false');
+    });
   }
 
   let heroTimer = null;
@@ -801,9 +908,10 @@
       const src = resolveAsset(s.media_url);
       return (s.media_type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(src))
         ? `<div class="hero-banner-slide"><video src="${esc(src)}" autoplay muted loop playsinline preload="metadata"></video></div>`
-        : `<div class="hero-banner-slide"><img src="${esc(src)}" alt="${esc(s.alt_text || 'MG. Pack')}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}/></div>`;
+        : `<div class="hero-banner-slide"><img src="${esc(src)}" alt="${esc(s.alt_text || 'MG. Pack')}" ${i === 0 ? 'fetchpriority="high"' : 'fetchpriority="low" loading="lazy"'}/></div>`;
     }).join('');
     if (dotsWrap) dotsWrap.innerHTML = slidesData.map((_, i) => `<button type="button" class="hero-banner-dot ${i === 0 ? 'is-active' : ''}" data-hero-idx="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+    const counterEl = document.getElementById('heroSlideCounter');
     let idx = 0, paused = false;
     function goTo(n) {
       idx = (n + slidesData.length) % slidesData.length;
@@ -812,6 +920,7 @@
       if (capTop) capTop.textContent = cur.caption_top || 'Behind every great meal,';
       if (capBold) capBold.textContent = cur.caption_bold || 'the right essentials.';
       if (capLink) capLink.setAttribute('href', resolveAsset(cur.link_url || 'products/index.html'));
+      if (counterEl) counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(slidesData.length).padStart(2, '0')}`;
       dotsWrap?.querySelectorAll('.hero-banner-dot').forEach((d, i) => d.classList.toggle('is-active', i === idx));
       track.querySelectorAll('video').forEach((v, i) => { if (i === idx) v.play().catch(() => {}); else v.pause(); });
     }
@@ -824,11 +933,14 @@
   }
   function initHeroCarousel() {
     if (!document.getElementById('heroBannerTrack')) return;
-    mountHeroSlider([
-      { media_type: 'image', media_url: 'assets/images/hero-emerald-packaging.jpg', caption_top: 'Behind every great meal,', caption_bold: 'the right essentials.', link_url: 'products/index.html' },
-      { media_type: 'image', media_url: 'assets/images/plastic-containers.jpg', caption_top: 'Leak-resistant & microwave safe,', caption_bold: '500ml to 1000ml containers.', link_url: 'products/plastic-containers.html' },
-      { media_type: 'image', media_url: 'assets/images/aluminum-foil-trays.jpg', caption_top: 'Oven-ready performance,', caption_bold: 'heavy-duty foil & trays.', link_url: 'products/aluminum-foil-trays.html' },
-      { media_type: 'image', media_url: 'assets/images/food-handling-gloves.jpg', caption_top: 'HACCP-ready kitchen hygiene,', caption_bold: 'powder-free nitrile & vinyl.', link_url: 'products/food-handling-gloves.html' }
+    const warmHero = window.MGPACK_USE_WARM_MEDIA && window.MGPACK_WARM_THEME_MEDIA && Array.isArray(window.MGPACK_WARM_THEME_MEDIA.hero)
+      ? window.MGPACK_WARM_THEME_MEDIA.hero
+      : null;
+    mountHeroSlider(warmHero || [
+      { media_type: 'image', media_url: 'assets/images/warm-hero-maison.jpg', caption_top: 'Behind every great meal,', caption_bold: 'the right essentials.', link_url: 'products/index.html' },
+      { media_type: 'image', media_url: 'assets/images/warm-maison-atelier.jpg', caption_top: 'Curated for service,', caption_bold: 'built without compromise.', link_url: 'about.html' },
+      { media_type: 'image', media_url: 'assets/images/warm-cat-containers.jpg', caption_top: 'Leak-resistant & stackable,', caption_bold: '500ml to 1000ml containers.', link_url: 'products/plastic-containers.html' },
+      { media_type: 'image', media_url: 'assets/images/warm-cat-foil.jpg', caption_top: 'Oven-ready performance,', caption_bold: 'heavy-duty foil & trays.', link_url: 'products/aluminum-foil-trays.html' }
     ]);
   }
 
@@ -1183,6 +1295,8 @@
   try { initWebMcpTools(); } catch (_) {}
 
   document.addEventListener('DOMContentLoaded', () => {
+    const qd = document.getElementById('quoteDrawer');
+    if (qd && !qd.classList.contains('is-open')) { qd.inert = true; qd.setAttribute('aria-hidden', 'true'); }
     try { initWebMcpTools(); } catch (_) {}
     renderDynamicCategories();
     renderAllProductGrids();

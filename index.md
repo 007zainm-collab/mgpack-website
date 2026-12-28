@@ -59,3 +59,16 @@ Full 20-SKU schedule: [Wholesale Pricing Guide (AUD)](https://mgpack.com.au/pric
 - [Frequently Asked Questions](https://mgpack.com.au/faq.html)
 - [LLMs Index](https://mgpack.com.au/llms.txt)
 - [MCP Server Card](https://mgpack.com.au/.well-known/mcp/server-card.json)
+## Latest Blogs
+- https://mgpack.com.au/blog/aluminium-foil-trays-vs-plastic-containers-hot-food-heat-retention.html
+- https://mgpack.com.au/blog/choosing-takeaway-container-sizes-melbourne-restaurants.html
+- https://mgpack.com.au/blog/commercial-cling-wrap-width-guide-33cm-vs-45cm-kitchens.html
+- https://mgpack.com.au/blog/commercial-foil-and-cling-wrap-kitchen-efficiency.html
+- https://mgpack.com.au/blog/fsanz-food-contact-packaging-compliance-checklist-melbourne-kitchens.html
+- https://mgpack.com.au/blog/gastronorm-foil-trays-catering-portion-guide-melbourne.html
+- https://mgpack.com.au/blog/heavy-duty-aluminium-foil-gauge-guide-roasting-grilling-restaurants.html
+- https://mgpack.com.au/blog/nitrile-vs-vinyl-food-handling-gloves-australia.html
+- https://mgpack.com.au/blog/preventing-delivery-spills-uber-eats-doordash-packaging-melbourne.html
+- https://mgpack.com.au/blog/reducing-restaurant-packaging-costs-carton-vs-pallet-buying-australia.html
+- https://mgpack.com.au/blog/restaurant-packaging-par-levels-weekly-inventory-checklist-melbourne.html
+- https://mgpack.com.au/blog/victoria-single-use-plastics-ban-melbourne-takeaway-packaging-guide.html

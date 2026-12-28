@@ -1300,10 +1300,19 @@ Others..</textarea>
     const OFFICIAL_PACK_PATH = "M20.21 82.52 L20.21 107.91 L8.64 107.91 L8.64 37.89 L29.88 37.89 C37.92 37.89 44.16 39.76 48.58 43.51 C53.01 47.25 55.22 52.52 55.22 59.33 C55.22 66.13 52.91 71.7 48.29 76.03 C43.67 80.35 37.42 82.52 29.54 82.52 Z M20.21 47.46 L20.21 73.05 L27.73 73.05 C32.71 73.05 36.51 71.89 39.11 69.58 C41.72 67.27 43.02 64.01 43.02 59.81 C43.02 51.58 38.23 47.46 28.66 47.46 Z M102.4 107.91 L91.41 107.91 L91.41 100.1 L91.22 100.1 C87.77 106.09 82.71 109.08 76.03 109.08 C71.12 109.08 67.27 107.75 64.48 105.08 C61.7 102.41 60.31 98.88 60.31 94.48 C60.31 85.04 65.75 79.54 76.62 77.98 L91.46 75.88 C91.46 68.75 88.08 65.19 81.31 65.19 C75.35 65.19 69.98 67.24 65.19 71.34 L65.19 61.43 C70.47 58.3 76.55 56.74 83.45 56.74 C96.08 56.74 102.4 62.96 102.4 75.39 Z M91.46 83.35 L80.96 84.81 C77.71 85.24 75.26 86.03 73.62 87.18 C71.97 88.34 71.15 90.36 71.15 93.26 C71.15 95.38 71.91 97.11 73.42 98.46 C74.93 99.81 76.96 100.49 79.5 100.49 C82.95 100.49 85.81 99.28 88.07 96.85 C90.33 94.43 91.46 91.37 91.46 87.7 Z M150.21 105.62 C146.2 107.93 141.47 109.08 136 109.08 C128.58 109.08 122.59 106.76 118.03 102.12 C113.47 97.49 111.19 91.47 111.19 84.08 C111.19 75.85 113.64 69.23 118.54 64.23 C123.44 59.24 129.99 56.74 138.2 56.74 C142.75 56.74 146.77 57.54 150.26 59.13 L150.26 69.68 C146.77 67.07 143.06 65.77 139.12 65.77 C134.34 65.77 130.42 67.39 127.36 70.63 C124.3 73.87 122.77 78.11 122.77 83.35 C122.77 88.53 124.21 92.61 127.09 95.61 C129.97 98.6 133.83 100.1 138.69 100.1 C142.75 100.1 146.6 98.65 150.21 95.75 Z M205 107.91 L190.64 107.91 L171.21 83.89 L171.02 83.89 L171.02 107.91 L159.64 107.91 L159.64 33.89 L171.02 33.89 L171.02 80.81 L171.21 80.81 L189.57 57.91 L203.19 57.91 L182.54 82.03 Z";
 
     const PALETTES = [
-      // GROUP 1: GREEN & GOLDEN (3)
+      // GROUP 1: GREEN & GOLDEN (4)
       {
-        group: 'green', featured: true, id: 'forest-gold', num: 'Option 01',
-        name: 'Forest & Burnished Gold', badge: 'Recommended',
+        group: 'green', featured: true, id: 'warm-botanical-gold', num: 'Option 01',
+        name: 'Warm Botanical & Champagne', badge: 'Active Brand',
+        vibe: 'Sunlit alabaster & travertine paired with refined botanical emerald and champagne gold — MG. Pack’s active website palette.',
+        primary: '#185A45', primaryLight: '#236E56', primaryDark: '#104232',
+        accent: '#C6A04B', accentText: '#85631B', accentLight: '#E2C67C',
+        paper: '#FAF7F1', tint: '#EAEFE8', quiet: '#5C564C', itemText: '#23201B',
+        ruleDark: '#2B6E57', ruleLight: '#E5DAC7'
+      },
+      {
+        group: 'green', featured: false, id: 'forest-gold', num: 'Option 02',
+        name: 'Forest & Burnished Gold', badge: 'Classic Heritage',
         vibe: 'Eco-luxury hospitality. Deep botanical green with rich burnished gold — timeless, sustainable, and crisp for food packaging.',
         primary: '#16382C', primaryLight: '#214A3B', primaryDark: '#102A21',
         accent: '#C69B4B', accentText: '#AD843A', accentLight: '#E2C37E',
@@ -1311,7 +1320,7 @@ Others..</textarea>
         ruleDark: '#2D5244', ruleLight: '#DCD9CE'
       },
       {
-        group: 'green', featured: false, id: 'emerald-champagne', num: 'Option 02',
+        group: 'green', featured: false, id: 'emerald-champagne', num: 'Option 03',
         name: 'Emerald & Champagne Gold', badge: 'Fresh Prestige',
         vibe: 'Vibrant, clean commercial kitchen freshness balanced with bright champagne gold and crisp alabaster surfaces.',
         primary: '#0F4C3A', primaryLight: '#175E49', primaryDark: '#0A3A2B',
@@ -1320,7 +1329,7 @@ Others..</textarea>
         ruleDark: '#256651', ruleLight: '#DBE2DD'
       },
       {
-        group: 'green', featured: false, id: 'olive-brass', num: 'Option 03',
+        group: 'green', featured: false, id: 'olive-brass', num: 'Option 04',
         name: 'Deep Olive & Antique Brass', badge: 'Artisan Culinary',
         vibe: 'Warm organic bistro & deli feel. Pairs effortlessly with kraft takeaway boxes, uncoated paper stock, and brass foil.',
         primary: '#2F3B28', primaryLight: '#3D4B34', primaryDark: '#232C1D',
@@ -1331,7 +1340,7 @@ Others..</textarea>
 
       // GROUP 2: EXECUTIVE & CULINARY (3)
       {
-        group: 'other', featured: false, id: 'navy-gold', num: 'Option 04',
+        group: 'other', featured: false, id: 'navy-gold', num: 'Option 05',
         name: 'Midnight Navy & Warm Gold', badge: 'Executive B2B',
         vibe: 'High-trust commercial wholesale authority. Sharp contrast, ultra-legible contact hierarchy, classic gold detail.',
         primary: '#17273D', primaryLight: '#223652', primaryDark: '#101C2D',
@@ -1340,7 +1349,7 @@ Others..</textarea>
         ruleDark: '#2E435F', ruleLight: '#DADEE3'
       },
       {
-        group: 'other', featured: false, id: 'espresso-copper', num: 'Option 05',
+        group: 'other', featured: false, id: 'espresso-copper', num: 'Option 06',
         name: 'Espresso Charcoal & Copper Gold', badge: 'Modern Kitchen',
         vibe: 'Contemporary chef-led aesthetic. Matte charcoal-black presence with warm copper-gold accents inspired by kitchenware.',
         primary: '#24201E', primaryLight: '#322D2A', primaryDark: '#191615',
@@ -1349,7 +1358,7 @@ Others..</textarea>
         ruleDark: '#443D39', ruleLight: '#DFD9D2'
       },
       {
-        group: 'other', featured: false, id: 'burgundy-gold', num: 'Option 06',
+        group: 'other', featured: false, id: 'burgundy-gold', num: 'Option 07',
         name: 'Fine-Dining Burgundy & Gold', badge: 'Elevated Wine',
         vibe: 'Rich hospitality wine-burgundy paired with luminous champagne gold for upscale dining & catering suppliers.',
         primary: '#4A1E2D', primaryLight: '#5C283A', primaryDark: '#381521',
@@ -1360,7 +1369,7 @@ Others..</textarea>
 
       // GROUP 3: BOUTIQUE & ORIGINAL SITE (3)
       {
-        group: 'boutique', featured: false, id: 'teal-gold', num: 'Option 07',
+        group: 'boutique', featured: false, id: 'teal-gold', num: 'Option 08',
         name: 'Deep Teal & Brushed Gold', badge: 'Coastal Modern',
         vibe: 'Refined deep teal-green with brushed gold — fresh, distinctive, and memorable across hospitality venues.',
         primary: '#113C42', primaryLight: '#1B4E56', primaryDark: '#0B2B30',
@@ -1369,7 +1378,7 @@ Others..</textarea>
         ruleDark: '#275960', ruleLight: '#D8E1E1'
       },
       {
-        group: 'boutique', featured: false, id: 'obsidian-gold', num: 'Option 08',
+        group: 'boutique', featured: false, id: 'obsidian-gold', num: 'Option 09',
         name: 'Matte Obsidian & Satin Gold', badge: 'Luxury Minimal',
         vibe: 'Ultra-clean matte black stock paired with warm satin gold and crisp ivory — bold, timeless, unmistakable.',
         primary: '#18191B', primaryLight: '#26282C', primaryDark: '#101113',
@@ -1378,7 +1387,7 @@ Others..</textarea>
         ruleDark: '#36383C', ruleLight: '#DFDDD8'
       },
       {
-        group: 'boutique', featured: false, id: 'site-original', num: 'Option 09',
+        group: 'boutique', featured: false, id: 'site-original', num: 'Option 10',
         name: 'Original Aubergine & Copper', badge: 'mgpack.com.au',
         vibe: 'Matches mgpack.com.au’s live website palette directly — deep aubergine, warm copper, and paper white.',
         primary: '#432C40', primaryLight: '#52374F', primaryDark: '#342131',

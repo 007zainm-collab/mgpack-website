@@ -30,7 +30,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const resolveImg = (u) => {
-    if (!u) return '../assets/images/hero-emerald-packaging.jpg';
+    if (!u) return '../assets/images/warm-hero-maison.jpg';
     if (/^https?:\/\//i.test(u) || u.startsWith('data:')) return u;
     return '../' + u.replace(/^\/+/, '');
   };
@@ -765,13 +765,22 @@
     const title = b.meta_title || `${b.title} | MG. Pack`;
     const desc = b.meta_description || b.excerpt || '';
     const canon = `https://mgpack.com.au/blog/${b.slug}.html`;
-    return `<!DOCTYPE html><html lang="en-AU" data-root="../"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"/><link rel="canonical" href="${canon}"/><link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap"/><link rel="stylesheet" href="../assets/css/styles.css"/></head><body><main class="container" style="max-width:860px; padding:48px 24px;" id="blogPostRoot" data-static-slug="${esc(b.slug)}"><a href="index.html" style="color:var(--emerald); font-weight:700;">← Back to MG. Pack Blog</a><h1 style="margin:18px 0 12px;">${esc(b.title)}</h1><p style="color:var(--quiet); margin-bottom:24px;">${esc(b.excerpt)}</p><div class="article-prose">${b.content_html}</div></main><script src="../assets/js/catalog.js" defer></script><script src="../assets/js/site.js" defer></script></body></html>`;
+    return `<!DOCTYPE html><html lang="en-AU" data-root="../"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"/><link rel="canonical" href="${canon}"/><link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,400..700&display=swap"/><link rel="stylesheet" href="../assets/css/styles.css"/></head><body><main class="container" style="max-width:860px; padding:48px 24px;" id="blogPostRoot" data-static-slug="${esc(b.slug)}"><a href="index.html" style="color:var(--emerald); font-weight:700;">← Back to MG. Pack Blogs</a><h1 style="margin:18px 0 12px;">${esc(b.title)}</h1><p style="color:var(--quiet); margin-bottom:24px;">${esc(b.excerpt)}</p><div class="article-prose">${b.content_html}</div></main><script src="../assets/js/catalog.js" defer></script><script src="../assets/js/site.js" defer></script></body></html>`;
   }
 
   const STATIC_BLOG_SLUGS = new Set([
     'choosing-takeaway-container-sizes-melbourne-restaurants',
     'nitrile-vs-vinyl-food-handling-gloves-australia',
-    'commercial-foil-and-cling-wrap-kitchen-efficiency'
+    'commercial-foil-and-cling-wrap-kitchen-efficiency',
+    'victoria-single-use-plastics-ban-melbourne-takeaway-packaging-guide',
+    'preventing-delivery-spills-uber-eats-doordash-packaging-melbourne',
+    'aluminium-foil-trays-vs-plastic-containers-hot-food-heat-retention',
+    'gastronorm-foil-trays-catering-portion-guide-melbourne',
+    'reducing-restaurant-packaging-costs-carton-vs-pallet-buying-australia',
+    'fsanz-food-contact-packaging-compliance-checklist-melbourne-kitchens',
+    'commercial-cling-wrap-width-guide-33cm-vs-45cm-kitchens',
+    'heavy-duty-aluminium-foil-gauge-guide-roasting-grilling-restaurants',
+    'restaurant-packaging-par-levels-weekly-inventory-checklist-melbourne'
   ]);
 
   async function loadBlogs() {
@@ -822,7 +831,7 @@
       $('blogAuthor').value = 'MG. Pack Team';
       $('blogReadMin').value = 4;
       $('blogPublished').checked = true;
-      $('blogImgPreview').src = '../assets/images/hero-emerald-packaging.jpg';
+      $('blogImgPreview').src = '../assets/images/warm-hero-maison.jpg';
     }
     $('blogModal').classList.add('is-open');
   }
