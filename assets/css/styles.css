@@ -2096,45 +2096,99 @@ p { margin: 0; }
   flex-wrap: wrap;
 }
 
-/* 10. WARM TRAVERTINE FOOTER */
+/* 10. EMERALD FOOTER WITH FLOATING CREAM CONTACT CARD */
 .tpp-footer {
-  background: #EDE5D7;
-  color: var(--ink-deep);
+  background: #0F3A2C;
+  color: #FAF7F1;
   padding: 0;
-  border-top: 1px solid rgba(198, 160, 75, 0.45);
+  border-top: 2px solid var(--gold);
 }
 .tpp-footer-main {
-  padding: clamp(56px, 6vw, 76px) 0 clamp(44px, 5vw, 56px);
+  padding: clamp(40px, 4.8vw, 56px) 0 0;
 }
-.tpp-footer-grid {
+.footer-hero-card {
+  background: var(--paper);
+  color: var(--ink-deep);
+  border-radius: 14px;
+  padding: clamp(24px, 3.2vw, 36px) clamp(22px, 3.4vw, 40px);
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr));
-  gap: 44px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(22px, 3.5vw, 48px);
+  align-items: center;
+  box-shadow: 0 18px 40px -22px rgba(4, 18, 14, 0.45);
 }
-.tpp-footer-brand img {
-  height: 36px;
+.footer-card-brand img {
+  height: 38px;
   width: auto;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
-.tpp-footer-brand-rule {
-  width: 48px;
-  height: 1px;
-  background: var(--gold);
-  margin-bottom: 16px;
+.footer-card-tagline {
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 1.8vw, 21px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-deep);
+  line-height: 1.25;
+  margin-bottom: 8px;
 }
-.tpp-footer-brand p {
-  font-size: 13.5px;
-  line-height: 1.72;
+.footer-card-brand p {
+  font-size: 14px;
+  line-height: 1.65;
   color: var(--quiet);
-  max-width: 310px;
+  max-width: 470px;
 }
-.tpp-footer-col h4 {
+.footer-card-contacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.footer-contact-box {
+  background: var(--white);
+  border: 1px solid rgba(154, 128, 84, 0.28);
+  border-radius: 8px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  text-decoration: none;
+}
+.footer-contact-box:hover {
+  border-color: var(--gold);
+  box-shadow: 0 6px 16px -8px rgba(15, 58, 44, 0.16);
+}
+.footer-contact-box-wide {
+  grid-column: 1 / -1;
+}
+.footer-contact-label {
   font-family: var(--font-sans);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold-text);
+}
+.footer-contact-val {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-deep);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.tpp-footer-links-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 56px);
+  padding: clamp(34px, 4vw, 46px) 0 clamp(32px, 3.8vw, 44px);
+}
+.tpp-footer-col h4 {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
   margin-bottom: 16px;
 }
 .tpp-footer-col ul {
@@ -2143,43 +2197,22 @@ p { margin: 0; }
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  font-size: 13.5px;
+  gap: 11px;
+  font-size: 14.5px;
 }
 .tpp-footer-col a {
-  color: var(--ink);
+  color: rgba(250, 247, 241, 0.90);
+  font-weight: 500;
   transition: color 0.16s ease;
 }
-.tpp-footer-col a:hover { color: var(--emerald); }
-.tpp-footer-contact li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.tpp-footer-contact svg {
-  flex-shrink: 0;
-  margin-top: 3px;
-  color: var(--emerald);
-  stroke-width: 1.6;
-}
-.tpp-footer-mid {
-  background: #E5DAC7;
-  border-top: 1px solid rgba(198, 160, 75, 0.28);
-  border-bottom: 1px solid rgba(198, 160, 75, 0.28);
-  color: var(--gold-text);
-  padding: 14px 0;
-  text-align: center;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
+.tpp-footer-col a:hover { color: var(--gold-light); }
 .tpp-footer-bottom {
-  background: #DDD0BA;
-  color: #4A443B;
+  background: rgba(6, 26, 19, 0.36);
+  border-top: 1px solid rgba(226, 198, 124, 0.18);
+  color: rgba(250, 247, 241, 0.74);
   padding: 16px 0;
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
 }
 .tpp-footer-bottom-in {
   display: flex;
@@ -2193,7 +2226,11 @@ p { margin: 0; }
     padding-right: 168px;
   }
 }
-.tpp-footer-bottom a:hover { color: var(--emerald); }
+.tpp-footer-bottom a {
+  color: rgba(250, 247, 241, 0.80);
+  transition: color 0.16s ease;
+}
+.tpp-footer-bottom a:hover { color: var(--gold-light); }
 
 #catalogueSearch {
   min-width: 270px;
@@ -2288,27 +2325,6 @@ p { margin: 0; }
   background: var(--paper);
   padding: clamp(64px, 7vw, 96px) 0;
 }
-.tpp-footer-contact-inline {
-  margin-top: 16px;
-  font-size: 13px;
-  color: var(--ink);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  list-style: none;
-  padding: 0;
-}
-.tpp-footer-contact-inline li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-.tpp-footer-contact-inline svg {
-  flex-shrink: 0;
-  margin-top: 3px;
-  color: var(--emerald);
-  stroke-width: 1.6;
-}
 
 /* 11. PROGRESSIVE SCROLL-DRIVEN REVEALS (Opt-in Only, Compositor Properties) */
 @media (prefers-reduced-motion: no-preference) {
@@ -2339,7 +2355,9 @@ p { margin: 0; }
   .sku-card,
   .lux-craft-plaque,
   .lux-pillar-icon,
-  .tpp-dropdown-menu {
+  .tpp-dropdown-menu,
+  .footer-hero-card,
+  .footer-contact-box {
     border: 1px solid ButtonText;
   }
   .lux-hero-scrim,
@@ -2363,7 +2381,14 @@ p { margin: 0; }
     border-top: 1px solid rgba(154, 128, 84, 0.22);
   }
   .lux-prod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tpp-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 960px) {
+  .footer-hero-card { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 820px) {
+  .tpp-footer-links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px) {
@@ -2403,8 +2428,11 @@ p { margin: 0; }
   .lux-collection-grid,
   .lux-prod-grid,
   .lux-pillars-grid,
-  .lux-manifesto-grid,
-  .tpp-footer-grid {
+  .lux-manifesto-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-card-contacts,
+  .tpp-footer-links-grid {
     grid-template-columns: 1fr;
   }
   .lux-manifesto-item {

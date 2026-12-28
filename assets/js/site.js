@@ -433,9 +433,10 @@
   }
 
   // ---------- 4. SKU CARDS, POPULAR LINES SCROLL RAIL & LIVE SPEC TABLES ----------
-  function renderSkuCard(prod) {
+  function renderSkuCard(prod, opts) {
+    const compact = Boolean(opts && typeof opts === 'object' && opts.compact);
     const pAud = getGuidePrice(prod);
-    const priceLine = pAud !== null
+    const priceLine = !compact && pAud !== null
       ? `<p style="font-size:12.5px; font-weight:700; color:var(--gold-text); margin-top:2px;">Guide: From $${pAud.toFixed(2)} AUD / carton <span style="font-weight:500; color:var(--quiet);">(ex GST)</span></p>`
       : '';
     return `
@@ -447,11 +448,11 @@
         <div class="sku-card-img"><img src="${resolveAsset(prod.image)}" alt="${esc(prod.name)}" loading="lazy"/></div>
         <div>
           <h3>${esc(prod.name)}</h3>
-          <p class="sku-dims" style="margin-top:3px; color:var(--emerald); font-weight:600;">${esc(prod.sizeCapacity || prod.dimensions)}</p>
+          ${compact ? '' : `<p class="sku-dims" style="margin-top:3px; color:var(--emerald); font-weight:600;">${esc(prod.sizeCapacity || prod.dimensions)}</p>`}
           ${priceLine}
         </div>
-        <p style="font-size:13px; color:var(--quiet); line-height:1.5;">${esc(prod.recommendedUsage || prod.summary)}</p>
-        ${prod.badges.length ? `<div class="sku-badges">${prod.badges.map((b) => `<span class="sku-mini-tag">${esc(b)}</span>`).join('')}</div>` : ''}
+        ${compact ? '' : `<p style="font-size:13px; color:var(--quiet); line-height:1.5;">${esc(prod.recommendedUsage || prod.summary)}</p>`}
+        ${!compact && prod.badges.length ? `<div class="sku-badges">${prod.badges.map((b) => `<span class="sku-mini-tag">${esc(b)}</span>`).join('')}</div>` : ''}
         <div class="sku-controls">
           <div>
             <label class="uom-label" for="uom-${esc(prod.sku)}">Unit of Measure</label>
@@ -482,8 +483,9 @@
       } else {
         list = products.filter((p) => p.category === mode);
       }
+      const isCompact = container.hasAttribute('data-sku-compact') || mode === 'popular' || mode === 'featured';
       container.innerHTML = list.length
-        ? list.map(renderSkuCard).join('')
+        ? list.map((p) => renderSkuCard(p, { compact: isCompact })).join('')
         : `<p style="color:var(--quiet);">No products currently listed in this category.</p>`;
     });
 
@@ -659,7 +661,7 @@
       if (activeCatalogueSort === 'sku') filtered = [...filtered].sort((a, b) => a.sku.localeCompare(b.sku));
       if (countEl) countEl.textContent = `Showing ${filtered.length} of ${products.length} trade packaging lines`;
       catGrid.innerHTML = filtered.length
-        ? filtered.map(renderSkuCard).join('')
+        ? filtered.map((p) => renderSkuCard(p)).join('')
         : `<div style="grid-column:1/-1; background:var(--white); border:1px solid var(--rule); border-radius:8px; padding:36px; text-align:center;">
             <h3 style="margin-bottom:8px;">No matching SKUs found</h3>
             <p style="color:var(--quiet); margin-bottom:14px;">Looking for a specific size or custom product? Send us your supply list.</p>
