@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap"/>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261228pub2"/>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261228pub5"/>
 
   <!-- Retained Google Consent Mode v2 Defaults + Google Tag Manager (GTM-P239HW3R) -->
   <script>
@@ -133,7 +133,7 @@
     <section class="lux-hero" aria-labelledby="hero-h1">
       <div class="lux-hero-stage" id="heroBannerStage">
         <div class="hero-banner-track" id="heroBannerTrack">
-          <div class="hero-banner-slide">
+          <div class="hero-banner-slide is-active">
             <img src="assets/images/warm-hero-maison.jpg" alt="MG. Pack sunlit travertine packaging collection with matte containers, fluted aluminum trays, foil roll, and cling wrap" fetchpriority="high"/>
           </div>
         </div>
@@ -156,7 +156,6 @@
         <button type="button" class="lux-hero-arrow prev" id="heroPrevBtn" aria-label="Previous slide">‹</button>
         <button type="button" class="lux-hero-arrow next" id="heroNextBtn" aria-label="Next slide">›</button>
         <div class="lux-hero-controls">
-          <span class="lux-slide-counter" id="heroSlideCounter">01 / 04</span>
           <div class="hero-banner-dots" id="heroBannerDots" role="tablist"></div>
           <button type="button" class="hero-pause-btn" id="heroPauseBtn">Pause</button>
         </div>
@@ -168,7 +167,7 @@
       <div class="container">
         <div class="lux-manifesto-grid">
           <div class="lux-manifesto-item">
-            <span class="lux-manifesto-val">Four Core Ranges</span>
+            <span class="lux-manifesto-val">Wide Product Range</span>
             <span class="lux-manifesto-lbl">Focused Essential Catalogue</span>
           </div>
           <div class="lux-manifesto-item">
@@ -191,10 +190,8 @@
     <section class="lux-collections" id="categories" aria-labelledby="cat-title">
       <div class="container">
         <div class="lux-section-head lux-reveal">
-          <span class="kicker">Product Categories</span>
+          <h2 id="cat-title">Product Categories</h2>
           <span class="lux-gold-rule" aria-hidden="true"></span>
-          <h2 id="cat-title">Stocked for Daily Service</h2>
-          <p>Four core packaging categories chosen for leak resistance, heat durability, and consistent carton quality.</p>
         </div>
         <div class="lux-collection-grid" id="homeCatRail">
           <a class="lux-col-card" href="products/plastic-containers.html">
@@ -202,10 +199,7 @@
               <img src="assets/images/warm-cat-containers.jpg" alt="Plastic takeaway containers and deli tubs" loading="lazy"/>
             </div>
             <div class="lux-col-body">
-              <div class="lux-col-meta"><span class="lux-col-index">01 ·</span><span class="lux-col-tag">Commercial Range</span></div>
               <h3>Plastic Containers</h3>
-              <p>Rectangular meal containers, round deli tubs, and snap-seal portion cups.</p>
-              <span class="lux-col-link">Explore Products <span aria-hidden="true">→</span></span>
             </div>
           </a>
           <a class="lux-col-card" href="products/aluminum-foil-trays.html">
@@ -213,10 +207,7 @@
               <img src="assets/images/warm-cat-foil.jpg" alt="Aluminum foil rolls and catering trays" loading="lazy"/>
             </div>
             <div class="lux-col-body">
-              <div class="lux-col-meta"><span class="lux-col-index">02 ·</span><span class="lux-col-tag">Oven &amp; Catering</span></div>
               <h3>Aluminum Foil &amp; Trays</h3>
-              <p>Heavy-duty foil rolls and rigid gastronorm catering trays with lids.</p>
-              <span class="lux-col-link">Explore Products <span aria-hidden="true">→</span></span>
             </div>
           </a>
           <a class="lux-col-card" href="products/food-handling-gloves.html">
@@ -224,10 +215,7 @@
               <img src="assets/images/warm-cat-gloves.jpg" alt="Blue nitrile food-handling gloves" loading="lazy"/>
             </div>
             <div class="lux-col-body">
-              <div class="lux-col-meta"><span class="lux-col-index">03 ·</span><span class="lux-col-tag">Kitchen Hygiene</span></div>
               <h3>Food-Handling Gloves</h3>
-              <p>Powder-free nitrile, vinyl, and PE gloves tailored for food prep.</p>
-              <span class="lux-col-link">Explore Products <span aria-hidden="true">→</span></span>
             </div>
           </a>
           <a class="lux-col-card" href="products/cling-wrap.html">
@@ -235,10 +223,7 @@
               <img src="assets/images/warm-cat-wrap.jpg" alt="Commercial catering cling wrap" loading="lazy"/>
             </div>
             <div class="lux-col-body">
-              <div class="lux-col-meta"><span class="lux-col-index">04 ·</span><span class="lux-col-tag">Prep &amp; Storage</span></div>
               <h3>Cling Wrap</h3>
-              <p>High-clarity 600m dispenser rolls built for coolrooms and pass lines.</p>
-              <span class="lux-col-link">Explore Products <span aria-hidden="true">→</span></span>
             </div>
           </a>
         </div>
@@ -250,27 +235,30 @@
       <div class="container">
         <div class="lux-split-head lux-reveal">
           <div>
-            <span class="kicker" style="margin-bottom:8px;">Popular Products</span>
-            <h2 id="popular-title">Most-Requested Trade SKUs</h2>
+            <h2 id="popular-title" class="lux-title-highlight">Popular Products</h2>
           </div>
           <a class="lux-text-link" href="products/index.html">View All Products <span aria-hidden="true">→</span></a>
         </div>
-        <div class="lux-prod-grid" id="homePopularRail" data-sku-grid="popular" data-sku-compact>
-          <article class="sku-card" data-sku-card="MGP-PP-750R">
-            <div class="sku-card-top"><span class="sku-badge">MGP-PP-750R</span><span style="font-size:11px; font-weight:600; color:var(--gold-text); letter-spacing:0.08em; text-transform:uppercase;">Rectangular</span></div>
-            <div class="sku-card-img"><img src="assets/images/warm-cat-containers.jpg" alt="750ml Rectangular Takeaway Container + Clear Lid" loading="lazy"/></div>
-            <div><h3>750ml Rectangular Takeaway Container + Clear Lid</h3></div>
-          </article>
-          <article class="sku-card" data-sku-card="MGP-AF-44150">
-            <div class="sku-card-top"><span class="sku-badge">MGP-AF-44150</span><span style="font-size:11px; font-weight:600; color:var(--gold-text); letter-spacing:0.08em; text-transform:uppercase;">Foil Rolls</span></div>
-            <div class="sku-card-img"><img src="assets/images/warm-cat-foil.jpg" alt="Commercial Heavy-Duty Aluminum Foil Roll 44cm x 150m" loading="lazy"/></div>
-            <div><h3>Commercial Heavy-Duty Aluminum Foil Roll 44cm × 150m</h3></div>
-          </article>
-          <article class="sku-card" data-sku-card="MGP-FG-NITM">
-            <div class="sku-card-top"><span class="sku-badge">MGP-FG-NITM</span><span style="font-size:11px; font-weight:600; color:var(--gold-text); letter-spacing:0.08em; text-transform:uppercase;">Nitrile</span></div>
-            <div class="sku-card-img"><img src="assets/images/warm-cat-gloves.jpg" alt="Blue Nitrile Food-Handling Gloves Powder-Free Medium" loading="lazy"/></div>
-            <div><h3>Blue Nitrile Food-Handling Gloves — Powder-Free (Medium)</h3></div>
-          </article>
+        <div class="popular-marquee" aria-label="Popular wholesale products">
+          <div class="popular-marquee-track" id="homePopularRail" data-sku-grid="popular" data-sku-compact data-sku-marquee>
+            <div class="popular-marquee-group">
+              <article class="sku-card" data-sku-card="MGP-PP-750R">
+                <div class="sku-card-top"><span class="sku-badge">MGP-PP-750R</span><span style="font-size:11px; font-weight:600; color:var(--gold-text); letter-spacing:0.08em; text-transform:uppercase;">Rectangular</span></div>
+                <div class="sku-card-img"><img src="assets/images/warm-cat-containers.jpg" alt="750ml Rectangular Takeaway Container + Clear Lid" loading="lazy"/></div>
+                <div><h3>750ml Rectangular Takeaway Container + Clear Lid</h3></div>
+              </article>
+              <article class="sku-card" data-sku-card="MGP-AF-44150">
+                <div class="sku-card-top"><span class="sku-badge">MGP-AF-44150</span><span style="font-size:11px; font-weight:600; color:var(--gold-text); letter-spacing:0.08em; text-transform:uppercase;">Foil Rolls</span></div>
+                <div class="sku-card-img"><img src="assets/images/warm-cat-foil.jpg" alt="Commercial Heavy-Duty Aluminum Foil Roll 44cm x 150m" loading="lazy"/></div>
+                <div><h3>Commercial Heavy-Duty Aluminum Foil Roll 44cm × 150m</h3></div>
+              </article>
+              <article class="sku-card" data-sku-card="MGP-FG-NITM">
+                <div class="sku-card-top"><span class="sku-badge">MGP-FG-NITM</span><span style="font-size:11px; font-weight:600; color:var(--gold-text); letter-spacing:0.08em; text-transform:uppercase;">Nitrile</span></div>
+                <div class="sku-card-img"><img src="assets/images/warm-cat-gloves.jpg" alt="Blue Nitrile Food-Handling Gloves Powder-Free Medium" loading="lazy"/></div>
+                <div><h3>Blue Nitrile Food-Handling Gloves — Powder-Free (Medium)</h3></div>
+              </article>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -280,29 +268,29 @@
       <div class="container">
         <div class="lux-pillars-grid lux-reveal">
           <div class="lux-pillar-item">
-            <div class="lux-pillar-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path stroke="#C9A23F" d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+            <div class="lux-pillar-icon icon-anim-box">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path class="anim-box-body" d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path class="anim-box-seam" stroke="#C6A04B" d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
             </div>
             <h3>Melbourne Stocked</h3>
             <p>Core containers, foil, gloves, and cling wrap held locally for steady hospitality supply.</p>
           </div>
           <div class="lux-pillar-item">
-            <div class="lux-pillar-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path stroke="#C9A23F" d="m9 12 2 2 4-4"/></svg>
+            <div class="lux-pillar-icon icon-anim-shield">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path class="anim-shield-body" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path class="anim-shield-check" stroke="#C6A04B" pathLength="1" d="m9 12 2 2 4-4"/></svg>
             </div>
             <h3>Certified Food-Grade</h3>
             <p>Commercial specifications chosen for hot pass service, coolrooms, and busy prep lines.</p>
           </div>
           <div class="lux-pillar-item">
-            <div class="lux-pillar-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path stroke="#C9A23F" d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <div class="lux-pillar-icon icon-anim-doc">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path stroke="#C6A04B" d="M14 2v6h6"/><path class="anim-doc-line-1" stroke="#C6A04B" pathLength="1" d="M8 13h8"/><path class="anim-doc-line-2" stroke="#C6A04B" pathLength="1" d="M8 17h5"/></svg>
             </div>
             <h3>Transparent Quoting</h3>
             <p>Indicative AUD carton rates online and fast trade quotes across combined SKU lists.</p>
           </div>
           <div class="lux-pillar-item">
-            <div class="lux-pillar-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/><path stroke="#C9A23F" d="M15 3h6v6"/></svg>
+            <div class="lux-pillar-icon icon-anim-phone">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path class="anim-phone-handset" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/><path class="anim-phone-arrow" stroke="#C6A04B" d="M15 3h6v6"/></svg>
             </div>
             <h3>Direct Trade Support</h3>
             <p>Direct contact via phone, email, or WhatsApp Mon–Fri 8:30am–5:00pm AEST.</p>
@@ -321,34 +309,19 @@
           </div>
           <a class="lux-text-link" href="blog/index.html">View All Blogs <span aria-hidden="true">→</span></a>
         </div>
-        <div class="blog-grid" id="homeBlogGrid">
-          <article class="blog-card">
-            <a class="blog-card-img" href="blog/restaurant-packaging-par-levels-weekly-inventory-checklist-melbourne.html"><img src="assets/images/warm-maison-atelier.jpg" alt="How to Set Restaurant Packaging Par Levels" loading="lazy"/></a>
-            <div class="blog-card-body">
-              <div class="blog-meta">Procurement &amp; Savings · 28 Dec 2026 · 5 min read</div>
-              <h3><a href="blog/restaurant-packaging-par-levels-weekly-inventory-checklist-melbourne.html">How to Set Restaurant Packaging Par Levels (Free Weekly Checklist)</a></h3>
-              <p>Never run out of 750ml containers or blue nitrile gloves on a Saturday night again with a simple 10-minute Melbourne kitchen par-level formula.</p>
-              <a class="card-link" href="blog/restaurant-packaging-par-levels-weekly-inventory-checklist-melbourne.html">Read article →</a>
-            </div>
-          </article>
-          <article class="blog-card">
-            <a class="blog-card-img" href="blog/heavy-duty-aluminium-foil-gauge-guide-roasting-grilling-restaurants.html"><img src="assets/images/warm-cat-foil.jpg" alt="Heavy-Duty vs Standard Aluminium Foil" loading="lazy"/></a>
-            <div class="blog-card-body">
-              <div class="blog-meta">Kitchen Operations · 27 Dec 2026 · 4 min read</div>
-              <h3><a href="blog/heavy-duty-aluminium-foil-gauge-guide-roasting-grilling-restaurants.html">Heavy-Duty vs Standard Aluminium Foil: Which Gauge Fits Commercial Kitchens?</a></h3>
-              <p>Stop foil tearing over sharp bone-in roasts and steam-table pans. Learn when to use 44cm heavy-gauge foil vs 30cm all-purpose foil rolls.</p>
-              <a class="card-link" href="blog/heavy-duty-aluminium-foil-gauge-guide-roasting-grilling-restaurants.html">Read article →</a>
-            </div>
-          </article>
-          <article class="blog-card">
-            <a class="blog-card-img" href="blog/commercial-cling-wrap-width-guide-33cm-vs-45cm-kitchens.html"><img src="assets/images/warm-cat-wrap.jpg" alt="33cm vs 45cm Catering Cling Wrap" loading="lazy"/></a>
-            <div class="blog-card-body">
-              <div class="blog-meta">Kitchen Operations · 26 Dec 2026 · 4 min read</div>
-              <h3><a href="blog/commercial-cling-wrap-width-guide-33cm-vs-45cm-kitchens.html">33cm vs 45cm Catering Cling Wrap: Choosing the Right Width for Your Bench</a></h3>
-              <p>Avoid wasted film strips and cramped prep benches by picking between 33cm × 600m, 45cm × 600m, and 45cm × 300m commercial cling wrap dispenser boxes.</p>
-              <a class="card-link" href="blog/commercial-cling-wrap-width-guide-33cm-vs-45cm-kitchens.html">Read article →</a>
-            </div>
-          </article>
+        <div class="blog-grid blog-grid-compact" id="homeBlogGrid" data-blog-compact>
+          <a class="blog-compact-card" href="blog/restaurant-packaging-par-levels-weekly-inventory-checklist-melbourne.html">
+            <span class="blog-compact-cat">Procurement &amp; Savings</span>
+            <h3>How to Set Restaurant Packaging Par Levels (Free Weekly Checklist)</h3>
+          </a>
+          <a class="blog-compact-card" href="blog/heavy-duty-aluminium-foil-gauge-guide-roasting-grilling-restaurants.html">
+            <span class="blog-compact-cat">Kitchen Operations</span>
+            <h3>Heavy-Duty vs Standard Aluminium Foil: Which Gauge Fits Commercial Kitchens?</h3>
+          </a>
+          <a class="blog-compact-card" href="blog/commercial-cling-wrap-width-guide-33cm-vs-45cm-kitchens.html">
+            <span class="blog-compact-cat">Kitchen Operations</span>
+            <h3>33cm vs 45cm Catering Cling Wrap: Choosing the Right Width for Your Bench</h3>
+          </a>
         </div>
       </div>
     </section>
@@ -363,7 +336,7 @@
           <a class="lux-text-link" href="faq.html">View All FAQs <span aria-hidden="true">→</span></a>
         </div>
         <div class="faq-list" id="homeFaqList">
-          <details class="faq-item" open>
+          <details class="faq-item">
             <summary>What packaging supplies does MG. Pack offer?<span class="faq-plus">+</span></summary>
             <div class="faq-body">Our range covers plastic takeaway containers and deli tubs, commercial aluminum foil rolls and catering trays, powder-free food-handling gloves (nitrile, vinyl, and PE), and commercial kitchen cling wrap.</div>
           </details>
@@ -408,6 +381,11 @@
             <img src="assets/brand/logo-light.svg" alt="MG. Pack" width="150" height="48"/>
             <div class="footer-card-tagline">Good food. Great packaging.</div>
             <p>Melbourne hospitality packaging and everyday commercial kitchen supplies — plastic food containers, aluminum foil &amp; trays, food-handling gloves, and catering cling wrap.</p>
+            <div class="footer-social-row" data-social-links aria-label="MG. Pack social media">
+              <a class="social-icon-btn" href="https://wa.me/61433283181" target="_blank" rel="noopener noreferrer" aria-label="MG. Pack on WhatsApp" title="WhatsApp">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </a>
+            </div>
           </div>
           <div class="footer-card-contacts">
             <a class="footer-contact-box" href="tel:+61433283181" data-bind-phone-href>
@@ -575,7 +553,7 @@
     </div>
   </section>
 
-  <script src="assets/js/catalog.js?v=20261228pub2" defer></script>
-  <script src="assets/js/site.js?v=20261228pub2" defer></script>
+  <script src="assets/js/catalog.js?v=20261228pub5" defer></script>
+  <script src="assets/js/site.js?v=20261228pub5" defer></script>
 </body>
 </html>

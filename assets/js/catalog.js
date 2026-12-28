@@ -7,6 +7,7 @@ window.MGPACK_CONFIG = {
   phoneDisplay: '0433 283 181',
   whatsappNumber: '61433283181',
   email: 'contact@mgpack.com.au',
+  socials: { instagram: '', facebook: '', linkedin: '', tiktok: '', youtube: '', x: '' },
   tradingHours: 'Mon–Fri 8:30am–5:00pm AEST',
   serviceAreaNote: 'Melbourne & Victoria Wholesale Supply',
   address: {

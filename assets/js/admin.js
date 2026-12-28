@@ -964,6 +964,14 @@
   });
 
   // ---------- 8. SITE SETTINGS & ENQUIRIES & PASSWORD ----------
+  function normalizeSocialUrl(raw) {
+    const v = String(raw || '').trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(v)) return `https://${v}`;
+    return '';
+  }
+
   async function loadSettings() {
     const { data } = await sb.from('mgpack_site_settings').select('*').eq('id', 1).maybeSingle();
     if (!data) return;
@@ -978,6 +986,12 @@
     $('setAddressFull').value = data.address_full || '';
     $('setHours').value = data.trading_hours || '';
     $('setArea').value = data.service_area_note || '';
+    if ($('setSocialInstagram')) $('setSocialInstagram').value = data.social_instagram || '';
+    if ($('setSocialFacebook')) $('setSocialFacebook').value = data.social_facebook || '';
+    if ($('setSocialLinkedin')) $('setSocialLinkedin').value = data.social_linkedin || '';
+    if ($('setSocialTiktok')) $('setSocialTiktok').value = data.social_tiktok || '';
+    if ($('setSocialYoutube')) $('setSocialYoutube').value = data.social_youtube || '';
+    if ($('setSocialX')) $('setSocialX').value = data.social_x || '';
   }
   $('settingsForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -992,10 +1006,16 @@
       address_postcode: $('setPostcode').value.trim(),
       address_full: $('setAddressFull').value.trim(),
       trading_hours: $('setHours').value.trim(),
-      service_area_note: $('setArea').value.trim()
+      service_area_note: $('setArea').value.trim(),
+      social_instagram: normalizeSocialUrl($('setSocialInstagram')?.value),
+      social_facebook: normalizeSocialUrl($('setSocialFacebook')?.value),
+      social_linkedin: normalizeSocialUrl($('setSocialLinkedin')?.value),
+      social_tiktok: normalizeSocialUrl($('setSocialTiktok')?.value),
+      social_youtube: normalizeSocialUrl($('setSocialYoutube')?.value),
+      social_x: normalizeSocialUrl($('setSocialX')?.value)
     }).eq('id', 1);
     if (error) setStatus('settingsStatus', 'err', error.message);
-    else setStatus('settingsStatus', 'ok', 'Saved! Phone and address updated live across the site.');
+    else setStatus('settingsStatus', 'ok', 'Saved! Contact details and social links updated live across the site.');
   });
 
   async function loadEnquiries() {

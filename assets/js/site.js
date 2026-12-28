@@ -81,6 +81,69 @@
   }
 
   // ---------- 1. LIVE SITE SETTINGS ----------
+  function safeSocialUrl(url) {
+    const v = String(url || '').trim();
+    return /^https?:\/\//i.test(v) ? v : '';
+  }
+
+  function renderSocialLinks() {
+    const socials = cfg.socials || {};
+    const defs = [
+      {
+        key: 'instagram',
+        label: 'Instagram',
+        url: safeSocialUrl(socials.instagram),
+        svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>'
+      },
+      {
+        key: 'facebook',
+        label: 'Facebook',
+        url: safeSocialUrl(socials.facebook),
+        svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>'
+      },
+      {
+        key: 'linkedin',
+        label: 'LinkedIn',
+        url: safeSocialUrl(socials.linkedin),
+        svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>'
+      },
+      {
+        key: 'tiktok',
+        label: 'TikTok',
+        url: safeSocialUrl(socials.tiktok),
+        svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'
+      },
+      {
+        key: 'youtube',
+        label: 'YouTube',
+        url: safeSocialUrl(socials.youtube),
+        svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>'
+      },
+      {
+        key: 'x',
+        label: 'X',
+        url: safeSocialUrl(socials.x),
+        svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>'
+      }
+    ];
+    const waDigits = String(cfg.whatsappNumber || '').replace(/\D/g, '');
+    if (waDigits) {
+      defs.push({
+        key: 'whatsapp',
+        label: 'WhatsApp',
+        url: `https://wa.me/${waDigits}`,
+        svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+      });
+    }
+    const html = defs.filter((d) => d.url).map((d) =>
+      `<a class="social-icon-btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" aria-label="MG. Pack on ${esc(d.label)}" title="${esc(d.label)}">${d.svg}</a>`
+    ).join('');
+    document.querySelectorAll('[data-social-links]').forEach((wrap) => {
+      wrap.innerHTML = html;
+      wrap.style.display = html ? '' : 'none';
+    });
+  }
+
   function applySiteSettings(s) {
     if (!s) return;
     cfg.phoneDisplay = s.phone_display || cfg.phoneDisplay;
@@ -97,6 +160,14 @@
       country: s.address_country || cfg.address.country,
       full: s.address_full || cfg.address.full
     };
+    cfg.socials = {
+      instagram: s.social_instagram || '',
+      facebook: s.social_facebook || '',
+      linkedin: s.social_linkedin || '',
+      tiktok: s.social_tiktok || '',
+      youtube: s.social_youtube || '',
+      x: s.social_x || ''
+    };
     const telHref = `tel:${cfg.phoneRaw.replace(/\s+/g, '')}`;
     const mailHref = `mailto:${cfg.email}`;
     const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cfg.address.full + ', Australia')}`;
@@ -106,6 +177,7 @@
     document.querySelectorAll('[data-bind-address]').forEach((el) => { el.textContent = cfg.address.full; if (el.tagName === 'A') el.setAttribute('href', mapsHref); });
     document.querySelectorAll('[data-bind-hours]').forEach((el) => { el.textContent = cfg.tradingHours; });
     document.querySelectorAll('[data-bind-area]').forEach((el) => { el.textContent = cfg.serviceAreaNote; });
+    renderSocialLinks();
     updateQuoteUI();
   }
 
@@ -180,16 +252,13 @@
     const homeRail = document.getElementById('homeCatRail');
     if (homeRail) {
       if (homeRail.classList.contains('lux-collection-grid')) {
-        homeRail.innerHTML = categories.map((c, idx) => `
+        homeRail.innerHTML = categories.map((c) => `
           <a class="lux-col-card" href="${categoryHref(c.slug)}">
             <div class="lux-col-media">
               <img src="${resolveAsset(c.image)}" alt="${esc(c.name)}" loading="lazy"/>
             </div>
             <div class="lux-col-body">
-              <div class="lux-col-meta"><span class="lux-col-index">${String(idx + 1).padStart(2, '0')} ·</span><span class="lux-col-tag">${esc(c.tag || 'Signature Collection')}</span></div>
               <h3>${esc(c.name)}</h3>
-              <p>${esc(c.shortDesc)}</p>
-              <span class="lux-col-link">Explore Collection <span aria-hidden="true">→</span></span>
             </div>
           </a>`).join('');
       } else if (homeRail.classList.contains('tpp-cat-grid')) {
@@ -435,6 +504,7 @@
   // ---------- 4. SKU CARDS, POPULAR LINES SCROLL RAIL & LIVE SPEC TABLES ----------
   function renderSkuCard(prod, opts) {
     const compact = Boolean(opts && typeof opts === 'object' && opts.compact);
+    const idSuffix = (opts && typeof opts === 'object' && opts.idSuffix) ? String(opts.idSuffix) : '';
     const pAud = getGuidePrice(prod);
     const priceLine = !compact && pAud !== null
       ? `<p style="font-size:12.5px; font-weight:700; color:var(--gold-text); margin-top:2px;">Guide: From $${pAud.toFixed(2)} AUD / carton <span style="font-weight:500; color:var(--quiet);">(ex GST)</span></p>`
@@ -455,8 +525,8 @@
         ${!compact && prod.badges.length ? `<div class="sku-badges">${prod.badges.map((b) => `<span class="sku-mini-tag">${esc(b)}</span>`).join('')}</div>` : ''}
         <div class="sku-controls">
           <div>
-            <label class="uom-label" for="uom-${esc(prod.sku)}">Unit of Measure</label>
-            <select class="uom-select" id="uom-${esc(prod.sku)}" data-uom-for="${esc(prod.sku)}">
+            <label class="uom-label" for="uom-${esc(prod.sku)}${esc(idSuffix)}">Unit of Measure</label>
+            <select class="uom-select" id="uom-${esc(prod.sku)}${esc(idSuffix)}" data-uom-for="${esc(prod.sku)}">
               ${prod.uoms.map((u) => `<option value="${esc(u)}">${esc(u)}</option>`).join('')}
             </select>
           </div>
@@ -484,9 +554,17 @@
         list = products.filter((p) => p.category === mode);
       }
       const isCompact = container.hasAttribute('data-sku-compact') || mode === 'popular' || mode === 'featured';
-      container.innerHTML = list.length
-        ? list.map((p) => renderSkuCard(p, { compact: isCompact })).join('')
-        : `<p style="color:var(--quiet);">No products currently listed in this category.</p>`;
+      const isMarquee = container.hasAttribute('data-sku-marquee');
+      if (isMarquee && list.length) {
+        const groupA = `<div class="popular-marquee-group">${list.map((p) => renderSkuCard(p, { compact: isCompact })).join('')}</div>`;
+        const groupB = `<div class="popular-marquee-group" aria-hidden="true">${list.map((p) => renderSkuCard(p, { compact: isCompact, idSuffix: '-dup' })).join('')}</div>`;
+        container.innerHTML = groupA + groupB;
+        container.style.setProperty('--marquee-duration', `${Math.max(22, list.length * 6.5)}s`);
+      } else {
+        container.innerHTML = list.length
+          ? list.map((p) => renderSkuCard(p, { compact: isCompact })).join('')
+          : `<p style="color:var(--quiet);">No products currently listed in this category.</p>`;
+      }
     });
 
     document.querySelectorAll('[data-cat-count]').forEach((el) => {
@@ -596,8 +674,8 @@
     if (homeFaq) {
       const homeItems = faqs.filter((f) => f.show_on_home);
       const list = homeItems.length ? homeItems : faqs.slice(0, 4);
-      homeFaq.innerHTML = list.map((f, i) => `
-        <details class="faq-item" ${i === 0 ? 'open' : ''}>
+      homeFaq.innerHTML = list.map((f) => `
+        <details class="faq-item">
           <summary>${esc(f.question)}<span class="faq-plus">+</span></summary>
           <div class="faq-body">${esc(f.answer)}</div>
         </details>`).join('');
@@ -702,9 +780,22 @@
       </article>`;
   }
 
+  function renderCompactBlogCard(post) {
+    const href = blogHref(post.slug);
+    return `
+      <a class="blog-compact-card" href="${href}">
+        <span class="blog-compact-cat">${esc(post.category || 'Packaging Guide')}</span>
+        <h3>${esc(post.title)}</h3>
+      </a>`;
+  }
+
   function renderBlogViews() {
     const homeBlogGrid = document.getElementById('homeBlogGrid');
-    if (homeBlogGrid && blogs.length) homeBlogGrid.innerHTML = blogs.slice(0, 3).map(renderBlogCard).join('');
+    if (homeBlogGrid && blogs.length) {
+      homeBlogGrid.innerHTML = homeBlogGrid.hasAttribute('data-blog-compact')
+        ? blogs.slice(0, 3).map(renderCompactBlogCard).join('')
+        : blogs.slice(0, 3).map(renderBlogCard).join('');
+    }
 
     const blogListGrid = document.getElementById('blogListGrid');
     if (blogListGrid) {
@@ -909,29 +1000,34 @@
     track.innerHTML = slidesData.map((s, i) => {
       const src = resolveAsset(s.media_url);
       return (s.media_type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(src))
-        ? `<div class="hero-banner-slide"><video src="${esc(src)}" autoplay muted loop playsinline preload="metadata"></video></div>`
-        : `<div class="hero-banner-slide"><img src="${esc(src)}" alt="${esc(s.alt_text || 'MG. Pack')}" ${i === 0 ? 'fetchpriority="high"' : 'fetchpriority="low" loading="lazy"'}/></div>`;
+        ? `<div class="hero-banner-slide${i === 0 ? ' is-active' : ''}"><video src="${esc(src)}" autoplay muted loop playsinline preload="metadata"></video></div>`
+        : `<div class="hero-banner-slide${i === 0 ? ' is-active' : ''}"><img src="${esc(src)}" alt="${esc(s.alt_text || 'MG. Pack')}" ${i === 0 ? 'fetchpriority="high"' : 'fetchpriority="low"'}/></div>`;
     }).join('');
     if (dotsWrap) dotsWrap.innerHTML = slidesData.map((_, i) => `<button type="button" class="hero-banner-dot ${i === 0 ? 'is-active' : ''}" data-hero-idx="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
-    const counterEl = document.getElementById('heroSlideCounter');
     let idx = 0, paused = false;
-    function goTo(n) {
+    function resetTimer() {
+      clearInterval(heroTimer);
+      if (slidesData.length > 1) {
+        heroTimer = setInterval(() => { if (!paused) goTo(idx + 1, false); }, 5500);
+      }
+    }
+    function goTo(n, userInitiated) {
       idx = (n + slidesData.length) % slidesData.length;
-      track.style.transform = `translateX(-${idx * 100}%)`;
+      track.querySelectorAll('.hero-banner-slide').forEach((sl, i) => sl.classList.toggle('is-active', i === idx));
       const cur = slidesData[idx];
       if (capTop) capTop.textContent = cur.caption_top || 'Behind every great meal,';
       if (capBold) capBold.textContent = cur.caption_bold || 'the right essentials.';
       if (capLink) capLink.setAttribute('href', resolveAsset(cur.link_url || 'products/index.html'));
-      if (counterEl) counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(slidesData.length).padStart(2, '0')}`;
       dotsWrap?.querySelectorAll('.hero-banner-dot').forEach((d, i) => d.classList.toggle('is-active', i === idx));
       track.querySelectorAll('video').forEach((v, i) => { if (i === idx) v.play().catch(() => {}); else v.pause(); });
+      if (userInitiated) resetTimer();
     }
-    dotsWrap?.querySelectorAll('.hero-banner-dot').forEach((d) => d.addEventListener('click', () => goTo(Number(d.dataset.heroIdx))));
-    if (prevBtn) prevBtn.onclick = () => goTo(idx - 1);
-    if (nextBtn) nextBtn.onclick = () => goTo(idx + 1);
+    dotsWrap?.querySelectorAll('.hero-banner-dot').forEach((d) => d.addEventListener('click', () => goTo(Number(d.dataset.heroIdx), true)));
+    if (prevBtn) prevBtn.onclick = () => goTo(idx - 1, true);
+    if (nextBtn) nextBtn.onclick = () => goTo(idx + 1, true);
     if (pauseBtn) { pauseBtn.textContent = 'Pause'; pauseBtn.onclick = () => { paused = !paused; pauseBtn.textContent = paused ? 'Play' : 'Pause'; }; }
-    goTo(0);
-    if (slidesData.length > 1) heroTimer = setInterval(() => { if (!paused) goTo(idx + 1); }, 5200);
+    goTo(0, false);
+    resetTimer();
   }
   function initHeroCarousel() {
     if (!document.getElementById('heroBannerTrack')) return;
@@ -1308,6 +1404,7 @@
     initHeroCarousel();
     initEnquiryForms();
     initCookieConsent();
+    renderSocialLinks();
     updateQuoteUI();
     hydrateFromSupabase();
   });

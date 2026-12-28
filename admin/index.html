@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap"/>
-  <link rel="stylesheet" href="../assets/css/styles.css"/>
+  <link rel="stylesheet" href="../assets/css/styles.css?v=20261228pub5"/>
   <style>
     .admin-topbar { background: var(--emerald-dark); color: var(--white); border-bottom: 3px solid var(--gold); padding: 14px 0; }
     .admin-topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -127,7 +127,7 @@
         <button type="button" class="admin-tab" data-tab="faqs">FAQs (<span id="countFaqs">0</span>)</button>
         <button type="button" class="admin-tab" data-tab="blogs">Blogs (<span id="countBlogs">0</span>)</button>
         <button type="button" class="admin-tab" data-tab="ai">✨ Nano Banana AI</button>
-        <button type="button" class="admin-tab" data-tab="settings">Address &amp; Phone</button>
+        <button type="button" class="admin-tab" data-tab="settings">Contact &amp; Social Links</button>
         <button type="button" class="admin-tab" data-tab="enquiries">Quotes &amp; Enquiries (<span id="countEnquiries">0</span>)</button>
         <button type="button" class="admin-tab" data-tab="procurement">Inventory &amp; Suppliers</button>
         <button type="button" class="admin-tab" data-tab="branding">Branding</button>
@@ -303,7 +303,7 @@
       <!-- TAB: SITE SETTINGS -->
       <div class="admin-panel" id="panel-settings">
         <div class="form-card" style="max-width:760px;">
-          <h2 style="font-size:20px; margin-bottom:4px;">Business Contact &amp; Address Settings</h2>
+          <h2 style="font-size:20px; margin-bottom:4px;">Business Contact, Address &amp; Social Links</h2>
           <p style="font-size:13.5px; color:var(--quiet); margin-bottom:18px;">Updates apply live across every header, footer, contact card, map link, and WhatsApp button.</p>
           <form id="settingsForm">
             <div class="form-grid-2">
@@ -320,6 +320,18 @@
             <div class="form-grid-2">
               <div class="field"><label for="setHours">Trading Hours</label><input id="setHours" name="trading_hours" type="text"/></div>
               <div class="field"><label for="setArea">Header Service Area Label</label><input id="setArea" name="service_area_note" type="text"/></div>
+            </div>
+            <div style="margin:22px 0 14px; padding-top:18px; border-top:1px solid var(--rule);">
+              <h3 style="font-size:16px; font-family:var(--font-sans); font-weight:700; margin-bottom:4px;">Social Media Profile Links</h3>
+              <p style="font-size:13px; color:var(--quiet); margin-bottom:14px;">Add your full profile URLs below to show social media icons in the website footer. Leave any field blank to hide that icon. WhatsApp uses your WhatsApp number above automatically.</p>
+              <div class="form-grid-2">
+                <div class="field"><label for="setSocialInstagram">Instagram URL</label><input id="setSocialInstagram" name="social_instagram" type="url" placeholder="https://instagram.com/mgpack"/></div>
+                <div class="field"><label for="setSocialFacebook">Facebook URL</label><input id="setSocialFacebook" name="social_facebook" type="url" placeholder="https://facebook.com/mgpack"/></div>
+                <div class="field"><label for="setSocialLinkedin">LinkedIn URL</label><input id="setSocialLinkedin" name="social_linkedin" type="url" placeholder="https://linkedin.com/company/mgpack"/></div>
+                <div class="field"><label for="setSocialTiktok">TikTok URL</label><input id="setSocialTiktok" name="social_tiktok" type="url" placeholder="https://tiktok.com/@mgpack"/></div>
+                <div class="field"><label for="setSocialYoutube">YouTube URL</label><input id="setSocialYoutube" name="social_youtube" type="url" placeholder="https://youtube.com/@mgpack"/></div>
+                <div class="field"><label for="setSocialX">X (Twitter) URL</label><input id="setSocialX" name="social_x" type="url" placeholder="https://x.com/mgpack"/></div>
+              </div>
             </div>
             <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save Live Site Settings</button>
             <div class="form-status" id="settingsStatus" role="status"></div>
@@ -602,7 +614,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-  <script src="../assets/js/catalog.js?v=20261224d"></script>
-  <script src="../assets/js/admin.js?v=20261224d"></script>
+  <script src="../assets/js/catalog.js?v=20261228pub5"></script>
+  <script src="../assets/js/admin.js?v=20261228pub5"></script>
 </body>
 </html>
