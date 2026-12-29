@@ -782,10 +782,16 @@
 
   function renderCompactBlogCard(post) {
     const href = blogHref(post.slug);
+    const imgHtml = post.cover_image_url
+      ? `<span class="blog-compact-thumb"><img src="${resolveAsset(post.cover_image_url)}" alt="${esc(post.title)}" loading="lazy"/></span>`
+      : '';
     return `
       <a class="blog-compact-card" href="${href}">
-        <span class="blog-compact-cat">${esc(post.category || 'Packaging Guide')}</span>
-        <h3>${esc(post.title)}</h3>
+        ${imgHtml}
+        <span class="blog-compact-body">
+          <span class="blog-compact-cat">${esc(post.category || 'Packaging Guide')}</span>
+          <h3>${esc(post.title)}</h3>
+        </span>
       </a>`;
   }
 
