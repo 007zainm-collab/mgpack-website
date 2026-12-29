@@ -919,19 +919,41 @@
     $('nanoPreviewBox').innerHTML = `<div style="padding:32px;">Generating with <strong>${esc(model)}</strong>…</div>`;
     $('nanoActions').style.display = 'none';
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const isImagen = /^imagen-/i.test(model);
+      const endpoint = isImagen
+        ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:predict?key=${encodeURIComponent(apiKey)}`
+        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const bodyPayload = isImagen
+        ? { instances: [{ prompt }], parameters: { sampleCount: 1, aspectRatio: aspectRatio === '21:9' ? '16:9' : aspectRatio } }
+        : { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio } } };
+      const res = await fetch(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio } } })
+        body: JSON.stringify(bodyPayload)
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json?.error?.message || `HTTP ${res.status}`);
-      const parts = (json.candidates || []).flatMap((c) => c.content?.parts || []);
-      const imgPart = parts.find((p) => (p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data));
-      if (!imgPart) throw new Error('Model returned no image data.');
-      const inline = imgPart.inlineData || imgPart.inline_data;
-      lastNanoMime = inline.mimeType || inline.mime_type || 'image/png';
-      lastNanoBlob = base64ToBlob(inline.data, lastNanoMime);
-      const dataUrl = `data:${lastNanoMime};base64,${inline.data}`;
+      if (!res.ok) {
+        const rawMsg = json?.error?.message || `HTTP ${res.status}`;
+        if ((/free_tier/i.test(rawMsg) && /limit:\s*0/i.test(rawMsg)) || (res.status === 429 && /limit:\s*0/i.test(rawMsg))) {
+          throw new Error("Your Gemini API key is on the Google AI Studio Free Tier (image generation limit is 0). Link billing on this key's project at aistudio.google.com/apikey — or paste a Paid / Tier 1 API key — then try again.");
+        }
+        throw new Error(rawMsg);
+      }
+      let imgData = '';
+      if (isImagen) {
+        const pred = (json.predictions || [])[0];
+        if (!pred || !pred.bytesBase64Encoded) throw new Error('Model returned no image data.');
+        lastNanoMime = pred.mimeType || 'image/png';
+        imgData = pred.bytesBase64Encoded;
+      } else {
+        const parts = (json.candidates || []).flatMap((c) => c.content?.parts || []);
+        const imgPart = parts.find((p) => (p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data));
+        if (!imgPart) throw new Error('Model returned no image data.');
+        const inline = imgPart.inlineData || imgPart.inline_data;
+        lastNanoMime = inline.mimeType || inline.mime_type || 'image/png';
+        imgData = inline.data;
+      }
+      lastNanoBlob = base64ToBlob(imgData, lastNanoMime);
+      const dataUrl = `data:${lastNanoMime};base64,${imgData}`;
       $('nanoPreviewBox').innerHTML = `<img src="${dataUrl}" alt="Generated image" style="width:100%; border-radius:4px;"/>`;
       $('btnNanoDownload').setAttribute('href', dataUrl);
       $('nanoActions').style.display = 'flex';

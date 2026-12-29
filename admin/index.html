@@ -243,15 +243,16 @@
                   <input id="geminiApiKey" type="password" placeholder="AIzaSy…" autocomplete="off"/>
                   <button type="button" class="btn btn-outline btn-sm" id="btnSaveGeminiKey">Save Locally</button>
                 </div>
+                <p style="font-size:12px; color:var(--quiet); margin-top:5px;">Requires a Paid / Tier 1 billing-enabled Google AI Studio project (Free Tier image quota is 0).</p>
               </div>
               <div class="form-grid-2">
                 <div class="field">
                   <label for="nanoModel">Nano Banana Model</label>
                   <select id="nanoModel">
                     <option value="gemini-2.5-flash-image">Nano Banana (gemini-2.5-flash-image)</option>
-                    <option value="gemini-nano-banana-3">Nano Banana 3 (gemini-nano-banana-3)</option>
                     <option value="gemini-3.1-flash-image-preview">Nano Banana 2 (gemini-3.1-flash-image-preview)</option>
                     <option value="gemini-3-pro-image-preview">Gemini 3 Pro Image (gemini-3-pro-image-preview)</option>
+                    <option value="imagen-3.0-generate-002">Imagen 3 (imagen-3.0-generate-002)</option>
                   </select>
                 </div>
                 <div class="field">
@@ -615,6 +616,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script src="../assets/js/catalog.js?v=20261229pub1"></script>
-  <script src="../assets/js/admin.js?v=20261229pub1"></script>
+  <script src="../assets/js/admin.js?v=20261229pub2"></script>
 </body>
 </html>
